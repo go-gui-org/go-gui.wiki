@@ -172,3 +172,29 @@ gui.CommandPalette(gui.CommandPaletteCfg{
     },
 })
 ```
+
+---
+
+## Menu
+
+`gui.Menu(gui.MenuCfg{...})` renders a standalone popup menu. It contains `MenuItem` children
+and can be shown programmatically or attached to a right-click trigger via `ContextMenu`.
+
+```go
+gui.Menu(gui.MenuCfg{
+    ID: "file-menu",
+    Items: []gui.MenuItemCfg{
+        {Text: "New",    Shortcut: "Ctrl+N", OnClick: onNew},
+        {Text: "Open",   Shortcut: "Ctrl+O", OnClick: onOpen},
+        gui.MenuDivider(""),
+        {Text: "Exit",   Shortcut: "Ctrl+Q", OnClick: onExit},
+    },
+})
+```
+
+`MenuItem` supports keyboard shortcuts, icons, checked state, submenus, and disable/enable
+conditions via `CanExecute`. `MenuDivider` inserts a separator line between groups of items.
+
+For native OS menus, see [Menubar](#menubar) and the native menu backend
+(`gui/backend/nativemenu/`). For right-click convenience, see
+[ContextMenu](#contextmenu).

@@ -169,26 +169,45 @@ bookkeeping is the framework's.
 ## Package map
 
 ```
-github.com/mike-ward/go-gui/
+github.com/go-gui-org/go-gui/
 │
 ├── gui/                          Core framework
-│   ├── view*.go                  View interface, GenerateViewLayout
+│   ├── view*.go                  View interface, GenerateViewLayout — one file per widget (50+)
 │   ├── layout*.go                Layout tree, arrangement, sizing
 │   ├── shape*.go                 Shape type, ShapeTextConfig
-│   ├── render*.go                renderLayout, RenderCmd, filters
+│   ├── render*.go                renderLayout, RenderCmd, gradients, filters
 │   ├── window*.go                Window, lifecycle, state
 │   ├── event*.go                 Event types, dispatch, handlers
-│   ├── animation*.go             Animation subsystem
+│   ├── animation*.go             Animation subsystem (easing, keyframe, spring, tween, hero)
 │   ├── command*.go               Keyboard shortcuts, command registry
 │   ├── a11y*.go                  Accessibility tree
+│   ├── theme*.go                 Theme, theme registry, seed-color generation
+│   ├── styles*.go                Per-widget style defaults
+│   ├── locale*.go                Locale detection, number/date/currency formatting
+│   ├── inspector*.go             Live layout tree debugger
+│   ├── time_travel*.go           Frame-level state replay
+│   ├── gesture.go                Touch gesture recognition
+│   ├── input_mask.go             Text input masking
+│   ├── spell_check.go            OS-level spell check integration
+│   ├── shader.go                 Custom fragment shader support (Metal + GLSL)
+│   ├── markdown*.go              Markdown rendering (math, Mermaid, highlight)
+│   ├── print*.go                 PDF generation, print pipeline
+│   ├── system_tray.go            System tray icon and menu
+│   ├── titlebar.go               Dark/light titlebar control
 │   ├── opt.go                    Opt[T] — optional numeric config values
-│   ├── view_button.go            Button widget
-│   ├── view_input.go             Text input widget
-│   ├── view_datagrid.go          DataGrid widget
-│   └── ...                       One file per widget
+│   └── ...
+│
+├── gui/svg/                      SVG parse, tessellation, animation, hit test
+├── gui/audio/                    Audio playback (sound effects, music)
+├── gui/datagrid/                 DataGrid data source contracts, CSV/XLSX/PDF export
+├── gui/highlight/                Syntax highlighting (Chroma integration)
+├── gui/locales/                  Built-in locale presets (de, en, es, fr, ja, etc.)
+├── gui/markdown/                 Markdown parser, fetcher, style
+├── gui/shader/                   Custom shader types and cache
+├── gui/assets/                   Embedded assets and default icon
 │
 ├── gui/backend/
-│   ├── sdl2/                     SDL2: windowing, input, text measurement, SVG
+│   ├── sdl2/                     SDL2: windowing, input, text measurement, SVG, audio
 │   ├── metal/                    Metal renderer (macOS)
 │   ├── gl/                       OpenGL renderer (Linux/Windows)
 │   ├── web/                      WASM/Canvas2D renderer
@@ -202,7 +221,7 @@ github.com/mike-ward/go-gui/
 │   ├── sni/                      System tray (StatusNotifierItem)
 │   └── spellcheck/               Spell checking
 │
-└── examples/                     35+ runnable applications
+└── examples/                     50+ runnable applications
     ├── get_started/              Minimal stateful app
     ├── showcase/                 Interactive widget reference
     ├── todo/                     Classic todo app
@@ -212,12 +231,13 @@ github.com/mike-ward/go-gui/
 
 ### Backend interface
 
-The core package does not import any backend. Instead, three interfaces are injected at
+The core package does not import any backend. Instead, backend interfaces are injected at
 startup by the SDL2 backend:
 
 - **TextMeasurer** — font metrics, line wrapping
 - **SvgParser** — SVG parse, tessellation, hit testing
-- **NativePlatform** — dialogs, notifications, accessibility, IME, system tray
+- **NativePlatform** — composes dialogs, notifications, accessibility, IME, system tray,
+  spell checking, native menubar, printing, bookmarks, and URI opening
 
 This separation means the `gui/` package compiles without any C dependencies and can run
 headlessly in tests.
@@ -248,5 +268,5 @@ selectively without re-specifying every field.
 - [Focus and Scrolling](Focus-and-Scrolling) — the ID system in depth
 - [Events](Events) — event routing and dispatch rules
 - [Layouts](Layouts) — sizing modes, flex model, container types
-- [`docs/architecture.md`](https://github.com/mike-ward/go-gui/blob/master/docs/architecture.md)
+- [`docs/architecture.md`](https://github.com/go-gui-org/go-gui/blob/master/docs/architecture.md)
   in the source repository — additional pipeline diagrams

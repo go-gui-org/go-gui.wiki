@@ -247,13 +247,13 @@ for "don't save", `DialogOK` for "save", and `DialogCancel` for "cancel".
 
 ## Audio
 
-Audio is opt-in via the `github.com/mike-ward/go-gui/gui/audio` package, which wraps
+Audio is opt-in via the `github.com/go-gui-org/go-gui/gui/audio` package, which wraps
 SDL_mixer. It is excluded from JS, Android, and iOS builds via a build tag.
 
 Initialise once before loading any sounds, typically in `main`:
 
 ```go
-import "github.com/mike-ward/go-gui/gui/audio"
+import "github.com/go-gui-org/go-gui/gui/audio"
 
 if err := audio.Init(); err != nil {
     log.Fatal(err)
@@ -355,3 +355,179 @@ step through captured states. `Space` freezes the app; `Esc` resumes live.
 Use `w.Now()` instead of `time.Now()` anywhere the view depends on the clock — this lets
 the scrubber produce correct output when rewound. The feature is zero-cost when the flag is
 off and read-only: rewinding does not undo past I/O side effects.
+
+---
+
+## Inspector
+
+The layout inspector is a live debugging overlay that shows the current layout tree — every
+node's type, ID, position, size, sizing mode, padding, color, and event handlers. Press
+`Ctrl+I` (or `⌘I` on macOS) to toggle it.
+
+Set `DebugInspector: true` on `WindowCfg` to start with the inspector open:
+
+```go
+w := gui.NewWindow(gui.WindowCfg{
+    State:           &App{},
+    DebugInspector:  true,
+})
+```
+
+The inspector renders as a resizable sidebar with a tree view on the left and a property
+panel on the right. Click any node in the tree to inspect its properties.
+
+---
+
+## Spell checking
+
+Spell check integrates with OS-level spell checkers — NSSpellChecker on macOS, Enchant on
+Linux — through `NativePlatform.SpellCheck`.
+
+```go
+type NativeSpellChecker interface {
+    SpellCheck(text string) []SpellRange
+    SpellSuggest(text string, startByte, lenBytes int) []string
+    SpellLearn(word string)
+}
+```
+
+Widgets with editable text surfaces (inputs, markdown views) register themselves with the
+spell check backend automatically. On platforms without a native spell checker, the methods
+return empty results (no-op, not an error).
+
+---
+
+## Input masks
+
+`gui.InputMask` applies a character-by-character mask to text input. Six built-in presets
+cover common formats:
+
+```go
+type InputMaskPreset uint8
+
+const (
+    MaskNone          InputMaskPreset = iota
+    MaskPhoneUS                       // (555) 123-4567
+    MaskCreditCard16                  // 1234 5678 9012 3456
+    MaskCreditCardAmex                // 1234 567890 12345
+    MaskExpiryMMYY                    // 12/34
+    MaskCVC                           // 123
+)
+```
+
+Attach a mask to any `InputCfg`:
+
+```go
+gui.Input(gui.InputCfg{
+    ID:        "cc-number",
+    MaskPreset: gui.MaskCreditCard16,
+    OnTextChanged: func(text string, w *gui.Window) {
+        gui.State[App](w).CardNumber = text
+    },
+})
+```
+
+For custom masks, set `Mask: "##/## ####"` and provide `MaskTokens` that define matcher
+functions per symbol:
+
+```go
+gui.Input(gui.InputCfg{
+    ID:   "custom-code",
+    Mask: "AA-999",
+    MaskTokens: map[rune]gui.MaskTokenDef{
+        'A': {Matcher: unicode.IsUpper, Symbol: 'A'},
+        '9': {Matcher: unicode.IsDigit, Symbol: '9'},
+    },
+})
+```
+
+Literal characters in the mask (spaces, dashes, parentheses) are inserted automatically and
+skipped during cursor navigation.
+
+---
+
+## System tray
+
+The system tray API creates OS-native tray icons with context menus:
+
+```go
+gui.NewSystemTray(gui.SystemTrayCfg{
+    IconPNG: trayIconBytes,
+    Tooltip: "My App",
+    Menu: []gui.NativeMenuItemCfg{
+        {Text: "Show Window", OnAction: onShow},
+        {Text: "Quit",        OnAction: onQuit},
+    },
+    OnAction: func(id string) {
+        switch id {
+        case "Show Window":
+            w.Restore()
+        case "Quit":
+            app.Quit()
+        }
+    },
+})
+```
+
+System tray support varies by platform: full menu support on Linux (StatusNotifierItem),
+basic icon + menu on Windows, and limited support on macOS. Check `NativePlatform` for
+`NativeSystemTray` availability.
+
+---
+
+## Titlebar appearance
+
+Set the window titlebar to dark or light mode independently of the app theme:
+
+```go
+w.TitlebarDark(true)  // dark titlebar (Windows DWM API, macOS NSAppearance)
+w.TitlebarDark(false) // light / system default
+```
+
+The change takes effect immediately. No-op on platforms without titlebar color support.
+
+---
+
+## Rich text
+
+`gui.RichText(gui.RichTextCfg{...})` renders text with multiple inline styles — bold,
+italic, underline, strike, code — applied to ranges within a single string. Styles are
+defined via a `Ranges` slice:
+
+```go
+gui.RichText(gui.RichTextCfg{
+    Text: "**bold** and *italic* in one widget.",
+    Ranges: []gui.TextRange{
+        {Start: 0, End: 8, Style: gui.CurrentTheme().B1Bold},
+        {Start: 13, End: 20, Style: gui.CurrentTheme().B1Italic},
+    },
+    TextStyle: gui.CurrentTheme().B1,
+})
+```
+
+For full Markdown rendering, use `w.Markdown()` instead — see
+[Display Widgets](Widgets-Display#markdown).
+
+---
+
+## Font management
+
+`gui.LoadFont(path string, size float32) (gui.Font, error)` loads a `.ttf` or `.otf` file
+and returns a font handle usable in `TextStyle`:
+
+```go
+customFont, err := gui.LoadFont("assets/Inter-Regular.ttf", 16)
+if err != nil {
+    log.Fatal(err)
+}
+
+gui.Text(gui.TextCfg{
+    Text: "Custom font",
+    TextStyle: gui.TextStyle{
+        FontFamily: customFont.Family,
+        Size:       16,
+    },
+})
+```
+
+Fonts are cached by path + size — loading the same font twice returns the cached handle.

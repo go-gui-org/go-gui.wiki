@@ -245,12 +245,31 @@ contrast filter, for instance.
 that container. Provide both `Metal` (macOS/iOS) and `GLSL` (other backends) source
 strings. Pass uniform values via `Params []float32`.
 
-The shader receives two built-in inputs:
+The shader receives these built-in inputs:
 - `uv` — normalised texture coordinates (0,0 to 1,1)
-- `p0` — `Params[0..3]` packed as a vec4
+- `p0`–`p3` — `Params[0..15]` packed as four vec4s
+- `tex` — the container's rendered content before the shader
+
+Use `gui.BuildGLSLFragment(body string) string` to wrap a GLSL body with the standard
+preamble (version, uniforms, coordinate unpacking):
 
 ```go
-// Animate elapsed time through Params.
+shader := &gui.Shader{
+    GLSL: gui.BuildGLSLFragment(`
+        float t = p0.x;
+        vec2 st = uv * 0.5 + 0.5;
+        vec3 c = 0.5 + 0.5 * cos(t + st.xyx + vec3(0, 2, 4));
+        frag_color = vec4(c, 1.0);
+    `),
+    Metal: `
+        float t = in.p0.x;
+        float2 st = in.uv * 0.5 + 0.5;
+        float3 c = 0.5 + 0.5 * cos(t + st.xyx + float3(0, 2, 4));
+        frag_color = float4(c, 1.0);
+    `,
+    Params: []float32{elapsed},
+}
+
 elapsed := float32(time.Since(startTime).Milliseconds()) / 1000.0
 
 gui.Column(gui.ContainerCfg{
@@ -258,23 +277,47 @@ gui.Column(gui.ContainerCfg{
     Height: 200,
     Sizing: gui.FixedFixed,
     Radius: gui.SomeF(16),
-    Shader: &gui.Shader{
-        GLSL: `
-            float t = p0.x;
-            vec2 st = uv * 0.5 + 0.5;
-            vec3 c = 0.5 + 0.5 * cos(t + st.xyx + vec3(0, 2, 4));
-            vec4 frag_color = vec4(c, 1.0);
-        `,
-        Metal: `
-            float t = in.p0.x;
-            float2 st = in.uv * 0.5 + 0.5;
-            float3 c = 0.5 + 0.5 * cos(t + st.xyx + float3(0, 2, 4));
-            float4 frag_color = float4(c, 1.0);
-        `,
-        Params: []float32{elapsed},
-    },
+    Shader:  shader,
 })
 ```
 
 To keep `elapsed` updating every frame, drive it from a repeating `Animate` added via
 `w.QueueCommand` (see the `custom_shader` example at `examples/custom_shader/`).
+
+---
+
+## Markdown extensions
+
+The `w.Markdown()` widget (see [Display Widgets](Widgets-Display#markdown)) supports two
+extensions beyond standard CommonMark.
+
+### LaTeX math
+
+Inline `$...$` and display `$$...$$` math is rendered via the codecogs API. Math
+expressions are cached by hash — identical equations fetch once. Blocked TeX commands
+prevent server-side command execution.
+
+```go
+w.Markdown(gui.MarkdownCfg{
+    Text: "# Heat equation\n\n$$\\frac{\\partial u}{\\partial t} "
+        + "= \\alpha \\nabla^2 u$$",
+    MathEnabled: true,
+})
+```
+
+### Mermaid diagrams
+
+Fenced code blocks with `mermaid` language tag are rendered as PNG diagrams via the Kroki
+API. Multiple diagrams fetch concurrently (up to 8 at a time, 30 s timeout, 10 MiB
+response cap). Each diagram renders asynchronously — a placeholder displays while it
+loads.
+
+```go
+w.Markdown(gui.MarkdownCfg{
+    Text: "```mermaid\ngraph TD;\n    A-->B;\n    B-->C;\n```",
+    MermaidEnabled: true,
+})
+```
+
+Enable both for full extended Markdown support with `MathEnabled` and `MermaidEnabled`
+on `MarkdownCfg`.

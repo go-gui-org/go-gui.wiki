@@ -67,7 +67,8 @@ A few specific points worth noting:
 | [go-charts](https://github.com/mike-ward/go-charts) | Interactive chart widgets |
 | [go-edit](https://github.com/mike-ward/go-edit) | Code editor widget |
 | [go-map](https://github.com/mike-ward/go-map) | SMIL map widgets |
-| [go-glyph](https://github.com/mike-ward/go-glyph) | Text rendering engine |
+| [go-term](https://github.com/go-gui-org/go-term) | Embeddable terminal emulator |
+| [go-glyph](https://github.com/go-gui-org/go-glyph) | Text rendering engine |
 
 ---
 
@@ -87,3 +88,4 @@ A few specific points worth noting:
 | [Animations](Animations) | Tween, spring, keyframe, hero, layout transitions |
 | [Graphics](Graphics) | DrawCanvas, SVG, gradients, shaders, visual effects |
 | [Advanced](Advanced) | Multi-window, keyboard commands, gestures, native integration, audio |
+| [Locales](Locales) | Locale system — number, date, currency formatting; built-in presets; i18n |

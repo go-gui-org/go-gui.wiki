@@ -139,3 +139,61 @@ gui.Tree(gui.TreeCfg{
 See [Input Widgets — DatePicker](Widgets-Input#datepicker) for configuration details.
 `DatePicker` and `DatePickerRoller` are catalogued in the Data category because they
 produce structured `time.Time` values rather than raw strings.
+
+---
+
+## Form
+
+`gui.Form(gui.FormCfg{...})` is a container with built-in validation, submit, and reset
+semantics. Fields register sync/async validators via `w.FormField(...)`. The form tracks
+touch, dirty, and error state per field and exposes it through three slot callbacks.
+
+```go
+gui.Form(gui.FormCfg{
+    ID: "login-form",
+    Content: []gui.View{
+        gui.Input(gui.InputCfg{ID: "email", Placeholder: "Email"}),
+        gui.Input(gui.InputCfg{ID: "password", Placeholder: "Password", HideText: true}),
+        gui.Button(gui.ButtonCfg{Text: "Submit", FormSubmit: "login-form"}),
+    },
+    OnSubmit: func(e gui.FormSubmitEvent, w *gui.Window) {
+        // e.Values is a map[string]string of all field values
+        login(e.Values["email"], e.Values["password"])
+    },
+    ErrorSlot: func(fieldID string, issues []gui.FormIssue) gui.View {
+        return gui.Text(gui.TextCfg{
+            Text:      issues[0].Msg,
+            TextStyle: gui.CurrentTheme().ColorError.Style(12),
+        })
+    },
+})
+```
+
+Registration of a field validator — typically called once in `WindowCfg.OnInit`:
+
+```go
+w.FormField("login-form", "email", gui.FormFieldCfg{
+    SyncValidators: []gui.FormSyncValidator{func(ctx gui.FormCtx) []gui.FormIssue {
+        if !strings.Contains(ctx.Value, "@") {
+            return []gui.FormIssue{{Code: "invalid_email", Msg: "Enter a valid email"}}
+        }
+        return nil
+    }},
+})
+```
+
+`FormCfg` key fields:
+
+| Field | Purpose |
+|---|---|
+| `ID` | Required — identifies the form for `FormField` and `FormSubmit` |
+| `Content` | Form fields and action buttons |
+| `OnSubmit` | Called when form is submitted (button with `FormSubmit = ID`, or Enter) |
+| `OnReset` | Called on reset (button with `FormReset = ID`) |
+| `ErrorSlot` | Renders errors for a single field — called once per field with issues |
+| `SummarySlot` | Renders a form-level summary (total error count, pending state) |
+| `PendingSlot` | Renders while async validators are running |
+| `ValidateOn` | `FormValidateOnChange`, `FormValidateOnBlur`, `FormValidateOnSubmit` (default: blur+submit) |
+| `AllowInvalidSubmit` | True to permit submission even with validation errors |
+| `AllowPendingSubmit` | True to permit submission during async validation |
+| `NoSubmitOnEnter` | True to disable Enter-to-submit |

@@ -197,3 +197,51 @@ gui.ThemePicker(gui.ThemePickerCfg{
 ```
 
 See [Theming](Theming) for how themes are defined and registered.
+
+---
+
+## InputDate
+
+`gui.InputDate(gui.InputDateCfg{...})` combines a text field for date entry with an attached
+dropdown calendar. Accepts direct keyboard input (parsed per the current locale's date
+format) or selection from the DatePicker.
+
+```go
+gui.InputDate(gui.InputDateCfg{
+    ID:           "birth-date",
+    IDFocus:      20,
+    Date:         app.BirthDate,
+    OnSelect: func(dates []time.Time, _ *gui.Event, w *gui.Window) {
+        if len(dates) > 0 {
+            gui.State[App](w).BirthDate = dates[0]
+        }
+    },
+})
+```
+
+Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`) carry
+through to the embedded DatePicker.
+
+---
+
+## MathSpinner
+
+`gui.MathSpinner(gui.MathSpinnerCfg{...})` renders an animated spinner based on a parametric
+mathematical curve — epitrochoids, roses, Lissajous curves, lemniscates, and spirograph-like
+hypotrochoids. 16 built-in curve types are available via `CurveType`.
+
+```go
+gui.MathSpinner(gui.MathSpinnerCfg{
+    Width:     64,
+    Height:    64,
+    Curve:     gui.CurveRose,
+    Color:     gui.CurrentTheme().ColorSelect,
+    Thickness: 3,
+})
+```
+
+The `CurveType` constants: `CurveOriginalThinking` (epitrochoid, k=7), `CurveThinkingFive`
+(k=5), `CurveThinkingNine` (k=9), `CurveRoseOrbit`, `CurveRose` through `CurveRoseFour`,
+`CurveLissajous`, `CurveLemniscate`, `CurveHypotrochoid`, and `CurveThreePetalSpiral`
+through `CurveSixPetalSpiral`. Override `ParamA`, `ParamB`, and `ParamD` to customise the
+generating curve parameters.

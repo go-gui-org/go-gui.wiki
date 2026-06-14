@@ -181,3 +181,72 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
 
 For a deeper treatment of canvas drawing, gradients, shaders, and visual effects see
 [Graphics](Graphics).
+
+---
+
+## Rectangle
+
+`gui.Rectangle(gui.RectangleCfg{...})` draws a solid or outlined decorative shape. Supports
+gradients, box shadows, and custom shaders. Useful for color swatches, separator bars, and
+background panels.
+
+```go
+// Filled rectangle
+gui.Rectangle(gui.RectangleCfg{
+    Width:  200,
+    Height: 4,
+    Color:  gui.RGBA(100, 180, 255, 255),
+})
+
+// Rectangle with gradient and shadow
+gui.Rectangle(gui.RectangleCfg{
+    Width:    200,
+    Height:   80,
+    Radius:   8,
+    Gradient: &gui.GradientDef{
+        Kind:   gui.GradientHorizontal,
+        Colors: []gui.GradientStop{
+            {Color: gui.RGBA(100, 100, 255, 255), Position: 0},
+            {Color: gui.RGBA(255, 100, 100, 255), Position: 1},
+        },
+    },
+    Shadow:   &gui.BoxShadow{Blur: 8, Color: gui.RGBA(0, 0, 0, 40)},
+})
+```
+
+---
+
+## TextSelect
+
+`gui.TextSelect(gui.TextSelectCfg{...})` renders read-only text with mouse-selectable text
+ranges. Supports cursor placement (single click), word selection (double click), and
+drag-to-select. The selected range is exposed via `OnSelectChanged` callback.
+
+```go
+gui.TextSelect(gui.TextSelectCfg{
+    Text:           "Click and drag to select text.",
+    TextStyle:      gui.CurrentTheme().N3,
+    OnSelectChanged: func(start, end int) {
+        app.Selection = text[start:end]
+    },
+})
+```
+
+---
+
+## Image helpers
+
+`gui.ValidateImagePath(fileName string) error` checks that an image path is safe (no parent
+traversal) and has a supported extension (`.png`, `.jpg`, `.jpeg`). Use it before loading
+user-supplied image paths.
+
+`gui.ValidateImageExtension(fileName string) error` checks only the extension — useful after
+already sanitizing the path separately.
+
+```go
+if err := gui.ValidateImagePath(userFile); err != nil {
+    w.Notify("Invalid image", err.Error())
+    return
+}
+img := gui.Image(gui.ImageCfg{Path: userFile, Width: 128, Height: 128})
+```

@@ -28,3 +28,4 @@
 
 **Reference**
 - [Advanced](Advanced)
+- [Locales](Locales)

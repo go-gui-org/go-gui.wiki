@@ -80,7 +80,7 @@ Set `CGO_CFLAGS` and `CGO_LDFLAGS` to the vcpkg include and lib paths before bui
 ## Get the module
 
 ```bash
-go get github.com/mike-ward/go-gui
+go get github.com/go-gui-org/go-gui
 ```
 
 ---
@@ -90,7 +90,7 @@ go get github.com/mike-ward/go-gui
 Run the minimal example to confirm SDL2 is wired up correctly:
 
 ```bash
-go run github.com/mike-ward/go-gui/examples/get_started@latest
+go run github.com/go-gui-org/go-gui/examples/get_started@latest
 ```
 
 Or, after cloning the repository:
@@ -115,10 +115,10 @@ go run ./examples/showcase/
 a specific backend explicitly:
 
 ```go
-import "github.com/mike-ward/go-gui/gui/backend/metal" // macOS, Metal
-import "github.com/mike-ward/go-gui/gui/backend/gl"    // cross-platform, OpenGL
-import "github.com/mike-ward/go-gui/gui/backend/web"   // WASM / browser
-import "github.com/mike-ward/go-gui/gui/backend/ios"   // iOS, Metal + UIKit
+import "github.com/go-gui-org/go-gui/gui/backend/metal" // macOS, Metal
+import "github.com/go-gui-org/go-gui/gui/backend/gl"    // cross-platform, OpenGL
+import "github.com/go-gui-org/go-gui/gui/backend/web"   // WASM / browser
+import "github.com/go-gui-org/go-gui/gui/backend/ios"   // iOS, Metal + UIKit
 ```
 
 For headless testing (CI, unit tests) the `gui/backend/test` no-op backend runs all layout and

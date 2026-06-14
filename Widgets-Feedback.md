@@ -160,3 +160,32 @@ gui.SVGSpinner(gui.SVGSpinnerCfg{
 ```
 
 Run the showcase and navigate to the Spinner section to preview all variants.
+
+---
+
+## Skeleton
+
+`gui.Skeleton(gui.SkeletonCfg{...})` renders a shimmer loading placeholder before content
+arrives. Supports two variants — `SkeletonRect` and `SkeletonCircle` — with configurable
+animation colors.
+
+```go
+// Text placeholder row
+gui.Skeleton(gui.SkeletonCfg{
+    Width:  300,
+    Height: 16,
+    Radius: gui.SomeF(4),
+    Sizing: gui.FillFit,
+})
+
+// Avatar placeholder
+gui.Skeleton(gui.SkeletonCfg{
+    Width:   48,
+    Height:  48,
+    Variant: gui.SkeletonCircle,
+})
+```
+
+The shimmer animation uses the theme's `SkeletonStyle.Color` and
+`SkeletonStyle.ColorHighlight` by default; override via `Color` and `ColorHighlight` in the
+config.
