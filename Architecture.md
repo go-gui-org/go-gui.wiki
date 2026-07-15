@@ -207,13 +207,11 @@ github.com/go-gui-org/go-gui/
 ├── gui/assets/                   Embedded assets and default icon
 │
 ├── gui/backend/
-│   ├── sdl2/                     SDL2: windowing, input, text measurement, SVG, audio
 │   ├── metal/                    Metal renderer (macOS)
-│   ├── gl/                       OpenGL renderer (Linux/Windows)
+│   ├── gl/                       OpenGL renderer (native X11/Win32 windowing)
 │   ├── web/                      WASM/Canvas2D renderer
 │   ├── ios/                      Metal + UIKit (iOS)
 │   ├── android/                  Android backend
-│   ├── test/                     Headless no-op backend for unit tests
 │   ├── filedialog/               Native file dialogs
 │   ├── printdialog/              Native print dialogs
 │   ├── nativemenu/               OS-native menu bar
@@ -232,7 +230,7 @@ github.com/go-gui-org/go-gui/
 ### Backend interface
 
 The core package does not import any backend. Instead, backend interfaces are injected at
-startup by the SDL2 backend:
+startup by the platform backend:
 
 - **TextMeasurer** — font metrics, line wrapping
 - **SvgParser** — SVG parse, tessellation, hit testing

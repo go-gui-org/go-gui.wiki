@@ -247,8 +247,9 @@ for "don't save", `DialogOK` for "save", and `DialogCancel` for "cancel".
 
 ## Audio
 
-Audio is opt-in via the `github.com/go-gui-org/go-gui/gui/audio` package, which wraps
-SDL_mixer. It is excluded from JS, Android, and iOS builds via a build tag.
+Audio is opt-in via the `github.com/go-gui-org/go-gui/gui/audio` package, built on
+beep/oto (pure Go decoding; ALSA on Linux, CoreAudio on macOS, WASAPI on Windows).
+It is excluded from JS, Android, and iOS builds via a build tag.
 
 Initialise once before loading any sounds, typically in `main`:
 

@@ -3,18 +3,23 @@
 ## Requirements
 
 - **Go 1.26 or later**
-- **SDL2 development libraries** — go-gui uses SDL2 for windowing, input, and audio. The
-  specific packages required depend on your OS.
+- **A C toolchain (CGo)** — the desktop backends are native and SDL2-free:
+  Metal on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text shaping and
+  rasterization are pure Go via [go-glyph](https://github.com/go-gui-org/go-glyph) —
+  no FreeType, HarfBuzz, Pango, CoreText, or DirectWrite libraries are required.
 
 ---
 
 ## macOS
 
-Install dependencies via Homebrew:
+Install the Xcode Command Line Tools (provides clang for CGo) and Go:
 
 ```bash
-brew install go pkg-config sdl2 sdl2_mixer freetype harfbuzz pango fontconfig
+xcode-select --install
+brew install go
 ```
+
+Metal, QuartzCore, AppKit, and Cocoa are system frameworks — nothing else to install.
 
 ---
 
@@ -22,58 +27,52 @@ brew install go pkg-config sdl2 sdl2_mixer freetype harfbuzz pango fontconfig
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y \
-  golang build-essential pkg-config \
-  libsdl2-dev libsdl2-mixer-dev libfreetype6-dev libharfbuzz-dev \
-  libpango1.0-dev libfontconfig1-dev
+sudo apt-get install -y golang gcc pkg-config libgl1-mesa-dev libx11-dev
 ```
+
+Optional features pull in extra libraries:
+
+| Feature                            | Extra packages    |
+| ---------------------------------- | ----------------- |
+| Audio (apps importing `gui/audio`) | `libasound2-dev`  |
+| Spell checking (`-tags hunspell`)  | `libhunspell-dev` |
 
 ---
 
 ## Fedora / RHEL
 
 ```bash
-sudo dnf install -y golang gcc pkgconf-pkg-config \
-  SDL2-devel SDL2_mixer-devel freetype-devel harfbuzz-devel pango-devel fontconfig-devel
+sudo dnf install -y golang gcc pkgconf-pkg-config mesa-libGL-devel libX11-devel
 ```
+
+Optional: `alsa-lib-devel` (audio), `hunspell-devel` (`-tags hunspell`).
 
 ---
 
 ## Arch Linux
 
 ```bash
-sudo pacman -Syu --noconfirm go base-devel pkgconf \
-  sdl2 sdl2_mixer freetype2 harfbuzz pango fontconfig
+sudo pacman -Syu --noconfirm go gcc pkgconf mesa libx11
 ```
+
+Optional: `alsa-lib` (audio), `hunspell` (`-tags hunspell`).
 
 ---
 
-## Windows — MSYS2 / MinGW x64
+## Windows
 
-Install [MSYS2](https://www.msys2.org/), then from the **MSYS2 MinGW x64** shell:
-
-```bash
-pacman -S --needed \
-  mingw-w64-x86_64-go mingw-w64-x86_64-gcc \
-  mingw-w64-x86_64-pkgconf mingw-w64-x86_64-SDL2 \
-  mingw-w64-x86_64-SDL2_mixer mingw-w64-x86_64-freetype \
-  mingw-w64-x86_64-harfbuzz mingw-w64-x86_64-pango \
-  mingw-w64-x86_64-fontconfig
-```
-
-Use the **MSYS2 MinGW x64** shell for `go build` and `go run`.
-
----
-
-## Windows — vcpkg
+CGo requires a **mingw-w64** GCC toolchain (MSVC is not supported). MSYS2 is the
+recommended way to get one — install [MSYS2](https://www.msys2.org/), then from the
+**MSYS2 MinGW x64** shell:
 
 ```bash
-vcpkg install sdl2:x64-windows sdl2-mixer:x64-windows \
-  freetype:x64-windows harfbuzz:x64-windows pango:x64-windows \
-  fontconfig:x64-windows
+pacman -S --needed mingw-w64-x86_64-go mingw-w64-x86_64-gcc
 ```
 
-Set `CGO_CFLAGS` and `CGO_LDFLAGS` to the vcpkg include and lib paths before building.
+Use the **MSYS2 MinGW x64** shell for `go build` and `go run`. Any other mingw-w64
+distribution (w64devkit, WinLibs) also works, as does cross-compiling from
+Linux/macOS with `CC=x86_64-w64-mingw32-gcc`. The backend links only system
+libraries (`opengl32`, `gdi32`) — no third-party DLLs are needed.
 
 ---
 
@@ -87,7 +86,7 @@ go get github.com/go-gui-org/go-gui
 
 ## Verify the install
 
-Run the minimal example to confirm SDL2 is wired up correctly:
+Run the minimal example to confirm the toolchain is wired up correctly:
 
 ```bash
 go run github.com/go-gui-org/go-gui/examples/get_started@latest
@@ -111,8 +110,9 @@ go run ./examples/showcase/
 
 ## Backend selection
 
-`backend.Run(w)` automatically selects Metal on macOS and OpenGL on Linux/Windows. To target
-a specific backend explicitly:
+`backend.Run(w)` automatically selects the native backend per platform — Metal on macOS,
+X11 + EGL on Linux, Win32 + WGL on Windows (force the portable OpenGL path with the `gl`
+build tag). To target a specific backend explicitly:
 
 ```go
 import "github.com/go-gui-org/go-gui/gui/backend/metal" // macOS, Metal
@@ -121,5 +121,6 @@ import "github.com/go-gui-org/go-gui/gui/backend/web"   // WASM / browser
 import "github.com/go-gui-org/go-gui/gui/backend/ios"   // iOS, Metal + UIKit
 ```
 
-For headless testing (CI, unit tests) the `gui/backend/test` no-op backend runs all layout and
-widget logic without a display server.
+For headless testing (CI, unit tests) no backend is needed at all — the injected
+backend interfaces are nil in tests, and all layout and widget logic runs without
+a display server.

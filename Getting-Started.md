@@ -233,7 +233,7 @@ incremental update, no diffing, no reconciliation — just a fresh layout tree e
 
 ## Next steps
 
-The `examples/` directory contains 35+ runnable applications. A good sequence:
+The `examples/` directory contains 55 runnable applications. A good sequence:
 
 | Example | What to look at |
 |---|---|
