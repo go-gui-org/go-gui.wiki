@@ -248,8 +248,8 @@ Widget config structs use `Opt[T]` for all numeric fields:
 
 ```go
 type ButtonCfg struct {
-    Padding   Opt[float32]   // zero = use theme default
-    FontSize  Opt[float32]   // gui.SomeF(18) = explicit override
+    Padding    Opt[Padding]    // zero = use theme default
+    SizeBorder Opt[float32]    // gui.SomeF(2.0) = explicit override
     // ...
 }
 ```

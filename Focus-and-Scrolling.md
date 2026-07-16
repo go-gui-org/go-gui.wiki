@@ -1,81 +1,85 @@
 # Focus and Scrolling
 
-Go-gui uses integer IDs — not object references — to track focus and scroll state across
-frames. This is the right design for an immediate-mode system: widget objects don't persist
-between frames, so there's nothing to hold a reference to. The IDs are the stable handles.
+Go-gui uses string IDs — not object references — to track focus and scroll state
+across frames. This is the right design for an immediate-mode system: widget
+objects don't persist between frames, so there's nothing to hold a reference to.
+The IDs are the stable handles.
 
 ---
 
 ## Why IDs?
 
-Each frame the view function runs from scratch and returns a new tree. The framework has no
-way to identify "the same TextInput as last frame" by pointer. Instead, the widget registers
-an integer ID, and the framework uses that ID as a key into per-window state maps for focus
-position, scroll offsets, cursor state, and so on.
-
-The rule is: **assign an ID to any widget that needs keyboard focus or scroll tracking.**
-The value determines tab order — lower values are focused first when the user presses Tab.
+Each frame the view function runs from scratch and returns a new tree. The
+framework has no way to identify "the same TextInput as last frame" by pointer.
+Instead, the widget registers a string ID, and the framework uses that ID as a
+key into per-window state maps for focus position, scroll offsets, cursor state,
+and so on.
 
 ---
 
-## IDFocus
+## Focus
 
-`IDFocus uint32` appears on widget config structs. Set it to a non-zero value to make the
-widget keyboard-accessible.
+Set a non-empty `ID` and `Focusable: true` to make a widget keyboard-accessible.
+Tab order follows DOM order (depth-first), subject to `FocusSkip` opt-out.
 
 ```go
-gui.TextInput(gui.TextInputCfg{
-    ID:      "search",
-    IDFocus: 1,          // Tab lands here first
+gui.TextInput(gui.InputCfg{
+    ID:        "search",
+    Focusable: true,
     // ...
 })
 
 gui.Button(gui.ButtonCfg{
-    ID:      "submit",
-    IDFocus: 2,          // Tab moves here second
+    ID: "submit",    // Buttons are focusable by default when ID is set
     // ...
 })
 ```
+
+Buttons are focusable by default. Set `FocusDisabled: true` to opt out.
 
 **Reading and setting focus programmatically:**
 
 ```go
 // Read which widget currently has focus
-current := w.IDFocus()
+current := w.FocusID()
 
 // Move focus to a specific widget
-w.SetIDFocus(2)
+w.SetFocus("search")
+
+// Remove focus
+w.ClearFocus()
 ```
 
-Focus auto-scrolls into view: if the focused widget is inside an `IDScroll` container, the
-framework scrolls it into the visible area automatically.
+Focus auto-scrolls into view: if the focused widget is inside a scrollable
+container, the framework scrolls it into the visible area automatically.
 
 ---
 
-## IDScroll
+## Scrolling
 
-`IDScroll uint32` marks a container as scrollable. The framework stores the scroll offset
-in a per-window state map keyed by that ID.
+Set `Scrollable: true` (and a non-empty `ID`) on a container to make it
+scrollable. The framework stores the scroll offset in a per-window state map
+keyed by that ID.
 
 ```go
 gui.OverflowPanel(gui.OverflowPanelCfg{
-    ID:       "log-panel",
-    IDScroll: 300,        // non-zero; value is arbitrary but must be unique per window
-    Sizing:   gui.FillFixed,
-    Height:   300,
-    Content:  logViews,
+    ID:         "log-panel",
+    Scrollable: true,
+    Sizing:     gui.FillFixed,
+    Height:     300,
+    Content:    logViews,
 })
 ```
 
-The scroll value is negative (offset from the top/left), clamped so the content never
-scrolls beyond its bounds.
+The scroll value is negative (offset from the top/left), clamped so the content
+never scrolls beyond its bounds.
 
 ---
 
 ## Scroll API
 
-All scroll methods are on `*gui.Window` and take the `IDScroll` value as their first
-argument.
+All scroll methods are on `*gui.Window` and take the container's string `ID` as
+their first argument.
 
 ### Vertical
 
@@ -97,9 +101,9 @@ argument.
 
 ### Scroll to a widget
 
-`w.ScrollToView(id string)` finds the layout node with the given `ID` string, walks its
-parent chain to the nearest `IDScroll` container, and adjusts the vertical offset to bring
-the node into view:
+`w.ScrollToView(id string)` finds the layout node with the given `ID` string,
+walks its parent chain to the nearest scrollable container, and adjusts the
+vertical offset to bring the node into view:
 
 ```go
 w.ScrollToView("row-42")
@@ -110,14 +114,12 @@ w.ScrollToView("row-42")
 ## Practical example — scroll to a selected item
 
 ```go
-const scrollID uint32 = 100
-
 gui.OverflowPanel(gui.OverflowPanelCfg{
-    ID:       "item-list",
-    IDScroll: scrollID,
-    Sizing:   gui.FillFixed,
-    Height:   400,
-    Content:  itemViews,
+    ID:         "item-list",
+    Scrollable: true,
+    Sizing:     gui.FillFixed,
+    Height:     400,
+    Content:    itemViews,
 })
 
 // In a callback that selects item 42:
@@ -135,9 +137,10 @@ OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
 
 The framework scrolls automatically in two situations:
 
-1. **Focus**: when `w.SetIDFocus(id)` targets a widget inside a scroll container, the
-   container scrolls to make it visible.
-2. **Text cursor**: in a multiline `TextInput`, the cursor position is tracked and the
-   inner scroll container adjusts each keystroke so the cursor stays visible.
+1. **Focus**: when `w.SetFocus(id)` targets a widget inside a scroll container,
+   the container scrolls to make it visible.
+2. **Text cursor**: in a multiline `TextInput`, the cursor position is tracked
+   and the inner scroll container adjusts each keystroke so the cursor stays
+   visible.
 
 Both use the same parent-chain walk as `ScrollToView`.

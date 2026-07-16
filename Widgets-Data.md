@@ -154,7 +154,16 @@ gui.Form(gui.FormCfg{
     Content: []gui.View{
         gui.Input(gui.InputCfg{ID: "email", Placeholder: "Email"}),
         gui.Input(gui.InputCfg{ID: "password", Placeholder: "Password", HideText: true}),
-        gui.Button(gui.ButtonCfg{Text: "Submit", FormSubmit: "login-form"}),
+        gui.Button(gui.ButtonCfg{
+            ID: "submit-btn",
+            Content: []gui.View{
+                gui.Text(gui.TextCfg{Text: "Submit"}),
+            },
+            OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
+                w.FormSubmit("login-form")
+                e.IsHandled = true
+            },
+        }),
     },
     OnSubmit: func(e gui.FormSubmitEvent, w *gui.Window) {
         // e.Values is a map[string]string of all field values

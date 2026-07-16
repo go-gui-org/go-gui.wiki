@@ -52,7 +52,7 @@ func mainView(w *gui.Window) gui.View {
                 TextStyle: gui.CurrentTheme().B1,
             }),
             gui.Button(gui.ButtonCfg{
-                IDFocus: 1,
+                ID: "click-btn",
                 Content: []gui.View{
                     gui.Text(gui.TextCfg{
                         Text: fmt.Sprintf("%d Clicks", app.Clicks),
@@ -181,7 +181,7 @@ body text style. Theme typography tokens are named N1â€“N5 (neutral/UI) and B1â€
 
 ```go
 gui.Button(gui.ButtonCfg{
-    IDFocus: 1,
+    ID: "click-btn",
     Content: []gui.View{
         gui.Text(gui.TextCfg{Text: fmt.Sprintf("%d Clicks", app.Clicks)}),
     },
