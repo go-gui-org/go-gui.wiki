@@ -1,14 +1,15 @@
 # Navigation Widgets
 
-Navigation widgets give users structural orientation — where they are, how to move between
-sections, and how to invoke commands.
+Navigation widgets give users structural orientation — where they are, how to
+move between sections, and how to invoke commands.
 
 ---
 
 ## Breadcrumb
 
-`gui.Breadcrumb(gui.BreadcrumbCfg{...})` renders a navigational trail of clickable
-segments. The last item is typically the current location and rendered non-clickably.
+`gui.Breadcrumb(gui.BreadcrumbCfg{...})` renders a navigational trail of
+clickable segments. The last item is typically the current location and rendered
+non-clickably.
 
 ```go
 gui.Breadcrumb(gui.BreadcrumbCfg{
@@ -29,8 +30,9 @@ gui.Breadcrumb(gui.BreadcrumbCfg{
 
 ## TabControl
 
-`gui.TabControl(gui.TabControlCfg{...})` renders a row of tabs above a content panel.
-Tabs are keyboard-accessible and can be made reorderable by drag-and-drop.
+`gui.TabControl(gui.TabControlCfg{...})` renders a row of tabs above a content
+panel. Tabs are keyboard-accessible and can be made reorderable by
+drag-and-drop.
 
 ```go
 gui.TabControl(gui.TabControlCfg{
@@ -72,12 +74,13 @@ gui.TabControl(gui.TabControlCfg{
 
 ## Menubar
 
-`gui.Menubar(w, gui.MenubarCfg{...})` renders an application menu bar. Each entry is a
-`Menu` with nested `MenuItem` values.
+`gui.Menubar(w, gui.MenubarCfg{...})` renders an application menu bar. Each
+entry is a `Menu` with nested `MenuItem` values.
 
-Menu items bind to the window's command registry: set `CommandID` to the registered
-command's ID and the item inherits its label, shortcut hint, and enable/disable state
-automatically. For standalone behavior, set `Action` directly on the item:
+Menu items bind to the window's command registry: set `CommandID` to the
+registered command's ID and the item inherits its label, shortcut hint, and
+enable/disable state automatically. For standalone behavior, set `Action`
+directly on the item:
 
 ```go
 gui.Menubar(w, gui.MenubarCfg{
@@ -101,8 +104,8 @@ Items can be nested: set `Submenu` on a `MenuItemCfg` to create a submenu.
 
 ## ContextMenu
 
-`gui.ContextMenu(w, gui.ContextMenuCfg{...})` wraps any view and attaches a right-click
-menu to it.
+`gui.ContextMenu(w, gui.ContextMenuCfg{...})` wraps any view and attaches a
+right-click menu to it.
 
 ```go
 gui.ContextMenu(w, gui.ContextMenuCfg{
@@ -121,8 +124,8 @@ gui.ContextMenu(w, gui.ContextMenuCfg{
 
 ## Sidebar
 
-`w.Sidebar(gui.SidebarCfg{...})` is an animated slide-out panel — the equivalent of a
-navigation drawer. It is controlled by an `Open bool` field in your state.
+`w.Sidebar(gui.SidebarCfg{...})` is an animated slide-out panel — the equivalent
+of a navigation drawer. It is controlled by an `Open bool` field in your state.
 
 ```go
 gui.Row(gui.ContainerCfg{
@@ -147,16 +150,17 @@ gui.Row(gui.ContainerCfg{
 })
 ```
 
-Toggle the sidebar by flipping `app.SidebarOpen` in an `OnClick` callback; the animation
-runs automatically.
+Toggle the sidebar by flipping `app.SidebarOpen` in an `OnClick` callback. The
+animation runs automatically.
 
 ---
 
 ## CommandPalette
 
-`gui.CommandPalette(gui.CommandPaletteCfg{...})` opens a fuzzy-search palette over the
-registered command registry. It integrates with go-gui's keyboard command system
-(see [Advanced](Advanced)) and is typically triggered via a keyboard shortcut.
+`gui.CommandPalette(gui.CommandPaletteCfg{...})` opens a fuzzy-search palette
+over the registered command registry. It integrates with go-gui's keyboard
+command system (see [Advanced](Advanced)) and is typically triggered via a
+keyboard shortcut.
 
 ```go
 gui.CommandPalette(gui.CommandPaletteCfg{
@@ -173,8 +177,9 @@ gui.CommandPalette(gui.CommandPaletteCfg{
 
 ## Menu
 
-`gui.Menu(gui.MenuCfg{...})` renders a standalone popup menu. It contains `MenuItem` children
-and can be shown programmatically or attached to a right-click trigger via `ContextMenu`.
+`gui.Menu(gui.MenuCfg{...})` renders a standalone popup menu. It contains
+`MenuItem` children and can be shown programmatically or attached to a
+right-click trigger via `ContextMenu`.
 
 ```go
 gui.Menu(gui.MenuCfg{
@@ -188,11 +193,11 @@ gui.Menu(gui.MenuCfg{
 })
 ```
 
-`MenuItem` binds to commands via `CommandID` (inheriting label, shortcut hint, and
-enable/disable state) or takes a custom `Action func(*MenuItemCfg, *Event, *Window)`.
-`gui.MenuSeparator()` inserts a separator line between groups of items; submenus are
-built with the `Submenu` field.
+`MenuItem` binds to commands via `CommandID` (inheriting label, shortcut hint,
+and enable/disable state) or takes a custom
+`Action func(*MenuItemCfg, *Event, *Window)`. `gui.MenuSeparator()` inserts a
+separator line between groups of items. Submenus are built with the `Submenu`
+field.
 
-For native OS menus, see the native menu backend
-(`gui/backend/nativemenu/`). For right-click convenience, see
-[ContextMenu](#contextmenu).
+For native OS menus, see the native menu backend (`gui/backend/nativemenu/`).
+For right-click convenience, see [ContextMenu](#contextmenu).

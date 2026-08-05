@@ -1,29 +1,30 @@
 # Layouts
 
-The layout system is go-gui's flex model. Every container is a `Row` or `Column` at
-its core; the specialised containers (Splitter, DockLayout, etc.) layer behaviour on top.
-Understanding sizing modes is the key to productive layout work.
+The layout system is go-gui's flex model. Every container is a `Row` or `Column`
+at its core. The specialized containers (Splitter, DockLayout, and more) layer
+behavior on top. Understanding sizing modes is the key to productive layout
+work.
 
 ---
 
 ## Sizing modes
 
-All containers accept a `Sizing` field that controls how width and height are determined.
-The pattern is `Width×Height`:
+All containers accept a `Sizing` field that controls how width and height are
+determined. The pattern is `Width×Height`:
 
-| Mode | Width | Height |
-|---|---|---|
-| `FillFill` | Grow to fill parent | Grow to fill parent |
-| `FillFit` | Grow to fill parent | Shrink to fit children |
-| `FitFill` | Shrink to fit children | Grow to fill parent |
-| `FitFit` | Shrink to fit children | Shrink to fit children |
+| Mode         | Width                         | Height                        |
+| ------------ | ----------------------------- | ----------------------------- |
+| `FillFill`   | Grow to fill parent           | Grow to fill parent           |
+| `FillFit`    | Grow to fill parent           | Shrink to fit children        |
+| `FitFill`    | Shrink to fit children        | Grow to fill parent           |
+| `FitFit`     | Shrink to fit children        | Shrink to fit children        |
 | `FixedFixed` | Use explicit `Width`/`Height` | Use explicit `Width`/`Height` |
-| `FixedFit` | Use explicit `Width` | Shrink to fit children |
-| `FillFixed` | Grow to fill parent | Use explicit `Height` |
+| `FixedFit`   | Use explicit `Width`          | Shrink to fit children        |
+| `FillFixed`  | Grow to fill parent           | Use explicit `Height`         |
 
 `FillFill` makes a container take all available space. `FitFit` makes it hug its
-content. `FixedFixed` pins both dimensions explicitly — useful for the root container
-at window size:
+content. `FixedFixed` pins both dimensions explicitly — useful for the root
+container at window size:
 
 ```go
 gui.Column(gui.ContainerCfg{
@@ -53,9 +54,10 @@ gui.Row(gui.ContainerCfg{
 })
 ```
 
-`gui.Column` uses the same `ContainerCfg`; only the axis changes.
+`gui.Column` uses the same `ContainerCfg`. Only the axis changes.
 
 **Alignment constants:**
+
 - HAlign: `HAlignLeft`, `HAlignCenter`, `HAlignRight`
 - VAlign: `VAlignTop`, `VAlignMiddle`, `VAlignBottom`
 
@@ -63,8 +65,8 @@ gui.Row(gui.ContainerCfg{
 
 ## Wrap
 
-`gui.Wrap` flows children left-to-right and wraps to a new row when the available width
-is exhausted — the same model as CSS `flex-wrap: wrap`.
+`gui.Wrap` flows children left-to-right and wraps to a new row when the
+available width is exhausted — the same model as CSS `flex-wrap: wrap`.
 
 ```go
 gui.Wrap(gui.ContainerCfg{
@@ -80,8 +82,9 @@ Useful for tag clouds, icon grids, and responsive button groups.
 
 ## Canvas
 
-`gui.Canvas` places children at absolute coordinates. Each child positions itself via
-`X`/`Y` on its `Shape`. Use this when precise pixel placement is required.
+`gui.Canvas` places children at absolute coordinates. Each child positions
+itself via `X`/`Y` on its `Shape`. Use this when precise pixel placement is
+required.
 
 ```go
 gui.Canvas(gui.ContainerCfg{
@@ -102,8 +105,8 @@ For procedural drawing within a fixed area, see `DrawCanvas` in
 
 ## ExpandPanel
 
-`gui.ExpandPanel(gui.ExpandPanelCfg{...})` is a collapsible accordion section. The `Head`
-view is always visible; `Content` reveals when `Open` is true.
+`gui.ExpandPanel(gui.ExpandPanelCfg{...})` is a collapsible accordion section.
+The `Head` view is always visible. `Content` reveals when `Open` is true.
 
 ```go
 gui.ExpandPanel(gui.ExpandPanelCfg{
@@ -129,8 +132,9 @@ Stack multiple `ExpandPanel` widgets in a `Column` to build a full accordion.
 
 ## Splitter
 
-`gui.Splitter(gui.SplitterCfg{...})` divides space between two panes with a draggable
-handle. The split can be horizontal (top/bottom) or vertical (left/right).
+`gui.Splitter(gui.SplitterCfg{...})` divides space between two panes with a
+draggable handle. The split can be horizontal (top/bottom) or vertical
+(left/right).
 
 ```go
 gui.Splitter(gui.SplitterCfg{
@@ -157,15 +161,15 @@ gui.Splitter(gui.SplitterCfg{
 })
 ```
 
-The ratio and collapsed state live in your own state struct — go-gui does not own them.
-Home/End collapse the focused pane when `ShowCollapseButtons` is true.
+The ratio and collapsed state live in your own state struct — go-gui does not
+own them. Home/End collapse the focused pane when `ShowCollapseButtons` is true.
 
 ---
 
 ## Sidebar
 
-`w.Sidebar(gui.SidebarCfg{...})` is an animated slide-out side panel. It is typically
-placed as the first child of a `Row`, beside the main content area.
+`w.Sidebar(gui.SidebarCfg{...})` is an animated slide-out side panel. It is
+typically placed as the first child of a `Row`, beside the main content area.
 
 ```go
 gui.Row(gui.ContainerCfg{
@@ -190,9 +194,9 @@ Flip `app.NavOpen` in any `OnClick` to animate open/close.
 
 ## OverflowPanel
 
-`gui.OverflowPanel(gui.OverflowPanelCfg{...})` clips its children to a fixed area and
-provides scroll controls for the overflow. Use it when the content list is long but the
-available space is fixed.
+`gui.OverflowPanel(gui.OverflowPanelCfg{...})` clips its children to a fixed
+area and provides scroll controls for the overflow. Use it when the content list
+is long but the available space is fixed.
 
 ```go
 gui.OverflowPanel(gui.OverflowPanelCfg{
@@ -204,16 +208,17 @@ gui.OverflowPanel(gui.OverflowPanelCfg{
 })
 ```
 
-`Scrollable: true` registers the container with the scroll system so the framework
-tracks its offset. See [Focus and Scrolling](Focus-and-Scrolling) for programmatic
-scroll control.
+`Scrollable: true` registers the container with the scroll system so the
+framework tracks its offset. See [Focus and Scrolling](Focus-and-Scrolling) for
+programmatic scroll control.
 
 ---
 
 ## DockLayout
 
-`gui.DockLayout(gui.DockLayoutCfg{...})` provides IDE-style dockable panels: areas that
-can be split, merged, and rearranged by dragging tabs between them at runtime.
+`gui.DockLayout(gui.DockLayoutCfg{...})` provides IDE-style dockable panels:
+areas that can be split, merged, and rearranged by dragging tabs between them at
+runtime.
 
 The layout tree is a `*gui.DockNode` stored in your state. The framework calls
 `OnLayoutChange` whenever the user rearranges panels so you can persist the new
@@ -246,15 +251,15 @@ gui.DockLayout(gui.DockLayoutCfg{
 })
 ```
 
-`dockPanels()` returns `[]gui.DockPanelCfg`, each with an `ID` and a `View` factory.
-The view factory is called each frame only for visible panels.
+`dockPanels()` returns `[]gui.DockPanelCfg`, each with an `ID` and a `View`
+factory. The view factory is called each frame only for visible panels.
 
 ---
 
 ## RotatedBox
 
-`gui.RotatedBox(gui.RotatedBoxCfg{...})` rotates its single child by a multiple of 90°.
-`QuarterTurns: 1` is 90° clockwise, `2` is 180°, `3` is 270°.
+`gui.RotatedBox(gui.RotatedBoxCfg{...})` rotates its single child by a multiple
+of 90°. `QuarterTurns: 1` is 90° clockwise, `2` is 180°, `3` is 270°.
 
 ```go
 gui.RotatedBox(gui.RotatedBoxCfg{

@@ -1,15 +1,15 @@
 # Display Widgets
 
-Display widgets render read-only content. They have no edit state; output depends only on
-the data passed in each frame.
+Display widgets render read-only content. They have no edit state. Output
+depends only on the data passed in each frame.
 
 ---
 
 ## Text
 
-`gui.Text(gui.TextCfg{...})` is the primary text widget. It supports wrapping, multiple
-text styles, and advanced rendering via the `go-glyph` engine: gradients, outlines,
-rotation, and arbitrary affine transforms.
+`gui.Text(gui.TextCfg{...})` is the primary text widget. It supports wrapping,
+multiple text styles, and advanced rendering via the `go-glyph` engine:
+gradients, outlines, rotation, and arbitrary affine transforms.
 
 ### Basic usage
 
@@ -62,8 +62,8 @@ gui.Text(gui.TextCfg{
 
 ### Typography tokens
 
-Themes expose several sets of text styles, each with six sizes (1 = largest,
-6 = smallest):
+Themes expose several sets of text styles, each with six sizes (1 = largest, 6 =
+smallest):
 
 - **N1–N6** — neutral/UI text (labels, captions, helper text)
 - **B1–B6** — body text (readable content, descriptions)
@@ -76,7 +76,8 @@ Access them via `gui.CurrentTheme().N3` or `gui.CurrentTheme().B1`.
 
 ## Image
 
-`gui.Image(gui.ImageCfg{...})` renders a raster image loaded from a file or byte slice.
+`gui.Image(gui.ImageCfg{...})` renders a raster image loaded from a file or byte
+slice.
 
 ```go
 gui.Image(gui.ImageCfg{
@@ -91,9 +92,10 @@ gui.Image(gui.ImageCfg{
 
 ## Svg
 
-`gui.Svg(gui.SvgCfg{...})` renders an SVG file using go-gui's full SVG pipeline: CSS
-cascade, path tessellation, and GPU rendering. The pipeline is security-hardened (external
-entity loading and recursive `<use>` loops are disabled).
+`gui.Svg(gui.SvgCfg{...})` renders an SVG file using go-gui's full SVG pipeline:
+CSS cascade, path tessellation, and GPU rendering. The pipeline is
+security-hardened (external entity loading and recursive `<use>` loops are
+disabled).
 
 ```go
 gui.Svg(gui.SvgCfg{
@@ -111,8 +113,8 @@ For drawing SVG-like shapes procedurally at runtime, see `DrawCanvas` in
 
 ## Markdown
 
-`w.Markdown(gui.MarkdownCfg{...})` renders a Markdown string using the current theme's
-typography. Headings, emphasis, code spans, and lists are all supported.
+`w.Markdown(gui.MarkdownCfg{...})` renders a Markdown string using the current
+theme's typography. Headings, emphasis, code spans, and lists are all supported.
 
 ```go
 w.Markdown(gui.MarkdownCfg{
@@ -121,15 +123,16 @@ w.Markdown(gui.MarkdownCfg{
 })
 ```
 
-Note the method is on `*gui.Window` (`w.Markdown`) rather than a package-level function.
-This gives the widget access to the theme and text measurement services.
+Note the method is on `*gui.Window` (`w.Markdown`) rather than a package-level
+function. This gives the widget access to the theme and text measurement
+services.
 
 ---
 
 ## RTF
 
-`gui.RTF(gui.RtfCfg{...})` renders Rich Text Format content, useful when displaying
-content from external sources that produce RTF.
+`gui.RTF(gui.RtfCfg{...})` renders Rich Text Format content, useful when
+displaying content from external sources that produce RTF.
 
 ```go
 gui.RTF(gui.RtfCfg{
@@ -142,8 +145,8 @@ gui.RTF(gui.RtfCfg{
 
 ## Badge
 
-`gui.Badge(gui.BadgeCfg{...})` renders a small count indicator typically overlaid on
-another widget (an icon or avatar).
+`gui.Badge(gui.BadgeCfg{...})` renders a small count indicator typically
+overlaid on another widget (an icon or avatar).
 
 ```go
 gui.Badge(gui.BadgeCfg{
@@ -160,9 +163,10 @@ The badge floats in the top-right corner of its `Content` children.
 
 ## DrawCanvas
 
-`gui.DrawCanvas(gui.DrawCanvasCfg{...})` gives you a surface for custom procedural drawing:
-polylines, filled polygons, arcs, circles, and text. The canvas is rendered via the same
-GPU pipeline as the rest of the framework and can receive keyboard focus.
+`gui.DrawCanvas(gui.DrawCanvasCfg{...})` gives you a surface for custom
+procedural drawing: polylines, filled polygons, arcs, circles, and text. The
+canvas is rendered via the same GPU pipeline as the rest of the framework and
+can receive keyboard focus.
 
 ```go
 gui.DrawCanvas(gui.DrawCanvasCfg{
@@ -178,16 +182,16 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
 })
 ```
 
-For a deeper treatment of canvas drawing, gradients, shaders, and visual effects see
-[Graphics](Graphics).
+For a deeper treatment of canvas drawing, gradients, shaders, and visual effects
+see [Graphics](Graphics).
 
 ---
 
 ## Rectangle
 
-`gui.Rectangle(gui.RectangleCfg{...})` draws a solid or outlined decorative shape. Supports
-gradients, box shadows, and custom shaders. Useful for color swatches, separator bars, and
-background panels.
+`gui.Rectangle(gui.RectangleCfg{...})` draws a solid or outlined decorative
+shape. Supports gradients, box shadows, and custom shaders. Useful for color
+swatches, separator bars, and background panels.
 
 ```go
 // Filled rectangle
@@ -217,9 +221,10 @@ gui.Rectangle(gui.RectangleCfg{
 
 ## TextSelect
 
-`gui.TextSelect(gui.TextSelectCfg{...})` renders read-only text with mouse-selectable text
-ranges. Supports cursor placement (single click), word selection (double click), and
-drag-to-select. The selected range is exposed via `OnSelectChanged` callback.
+`gui.TextSelect(gui.TextSelectCfg{...})` renders read-only text with
+mouse-selectable text ranges. Supports cursor placement (single click), word
+selection (double click), and drag-to-select. The selected range is exposed via
+`OnSelectChanged` callback.
 
 ```go
 gui.TextSelect(gui.TextSelectCfg{
@@ -235,12 +240,12 @@ gui.TextSelect(gui.TextSelectCfg{
 
 ## Image helpers
 
-`gui.ValidateImagePath(fileName string) error` checks that an image path is safe (no parent
-traversal) and has a supported extension (`.png`, `.jpg`, `.jpeg`). Use it before loading
-user-supplied image paths.
+`gui.ValidateImagePath(fileName string) error` checks that an image path is safe
+(no parent traversal) and has a supported extension (`.png`, `.jpg`, `.jpeg`).
+Call it before you load a user-supplied image path.
 
-`gui.ValidateImageExtension(fileName string) error` checks only the extension — useful after
-already sanitizing the path separately.
+`gui.ValidateImageExtension(fileName string) error` checks only the extension —
+useful after already sanitizing the path separately.
 
 ```go
 if err := gui.ValidateImagePath(userFile); err != nil {

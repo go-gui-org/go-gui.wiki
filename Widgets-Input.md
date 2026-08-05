@@ -1,18 +1,18 @@
 # Input Widgets
 
-Input widgets collect text, numbers, dates, and colors from the user. All are keyboard
-accessible and IME-aware. A non-empty `ID` plus `Focusable: true` marks a widget as
-keyboard-focusable.
+Input widgets collect text, numbers, dates, and colors from the user. All are
+keyboard accessible and IME-aware. A non-empty `ID` plus `Focusable: true` marks
+a widget as keyboard-focusable.
 
-For an interactive reference run `go run ./examples/showcase/` and select any input entry
-from the sidebar.
+For an interactive reference run `go run ./examples/showcase/` and select any
+input entry from the sidebar.
 
 ---
 
 ## Input (text field)
 
-`gui.Input(gui.InputCfg{...})` is the single-line text field. It handles plain text,
-masked input, and multiline editing.
+`gui.Input(gui.InputCfg{...})` is the single-line text field. It handles plain
+text, masked input, and multiline editing.
 
 ```go
 gui.Input(gui.InputCfg{
@@ -30,27 +30,29 @@ gui.Input(gui.InputCfg{
 
 Key fields:
 
-| Field | Description |
-|---|---|
-| `Text` | Current string value |
-| `Placeholder` | Hint text shown when empty |
-| `IsPassword` | Masks characters |
-| `SpellCheck` | Enables OS spell checking |
-| `Multiline` | Allows newlines; grows vertically |
-| `OnTextChanged` | Called on every keystroke |
-| `OnTextCommit` | Called on Enter or focus loss |
+| Field           | Description                       |
+| --------------- | --------------------------------- |
+| `Text`          | Current string value              |
+| `Placeholder`   | Hint text shown when empty        |
+| `IsPassword`    | Masks characters                  |
+| `SpellCheck`    | Enables OS spell checking         |
+| `Multiline`     | Allows newlines; grows vertically |
+| `OnTextChanged` | Called on every keystroke         |
+| `OnTextCommit`  | Called on Enter or focus loss     |
 
-**Masking modes** — `MaskPreset` selects a built-in mask (`MaskPhoneUS`, `MaskCreditCard16`,
-`MaskCreditCardAmex`, `MaskExpiryMMYY`, `MaskCVC`). Characters are formatted automatically
-as the user types. For custom patterns, set `Mask` (e.g. `"AA-999"`) with `MaskTokens`
-defining the matcher functions — see [Advanced — Input masks](Advanced#input-masks).
+**Masking modes** — `MaskPreset` selects a built-in mask (`MaskPhoneUS`,
+`MaskCreditCard16`, `MaskCreditCardAmex`, `MaskExpiryMMYY`, `MaskCVC`).
+Characters are formatted automatically as the user types. For custom patterns,
+set `Mask` (for example, `"AA-999"`) with `MaskTokens` defining the matcher
+functions — see [Advanced — Input masks](Advanced#input-masks).
 
 ---
 
 ## NumericInput
 
-`gui.NumericInput(gui.NumericInputCfg{...})` restricts entry to numbers, with locale-aware
-formatting, configurable decimal places, and optional min/max bounds.
+`gui.NumericInput(gui.NumericInputCfg{...})` restricts entry to numbers, with
+locale-aware formatting, configurable decimal places, and optional min/max
+bounds.
 
 ```go
 gui.NumericInput(gui.NumericInputCfg{
@@ -77,25 +79,25 @@ gui.NumericInput(gui.NumericInputCfg{
 
 Key fields:
 
-| Field | Description |
-|---|---|
-| `Mode` | `NumericDefault`, `NumericCurrency`, `NumericPercent` |
-| `Decimals` | Number of decimal places |
-| `Min` / `Max` | Optional bounds (`gui.Some(v)` to set) |
-| `Locale` | Override `DecimalSep` and `GroupSep` for non-default locales |
-| `OnTextChanged` | Called on every keystroke (raw text) |
-| `OnValueCommit` | Called on Enter or blur; receives parsed `Opt[float64]` |
+| Field           | Description                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `Mode`          | `NumericDefault`, `NumericCurrency`, `NumericPercent`        |
+| `Decimals`      | Number of decimal places                                     |
+| `Min` / `Max`   | Optional bounds (`gui.Some(v)` to set)                       |
+| `Locale`        | Override `DecimalSep` and `GroupSep` for non-default locales |
+| `OnTextChanged` | Called on every keystroke (raw text)                         |
+| `OnValueCommit` | Called on Enter or blur; receives parsed `Opt[float64]`      |
 
-Two callbacks serve different purposes: `OnTextChanged` keeps the display text in sync
-while the user is typing; `OnValueCommit` fires only when the user finalises the value
-and gives you the parsed number.
+Two callbacks serve different purposes: `OnTextChanged` keeps the display text
+in sync while the user is typing. `OnValueCommit` fires only when the user
+finalizes the value and gives you the parsed number.
 
 ---
 
 ## Slider
 
-`gui.Slider(gui.SliderCfg{...})` renders a draggable track for selecting a value within
-a range.
+`gui.Slider(gui.SliderCfg{...})` renders a draggable track for selecting a value
+within a range.
 
 ```go
 gui.Slider(gui.SliderCfg{
@@ -117,8 +119,8 @@ The `OnChange` callback fires continuously while dragging.
 
 ## DatePicker
 
-`gui.DatePicker(gui.DatePickerCfg{...})` renders an inline calendar widget. It supports
-single and multi-date selection.
+`gui.DatePicker(gui.DatePickerCfg{...})` renders an inline calendar widget. It
+supports single and multi-date selection.
 
 ```go
 gui.DatePicker(gui.DatePickerCfg{
@@ -144,8 +146,8 @@ gui.InputDate(gui.InputDateCfg{
 })
 ```
 
-**DatePickerRoller** provides a drum/slot-machine style date entry suited to touch
-interfaces:
+**DatePickerRoller** provides a drum/slot-machine style date entry suited to
+touch interfaces:
 
 ```go
 gui.DatePickerRoller(gui.DatePickerRollerCfg{
@@ -162,8 +164,8 @@ gui.DatePickerRoller(gui.DatePickerRollerCfg{
 
 ## ColorPicker
 
-`gui.ColorPicker(gui.ColorPickerCfg{...})` provides RGBA color selection. An optional HSV
-view can be toggled at runtime.
+`gui.ColorPicker(gui.ColorPickerCfg{...})` provides RGBA color selection. An
+optional HSV view can be toggled at runtime.
 
 ```go
 gui.ColorPicker(gui.ColorPickerCfg{
@@ -180,8 +182,9 @@ gui.ColorPicker(gui.ColorPickerCfg{
 
 ## ThemePicker
 
-`gui.ThemePicker(gui.ThemePickerCfg{...})` is a specialised selector for switching between
-registered themes at runtime. The showcase uses it in the top-right corner.
+`gui.ThemePicker(gui.ThemePickerCfg{...})` is a specialized selector for
+switching between registered themes at runtime. The showcase uses it in the
+top-right corner.
 
 ```go
 gui.ThemePicker(gui.ThemePickerCfg{
@@ -203,9 +206,9 @@ See [Theming](Theming) for how themes are defined and registered.
 
 ## InputDate
 
-`gui.InputDate(gui.InputDateCfg{...})` combines a text field for date entry with an attached
-dropdown calendar. Accepts direct keyboard input (parsed per the current locale's date
-format) or selection from the DatePicker.
+`gui.InputDate(gui.InputDateCfg{...})` combines a text field for date entry with
+an attached dropdown calendar. Accepts direct keyboard input (parsed per the
+current locale's date format) or selection from the DatePicker.
 
 ```go
 gui.InputDate(gui.InputDateCfg{
@@ -220,16 +223,17 @@ gui.InputDate(gui.InputDateCfg{
 })
 ```
 
-Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`) carry
-through to the embedded DatePicker.
+Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`)
+carry through to the embedded DatePicker.
 
 ---
 
 ## MathSpinner
 
-`gui.MathSpinner(gui.MathSpinnerCfg{...})` renders an animated spinner based on a parametric
-mathematical curve — epitrochoids, roses, Lissajous curves, lemniscates, and spirograph-like
-hypotrochoids. 16 built-in curve types are available via `CurveType`.
+`gui.MathSpinner(gui.MathSpinnerCfg{...})` renders an animated spinner based on
+a parametric mathematical curve — epitrochoids, roses, Lissajous curves,
+lemniscates, and spirograph-like hypotrochoids. 16 built-in curve types are
+available via `CurveType`.
 
 ```go
 gui.MathSpinner(gui.MathSpinnerCfg{
@@ -241,8 +245,9 @@ gui.MathSpinner(gui.MathSpinnerCfg{
 }, w)
 ```
 
-The `CurveType` constants: `CurveOriginalThinking` (epitrochoid, k=7), `CurveThinkingFive`
-(k=5), `CurveThinkingNine` (k=9), `CurveRoseOrbit`, `CurveRose` through `CurveRoseFour`,
-`CurveLissajous`, `CurveLemniscate`, `CurveHypotrochoid`, and `CurveThreePetalSpiral`
-through `CurveSixPetalSpiral`. Override `ParamA`, `ParamB`, and `ParamD` to customise the
-generating curve parameters.
+The `CurveType` constants: `CurveOriginalThinking` (epitrochoid, k=7),
+`CurveThinkingFive` (k=5), `CurveThinkingNine` (k=9), `CurveRoseOrbit`,
+`CurveRose` through `CurveRoseFour`, `CurveLissajous`, `CurveLemniscate`,
+`CurveHypotrochoid`, and `CurveThreePetalSpiral` through `CurveSixPetalSpiral`.
+Override `ParamA`, `ParamB`, and `ParamD` to customize the generating curve
+parameters.

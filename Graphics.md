@@ -1,17 +1,18 @@
 # Graphics
 
-Go-gui exposes two paths to custom rendering: `DrawCanvas` for immediate-mode procedural
-2D drawing, and a set of container-level visual effects (gradients, shadows, blur, color
-filters, custom GPU shaders). The SVG widget sits between the two — it is a widget like
-any other, but it renders full vector assets through a built-in pipeline.
+Go-gui exposes two paths to custom rendering. `DrawCanvas` handles
+immediate-mode procedural 2D drawing. A set of container-level visual effects
+(gradients, shadows, blur, color filters, custom GPU shaders) applies to
+containers. The SVG widget sits between the two — it is a widget like any other,
+but it renders full vector assets through a built-in pipeline.
 
 ---
 
 ## DrawCanvas
 
-`gui.DrawCanvas` is a fixed-size drawing surface with a `func(*DrawContext)` callback that
-fires every frame the canvas is visible. The framework tessellates geometry on the CPU and
-uploads batched vertex buffers to the GPU.
+`gui.DrawCanvas` is a fixed-size drawing surface with a `func(*DrawContext)`
+callback that fires every frame the canvas is visible. The framework tessellates
+geometry on the CPU and uploads batched vertex buffers to the GPU.
 
 ```go
 type DrawCanvasCfg struct {
@@ -29,8 +30,9 @@ type DrawCanvasCfg struct {
 }
 ```
 
-`Version` is a cache key. When `Version` is unchanged from the previous frame the
-framework reuses the cached vertex buffer. Increment it whenever the drawing data changes:
+`Version` is a cache key. When `Version` is unchanged from the previous frame
+the framework reuses the cached vertex buffer. Increment it whenever the drawing
+data changes:
 
 ```go
 gui.DrawCanvas(gui.DrawCanvasCfg{
@@ -54,38 +56,40 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
 })
 ```
 
-The `DrawContext` also exposes `dc.Width` and `dc.Height` — the canvas dimensions after
-padding — so drawing code doesn't need to hard-code sizes.
+The `DrawContext` also exposes `dc.Width` and `dc.Height` — the canvas
+dimensions after padding — so drawing code does not need to hard-code sizes.
 
 ---
 
 ## DrawContext methods
 
-All coordinates are in canvas-local pixels (origin = top-left of the padded area).
+All coordinates are in canvas-local pixels (origin = top-left of the padded
+area).
 
-| Method | Description |
-|---|---|
-| `FilledRect(x, y, w, h, color)` | Solid filled rectangle |
-| `Line(x0, y0, x1, y1, color, width)` | Single stroked line segment |
-| `Polyline(points, color, width)` | Stroked open path; `points` is `[]float32{x0,y0,x1,y1,...}` |
-| `FilledPolygon(points, color)` | Filled closed polygon |
-| `Circle(cx, cy, r, color, width)` | Stroked circle |
-| `FilledCircle(cx, cy, r, color)` | Solid filled circle |
-| `Arc(cx, cy, rx, ry, start, sweep, color, width)` | Stroked elliptic arc; angles in radians |
-| `FilledArc(cx, cy, rx, ry, start, sweep, color)` | Filled arc sector |
-| `CubicBezier(x0,y0, c1x,c1y, c2x,c2y, x1,y1, color, width)` | Stroked cubic Bézier |
-| `DashedLine(x0, y0, x1, y1, color, width, dashLen, gapLen)` | Dashed line segment |
-| `Text(x, y, text, style)` | Text at top-left `(x, y)` using `gui.TextStyle` |
-| `TextWidth(text, style) float32` | Measured text width |
-| `FontHeight(style) float32` | Line height for the style |
-| `Image(x, y, w, h, src, bgOpacity, bgColor)` | Stretch image to rect; `src` is a file path |
+| Method                                                      | Description                                                 |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| `FilledRect(x, y, w, h, color)`                             | Solid filled rectangle                                      |
+| `Line(x0, y0, x1, y1, color, width)`                        | Single stroked line segment                                 |
+| `Polyline(points, color, width)`                            | Stroked open path; `points` is `[]float32{x0,y0,x1,y1,...}` |
+| `FilledPolygon(points, color)`                              | Filled closed polygon                                       |
+| `Circle(cx, cy, r, color, width)`                           | Stroked circle                                              |
+| `FilledCircle(cx, cy, r, color)`                            | Solid filled circle                                         |
+| `Arc(cx, cy, rx, ry, start, sweep, color, width)`           | Stroked elliptic arc; angles in radians                     |
+| `FilledArc(cx, cy, rx, ry, start, sweep, color)`            | Filled arc sector                                           |
+| `CubicBezier(x0,y0, c1x,c1y, c2x,c2y, x1,y1, color, width)` | Stroked cubic Bézier                                        |
+| `DashedLine(x0, y0, x1, y1, color, width, dashLen, gapLen)` | Dashed line segment                                         |
+| `Text(x, y, text, style)`                                   | Text at top-left `(x, y)` using `gui.TextStyle`             |
+| `TextWidth(text, style) float32`                            | Measured text width                                         |
+| `FontHeight(style) float32`                                 | Line height for the style                                   |
+| `Image(x, y, w, h, src, bgOpacity, bgColor)`                | Stretch image to rect; `src` is a file path                 |
 
 ---
 
 ## SVG
 
-`gui.Svg` renders an SVG asset into a fixed-size widget. The framework parses SVG, applies
-CSS cascading, tessellates curves, and uploads to the GPU — all without a browser engine.
+`gui.Svg` renders an SVG asset into a fixed-size widget. The framework parses
+SVG, applies CSS cascading, tessellates curves, and uploads to the GPU — all
+without a browser engine.
 
 ```go
 gui.Svg(gui.SvgCfg{
@@ -101,21 +105,23 @@ gui.Svg(gui.SvgCfg{
 ```
 
 Authoring tips:
-- Use `fill="currentColor"` so the widget's `Color` config tints monochrome assets at
-  render time.
-- Omit `width`/`height` from the root element and rely on `viewBox` — the layout decides
-  the display size.
-- CSS `@keyframes` animations, `var()` custom properties, and `calc()` are all supported.
 
-The SVG pipeline is documented in the source at `gui/svg/`. The widget is also used by
-`gui.SvgSpinner` for the 106 built-in spinner animations.
+- Use `fill="currentColor"` so the widget's `Color` config tints monochrome
+  assets at render time.
+- Omit `width`/`height` from the root element and rely on `viewBox` — the layout
+  decides the display size.
+- CSS `@keyframes` animations, `var()` custom properties, and `calc()` are all
+  supported.
+
+The SVG pipeline is documented in the source at `gui/svg/`. The widget is also
+used by `gui.SvgSpinner` for the 106 built-in spinner animations.
 
 ---
 
 ## Gradients
 
-Set `Gradient` (or `BorderGradient`) on any `ContainerCfg`. The framework renders content
-into an FBO and composites the gradient over it.
+Set `Gradient` (or `BorderGradient`) on any `ContainerCfg`. The framework
+renders content into an FBO and composites the gradient over it.
 
 ```go
 gui.Column(gui.ContainerCfg{
@@ -136,18 +142,19 @@ gui.Column(gui.ContainerCfg{
 
 **Linear gradient directions:**
 
-| Constant | Direction |
-|---|---|
-| `GradientToRight` | Left → right |
-| `GradientToLeft` | Right → left |
-| `GradientToBottom` | Top → bottom |
-| `GradientToTop` | Bottom → top |
-| `GradientToTopRight` | Diagonal |
-| `GradientToBottomRight` | Diagonal |
-| `GradientToBottomLeft` | Diagonal |
-| `GradientToTopLeft` | Diagonal |
+| Constant                | Direction    |
+| ----------------------- | ------------ |
+| `GradientToRight`       | Left → right |
+| `GradientToLeft`        | Right → left |
+| `GradientToBottom`      | Top → bottom |
+| `GradientToTop`         | Bottom → top |
+| `GradientToTopRight`    | Diagonal     |
+| `GradientToBottomRight` | Diagonal     |
+| `GradientToBottomLeft`  | Diagonal     |
+| `GradientToTopLeft`     | Diagonal     |
 
-For a **radial** gradient, set `Type: gui.GradientRadial` (direction is ignored):
+For a **radial** gradient, set `Type: gui.GradientRadial` (direction is
+ignored):
 
 ```go
 Gradient: &gui.GradientDef{
@@ -159,7 +166,8 @@ Gradient: &gui.GradientDef{
 },
 ```
 
-`BorderGradient` works the same way but applies to the border stroke instead of the fill.
+`BorderGradient` works the same way but applies to the border stroke instead of
+the fill.
 
 ---
 
@@ -184,16 +192,17 @@ gui.Column(gui.ContainerCfg{
 })
 ```
 
-The shadow renders outside the container's bounds; no extra padding is needed in the
-parent. Colored shadows (e.g. `RGBA(80, 120, 255, 85)`) produce glow effects.
+The shadow renders outside the container's bounds. No extra padding is needed in
+the parent. Colored shadows (for example, `RGBA(80, 120, 255, 85)`) produce glow
+effects.
 
 ---
 
 ## Gaussian blur
 
-`BlurRadius float32` on `ContainerCfg` renders the container's content into an off-screen
-buffer and applies a Gaussian blur before compositing. Used for frosted-glass backgrounds
-and bloom glows:
+`BlurRadius float32` on `ContainerCfg` renders the container's content into an
+off-screen buffer and applies a Gaussian blur before compositing. Used for
+frosted-glass backgrounds and bloom glows:
 
 ```go
 gui.Column(gui.ContainerCfg{
@@ -214,14 +223,14 @@ Combining `BlurRadius` with `ColorFilterBrightness` replicates a bloom glow.
 
 ## Color filters
 
-`ColorFilter *ColorFilter` on `ContainerCfg` applies a 4×4 color matrix transform as a
-post-processing pass on the container's rendered content.
+`ColorFilter *ColorFilter` on `ContainerCfg` applies a 4×4 color matrix
+transform as a post-processing pass on the container's rendered content.
 
-| Constructor | Effect |
-|---|---|
-| `gui.ColorFilterGrayscale()` | Desaturate to greyscale |
-| `gui.ColorFilterSepia()` | Warm sepia tone |
-| `gui.ColorFilterContrast(v)` | Scale contrast; 1.0 = unchanged |
+| Constructor                    | Effect                            |
+| ------------------------------ | --------------------------------- |
+| `gui.ColorFilterGrayscale()`   | Desaturate to greyscale           |
+| `gui.ColorFilterSepia()`       | Warm sepia tone                   |
+| `gui.ColorFilterContrast(v)`   | Scale contrast; 1.0 = unchanged   |
 | `gui.ColorFilterBrightness(v)` | Scale brightness; 1.0 = unchanged |
 
 ```go
@@ -234,24 +243,25 @@ gui.Column(gui.ContainerCfg{
 })
 ```
 
-Multiple effects can be combined by layering containers — an outer blur with an inner
-contrast filter, for instance.
+Multiple effects can be combined by layering containers — an outer blur with an
+inner contrast filter, for instance.
 
 ---
 
 ## Custom shaders
 
-`Shader *Shader` on `ContainerCfg` replaces the backend's default fragment shader for
-that container. Provide both `Metal` (macOS/iOS) and `GLSL` (other backends) source
-strings. Pass uniform values via `Params []float32`.
+`Shader *Shader` on `ContainerCfg` replaces the backend's default fragment
+shader for that container. Provide both `Metal` (macOS/iOS) and `GLSL` (other
+backends) source strings. Pass uniform values via `Params []float32`.
 
 The shader receives these built-in inputs:
-- `uv` — normalised texture coordinates (0,0 to 1,1)
+
+- `uv` — normalized texture coordinates (0,0 to 1,1)
 - `p0`–`p3` — `Params[0..15]` packed as four vec4s
 - `tex` — the container's rendered content before the shader
 
-Use `gui.BuildGLSLFragment(body string) string` to wrap a GLSL body with the standard
-preamble (version, uniforms, coordinate unpacking):
+Use `gui.BuildGLSLFragment(body string) string` to wrap a GLSL body with the
+standard preamble (version, uniforms, coordinate unpacking):
 
 ```go
 shader := &gui.Shader{
@@ -281,21 +291,22 @@ gui.Column(gui.ContainerCfg{
 })
 ```
 
-To keep `elapsed` updating every frame, drive it from a repeating `Animate` added via
-`w.QueueCommand` (see the `custom_shader` example at `examples/custom_shader/`).
+To keep `elapsed` updating every frame, drive it from a repeating `Animate`
+added via `w.QueueCommand` (see the `custom_shader` example at
+`examples/custom_shader/`).
 
 ---
 
 ## Markdown extensions
 
-The `w.Markdown()` widget (see [Display Widgets](Widgets-Display#markdown)) supports two
-extensions beyond standard CommonMark.
+The `w.Markdown()` widget (see [Display Widgets](Widgets-Display#markdown))
+supports two extensions beyond standard CommonMark.
 
 ### LaTeX math
 
 Inline `$...$` and display `$$...$$` math is rendered via the codecogs API. Math
-expressions are cached by hash — identical equations fetch once. Blocked TeX commands
-prevent server-side command execution.
+expressions are cached by hash — identical equations fetch once. Blocked TeX
+commands prevent server-side command execution.
 
 ```go
 w.Markdown(gui.MarkdownCfg{
@@ -307,17 +318,17 @@ w.Markdown(gui.MarkdownCfg{
 
 ### Mermaid diagrams
 
-Fenced code blocks with `mermaid` language tag are rendered as PNG diagrams via the Kroki
-API. Multiple diagrams fetch concurrently (up to 8 at a time, 30 s timeout, 10 MiB
-response cap). Each diagram renders asynchronously — a placeholder displays while it
-loads.
+Fenced code blocks with `mermaid` language tag are rendered as PNG diagrams via
+the Kroki API. Multiple diagrams fetch concurrently (up to 8 at a time, 30 s
+timeout, 10 MiB response cap). Each diagram renders asynchronously — a
+placeholder displays while it loads.
 
-```go
+````go
 w.Markdown(gui.MarkdownCfg{
     Text: "```mermaid\ngraph TD;\n    A-->B;\n    B-->C;\n```",
     MermaidEnabled: true,
 })
-```
+````
 
-Enable both for full extended Markdown support with `MathEnabled` and `MermaidEnabled`
-on `MarkdownCfg`.
+Enable both for full extended Markdown support with `MathEnabled` and
+`MermaidEnabled` on `MarkdownCfg`.

@@ -1,8 +1,8 @@
 # Locales
 
-Go-gui's locale system controls number formatting, date formatting, currency display,
-date-picker conventions, and UI string translation. A single **active locale** drives
-the whole framework; widgets pick it up automatically.
+Go-gui's locale system controls number formatting, date formatting, currency
+display, date-picker conventions, and UI string translation. A single **active
+locale** drives the whole framework. Widgets use it automatically.
 
 ---
 
@@ -42,7 +42,8 @@ M/D/YYYY dates, USD currency).
 
 ## The active locale
 
-The framework reads a process-global active locale for all locale-sensitive widgets:
+The framework reads a process-global active locale for all locale-sensitive
+widgets:
 
 ```go
 // Set globally (before creating windows).
@@ -60,7 +61,7 @@ gui.LocaleAutoDetect()
 ```
 
 Translation lookups go through `gui.LocaleT(key)` (returns the key itself when
-untranslated); formatted strings for common UI patterns use `LocaleRowsFmt`,
+untranslated). Formatted strings for common UI patterns use `LocaleRowsFmt`,
 `LocalePageFmt`, and `LocaleMatchesFmt`.
 
 ---
@@ -79,10 +80,11 @@ type NumberFormat struct {
 }
 ```
 
-`NumericInput` applies the active locale automatically: decimal and group separators
-come from `ActiveLocale.Number`, and its `NumericCurrency` / `NumericPercent` modes
-use `ActiveLocale.Currency`. A locale value can be converted to the numeric
-configuration with `lc.ToNumericLocale()` for custom inputs.
+`NumericInput` applies the active locale automatically: decimal and group
+separators come from `ActiveLocale.Number`, and its `NumericCurrency` /
+`NumericPercent` modes use `ActiveLocale.Currency`. A locale value can be
+converted to the numeric configuration with `lc.ToNumericLocale()` for custom
+inputs.
 
 ---
 
@@ -109,8 +111,9 @@ s := gui.LocaleFormatDate(time.Now(), lc.Date.ShortDate)
 ```
 
 Pattern tokens: `YYYY` (4-digit year), `MM` / `M` (month, zero-padded or not),
-`DD` / `D` (day), `HH`, `mm`, `ss`; `MMMM` / `MMM` substitute the locale's full or
-short month names. `InputDate` and `DatePicker` parse and mask per these same tokens.
+`DD` / `D` (day), `HH`, `mm`, `ss`. `MMMM` / `MMM` substitute the locale's full
+or short month names. `InputDate` and `DatePicker` parse and mask per these same
+tokens.
 
 ---
 
@@ -134,18 +137,18 @@ Used by `NumericInput` in `NumericCurrency` mode for the active locale.
 
 Go-gui ships preset locale data for:
 
-| Locale ID | Language / Region |
-|---|---|
-| `en-US` | English (United States) — the default |
-| `de-DE` | German (Germany) |
-| `es-ES` | Spanish (Spain) |
-| `fr-FR` | French (France) |
-| `he-IL` | Hebrew (Israel) |
-| `ja-JP` | Japanese |
-| `ko-KR` | Korean |
-| `pt-BR` | Portuguese (Brazil) |
-| `zh-CN` | Chinese (Simplified) |
-| `ar-SA` | Arabic (Saudi Arabia) |
+| Locale ID | Language / Region                     |
+| --------- | ------------------------------------- |
+| `en-US`   | English (United States) — the default |
+| `de-DE`   | German (Germany)                      |
+| `es-ES`   | Spanish (Spain)                       |
+| `fr-FR`   | French (France)                       |
+| `he-IL`   | Hebrew (Israel)                       |
+| `ja-JP`   | Japanese                              |
+| `ko-KR`   | Korean                                |
+| `pt-BR`   | Portuguese (Brazil)                   |
+| `zh-CN`   | Chinese (Simplified)                  |
+| `ar-SA`   | Arabic (Saudi Arabia)                 |
 
 ---
 
@@ -179,12 +182,13 @@ gui.LocaleRegister(gui.Locale{
 lc, ok := gui.LocaleGet("en-GB")
 ```
 
-`gui.LocaleRegisteredNames() []string` returns sorted IDs of all registered locales. Use it
-to populate a locale picker.
+`gui.LocaleRegisteredNames() []string` returns sorted IDs of all registered
+locales. Use it to populate a locale picker.
 
 ---
 
 ## Loading locales from files
 
-`gui.LocaleLoadDir(dir string) error` reads all `*.json` files from a directory and
-registers each as a locale. File names should match locale IDs (e.g. `de-DE.json`).
+`gui.LocaleLoadDir(dir string) error` reads all `*.json` files from a directory
+and registers each as a locale. File names must match locale IDs (for example,
+`de-DE.json`).

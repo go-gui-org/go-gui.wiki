@@ -1,7 +1,7 @@
 # Advanced
 
-This page covers multi-window applications, the command/shortcut system, touch gestures,
-native OS integration, audio, and accessibility.
+This page covers multi-window applications, the command/shortcut system, touch
+gestures, native OS integration, audio, and accessibility.
 
 ---
 
@@ -39,15 +39,15 @@ w2.QueueCommand(func(w *gui.Window) {
 })
 ```
 
-`QueueCommand` defers the callback to the next frame — it is safe to call from any
-goroutine.
+`QueueCommand` defers the callback to the next frame — it is safe to call from
+any goroutine.
 
 ---
 
 ## Commands and keyboard shortcuts
 
-The command system centralises actions with keyboard shortcuts, enable/disable logic, and
-automatic integration with the `CommandPalette` widget.
+The command system centralizes actions with keyboard shortcuts, enable/disable
+logic, and automatic integration with the `CommandPalette` widget.
 
 ### Registering commands
 
@@ -68,11 +68,12 @@ w.RegisterCommand(gui.Command{
 })
 ```
 
-`Global: true` means the shortcut fires even when a text input has focus. Use `false`
-(the default) for commands that should yield to the focused widget's own key handling.
+`Global: true` means the shortcut fires even when a text input has focus. Use
+`false` (the default) for commands that must yield to the focused widget's own
+key handling.
 
-When `CanExecute` returns false, the shortcut is skipped and any button bound to the
-command disables itself automatically.
+When `CanExecute` returns false, the shortcut is skipped and any button bound to
+the command disables itself automatically.
 
 **Dispatch order per key event:**
 
@@ -83,23 +84,23 @@ command disables itself automatically.
 
 ### CommandButton
 
-`gui.CommandButton` creates a button that is automatically labelled and disabled from a
-registered command:
+`gui.CommandButton` creates a button that is automatically labelled and disabled
+from a registered command:
 
 ```go
 gui.CommandButton("file.save", gui.ButtonCfg{ID: "btn-save"})
 ```
 
-The button shows the command's `Label` and shortcut hint, and is disabled whenever
-`CanExecute` returns false — no manual wiring needed.
+The button shows the command's `Label` and shortcut hint, and is disabled
+whenever `CanExecute` returns false — no manual wiring needed.
 
 ### Modifier constants
 
-| Constant | Key |
-|---|---|
-| `ModCtrl` | Ctrl |
-| `ModShift` | Shift |
-| `ModAlt` | Alt / Option |
+| Constant   | Key                        |
+| ---------- | -------------------------- |
+| `ModCtrl`  | Ctrl                       |
+| `ModShift` | Shift                      |
+| `ModAlt`   | Alt / Option               |
 | `ModSuper` | ⌘ on macOS, Win on Windows |
 
 Combine: `gui.ModCtrl | gui.ModShift`.
@@ -108,8 +109,8 @@ Combine: `gui.ModCtrl | gui.ModShift`.
 
 ## Gestures
 
-Touch gestures are delivered through the same `EventHandlers` callbacks as mouse events.
-Add `OnGesture` to any container or `DrawCanvas`:
+Touch gestures are delivered through the same `EventHandlers` callbacks as mouse
+events. Add `OnGesture` to any container or `DrawCanvas`:
 
 ```go
 gui.DrawCanvas(gui.DrawCanvasCfg{
@@ -139,44 +140,44 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
 
 **Gesture types:**
 
-| Constant | Description |
-|---|---|
-| `GestureTap` | Single finger tap |
-| `GestureDoubleTap` | Two taps in quick succession |
-| `GestureLongPress` | Finger held without movement |
-| `GesturePan` | Single finger drag |
-| `GestureSwipe` | Fast pan ending with high velocity |
-| `GesturePinch` | Two-finger spread or squeeze |
-| `GestureRotate` | Two-finger twist |
+| Constant           | Description                        |
+| ------------------ | ---------------------------------- |
+| `GestureTap`       | Single finger tap                  |
+| `GestureDoubleTap` | Two taps in quick succession       |
+| `GestureLongPress` | Finger held without movement       |
+| `GesturePan`       | Single finger drag                 |
+| `GestureSwipe`     | Fast pan ending with high velocity |
+| `GesturePinch`     | Two-finger spread or squeeze       |
+| `GestureRotate`    | Two-finger twist                   |
 
 **Gesture phases** (for continuous gestures: Pan, Pinch, Rotate):
 
-| Constant | When |
-|---|---|
-| `GesturePhaseBegan` | First recognition |
-| `GesturePhaseChanged` | Ongoing update |
-| `GesturePhaseEnded` | Final event |
-| `GesturePhaseCancelled` | Cancelled by system |
+| Constant                | When               |
+| ----------------------- | ------------------ |
+| `GesturePhaseBegan`     | First recognition  |
+| `GesturePhaseChanged`   | Ongoing update     |
+| `GesturePhaseEnded`     | Final event        |
+| `GesturePhaseCancelled` | Canceled by system |
 
 **Relevant event fields:**
 
-| Field | Available for |
-|---|---|
-| `e.CentroidX`, `e.CentroidY` | All gestures — centre of active touches |
-| `e.GestureDX`, `e.GestureDY` | Pan, Swipe — delta from previous event |
-| `e.VelocityX`, `e.VelocityY` | Swipe — velocity at end |
-| `e.PinchScale` | Pinch — cumulative scale (1.0 = unchanged) |
-| `e.GestureRotation` | Rotate — cumulative radians |
+| Field                        | Available for                              |
+| ---------------------------- | ------------------------------------------ |
+| `e.CentroidX`, `e.CentroidY` | All gestures — centre of active touches    |
+| `e.GestureDX`, `e.GestureDY` | Pan, Swipe — delta from previous event     |
+| `e.VelocityX`, `e.VelocityY` | Swipe — velocity at end                    |
+| `e.PinchScale`               | Pinch — cumulative scale (1.0 = unchanged) |
+| `e.GestureRotation`          | Rotate — cumulative radians                |
 
-On desktop, the framework synthesises mouse events so gesture-enabled widgets also respond
-to mouse click and drag.
+On desktop, the framework synthesises mouse events so gesture-enabled widgets
+also respond to mouse click and drag.
 
 ---
 
 ## Native dialogs
 
-All native dialog methods are on `*gui.Window` and are non-blocking. Results arrive via
-`OnDone` callback on the main goroutine.
+All native dialog methods are on `*gui.Window` and are non-blocking. Results
+arrive via `OnDone` callback on the main goroutine.
 
 ### File dialogs
 
@@ -215,7 +216,8 @@ w.NativeSaveDialog(gui.NativeSaveDialogCfg{
 })
 ```
 
-`w.NativeFolderDialog(cfg)` opens a folder picker with the same `OnDone` pattern.
+`w.NativeFolderDialog(cfg)` opens a folder picker with the same `OnDone`
+pattern.
 
 ### Message and confirm dialogs
 
@@ -238,8 +240,9 @@ w.NativeConfirmDialog(gui.NativeConfirmDialogCfg{
 })
 ```
 
-`gui.NativeSaveDiscardDialog` adds a three-way Discard option, returning `DialogDiscard`
-for "don't save", `DialogOK` for "save", and `DialogCancel` for "cancel".
+`gui.NativeSaveDiscardDialog` adds a three-way Discard option, returning
+`DialogDiscard` for "don't save", `DialogOK` for "save", and `DialogCancel` for
+"cancel".
 
 **Alert levels:** `AlertInfo`, `AlertWarning`, `AlertCritical`.
 
@@ -247,14 +250,14 @@ for "don't save", `DialogOK` for "save", and `DialogCancel` for "cancel".
 
 ## Audio
 
-Audio is opt-in via the `github.com/go-gui-org/go-gui/gui/audio` package, built on
-beep (pure Go decoding). Output backends: a pure-Go PulseAudio client on Linux by
-default (needs a running PulseAudio/PipeWire server), CoreAudio on macOS, and WASAPI
-on Windows. Build with `-tags otoaudio` on Linux to select the oto/ALSA backend
-instead (cgo). The package is excluded from JS, Android, and iOS builds via a build
-tag.
+Audio is opt-in via the `github.com/go-gui-org/go-gui/gui/audio` package, built
+on beep (pure Go decoding). Output backends: a pure-Go PulseAudio client on
+Linux by default (needs a running PulseAudio/PipeWire server), CoreAudio on
+macOS, and WASAPI on Windows. Build with `-tags otoaudio` on Linux to select the
+oto/ALSA backend instead (cgo). The package is excluded from JS, Android, and
+iOS builds via a build tag.
 
-Initialise once before loading any sounds, typically in `main`:
+Initialize once before loading any sounds, typically in `main`:
 
 ```go
 import "github.com/go-gui-org/go-gui/gui/audio"
@@ -284,8 +287,8 @@ snd.SetVolume(0.6)
 snd.Free()
 ```
 
-`snd.Play(channel, loops)` targets a specific mixer channel and loops `n` times (0 = once,
--1 = infinite).
+`snd.Play(channel, loops)` targets a specific mixer channel and loops `n` times
+(0 = once, -1 = infinite).
 
 ### Music
 
@@ -311,15 +314,16 @@ audio.SetMusicVolume(0.5)    // music track, 0.0–1.0
 
 ## Accessibility
 
-Standard widgets (Button, TextInput, Slider, ProgressBar, etc.) expose accessibility
-metadata automatically. The framework builds an `A11yNode` tree from the layout after each
-frame and hands it to the platform backend:
+Standard widgets (Button, TextInput, Slider, ProgressBar, and more) expose
+accessibility metadata automatically. The framework builds an `A11yNode` tree
+from the layout after each frame and hands it to the platform backend:
 
 - **macOS** — NSAccessibility (VoiceOver)
 - **Linux** — AT-SPI2 (Orca, Accerciser)
 - **Web** — ARIA attributes
 
-For custom `DrawCanvas` widgets, set `A11YLabel` and `A11YDescription` on the config:
+For custom `DrawCanvas` widgets, set `A11YLabel` and `A11YDescription` on the
+config:
 
 ```go
 gui.DrawCanvas(gui.DrawCanvasCfg{
@@ -330,14 +334,15 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
 })
 ```
 
-These strings are picked up by the a11y tree walk and surfaced to assistive technology.
+These strings are used by the a11y tree walk and surfaced to assistive
+technology.
 
 ---
 
 ## Time-travel debugging
 
-Opt-in with `DebugTimeTravel: true` on `WindowCfg`. Implement the `Snapshotter` interface
-on your state struct:
+Opt-in with `DebugTimeTravel: true` on `WindowCfg`. Implement the `Snapshotter`
+interface on your state struct:
 
 ```go
 type App struct { Count int }
@@ -353,20 +358,22 @@ main := gui.NewWindow(gui.WindowCfg{
 backend.RunApp(app, main)
 ```
 
-A scrubber window opens alongside the app. Drag the slider or use `←`/`→`/`Home`/`End` to
-step through captured states. `Space` freezes the app; `Esc` resumes live.
+A scrubber window opens alongside the app. Drag the slider or use
+`←`/`→`/`Home`/`End` to step through captured states. `Space` freezes the app.
+`Esc` resumes live.
 
-Use `w.Now()` instead of `time.Now()` anywhere the view depends on the clock — this lets
-the scrubber produce correct output when rewound. The feature is zero-cost when the flag is
-off and read-only: rewinding does not undo past I/O side effects.
+Use `w.Now()` instead of `time.Now()` anywhere the view depends on the clock —
+this lets the scrubber produce correct output when rewound. The feature is
+zero-cost when the flag is off and read-only: rewinding does not undo past I/O
+side effects.
 
 ---
 
 ## Inspector
 
-The layout inspector is a live debugging overlay that shows the current layout tree — every
-node's type, ID, position, size, sizing mode, padding, color, and event handlers. Press
-`Ctrl+I` (or `⌘I` on macOS) to toggle it.
+The layout inspector is a live debugging overlay that shows the current layout
+tree — every node's type, ID, position, size, sizing mode, padding, color, and
+event handlers. Press `Ctrl+I` (or `⌘I` on macOS) to toggle it.
 
 Set `DebugInspector: true` on `WindowCfg` to start with the inspector open:
 
@@ -377,15 +384,16 @@ w := gui.NewWindow(gui.WindowCfg{
 })
 ```
 
-The inspector renders as a resizable sidebar with a tree view on the left and a property
-panel on the right. Click any node in the tree to inspect its properties.
+The inspector renders as a resizable sidebar with a tree view on the left and a
+property panel on the right. Click any node in the tree to inspect its
+properties.
 
 ---
 
 ## Spell checking
 
-Spell check integrates with OS-level spell checkers — NSSpellChecker on macOS, and a
-libhunspell binding on Linux — through `NativePlatform.SpellCheck`.
+Spell check integrates with OS-level spell checkers — NSSpellChecker on macOS,
+and a libhunspell binding on Linux — through `NativePlatform.SpellCheck`.
 
 ```go
 type NativeSpellChecker interface {
@@ -395,18 +403,19 @@ type NativeSpellChecker interface {
 }
 ```
 
-Widgets with editable text surfaces (inputs, markdown views) register themselves with the
-spell check backend automatically. On Linux the hunspell backend is opt-in: build with
-`-tags hunspell` and install `libhunspell-dev` (see
-[Installation](Installation#ubuntu--debian)); without the tag, or on platforms without a
-native spell checker, the methods return empty results (no-op, not an error).
+Widgets with editable text surfaces (inputs, markdown views) register themselves
+with the spell check backend automatically. On Linux the hunspell backend is
+opt-in: build with `-tags hunspell` and install `libhunspell-dev` (see
+[Installation](Installation#ubuntu--debian)). Without the tag, or on platforms
+without a native spell checker, the methods return empty results (no-op, not an
+error).
 
 ---
 
 ## Input masks
 
-`gui.InputMask` applies a character-by-character mask to text input. Six built-in presets
-cover common formats:
+`gui.InputMask` applies a character-by-character mask to text input. Six
+built-in presets cover common formats:
 
 ```go
 type InputMaskPreset uint8
@@ -448,18 +457,18 @@ gui.Input(gui.InputCfg{
 ```
 
 `MaskTokenDef` has `Symbol`, `Matcher func(rune) bool`, and an optional
-`Transform func(rune) rune` for input normalization. The defaults (`9`, `a`, `*`) are
-available via `gui.InputMaskDefaultTokens()`.
+`Transform func(rune) rune` for input normalization. The defaults (`9`, `a`,
+`*`) are available via `gui.InputMaskDefaultTokens()`.
 
-Literal characters in the mask (spaces, dashes, parentheses) are inserted automatically and
-skipped during cursor navigation.
+Literal characters in the mask (spaces, dashes, parentheses) are inserted
+automatically and skipped during cursor navigation.
 
 ---
 
 ## System tray
 
-The system tray API creates OS-native tray icons with context menus. It lives on the
-`App` (created with `gui.NewApp()`), not on `gui` directly:
+The system tray API creates OS-native tray icons with context menus. It lives on
+the `App` (created with `gui.NewApp()`), not on `gui` directly:
 
 ```go
 app := gui.NewApp()
@@ -493,12 +502,12 @@ app.UpdateSystemTray(handle, newCfg)
 app.RemoveSystemTray(handle)
 ```
 
-`NativeMenuItemCfg` supports `ID`, `Text`, `Submenu` (nested items), `Shortcut`, and
-`Separator`. `OnAction` callbacks fire on the main window's render goroutine. With
-`ExitOnTrayRemoved` the app keeps running after its windows close; quitting from the
-tray is done via `gui.DispatchQuitRequest(app)`. Support varies by platform: full menu
-support on Linux (StatusNotifierItem), basic icon + menu on Windows, and limited
-support on macOS.
+`NativeMenuItemCfg` supports `ID`, `Text`, `Submenu` (nested items), `Shortcut`,
+and `Separator`. `OnAction` callbacks fire on the main window's render
+goroutine. With `ExitOnTrayRemoved` the app keeps running after its windows
+close. To quit from the tray, call `gui.DispatchQuitRequest(app)`. Support
+varies by platform: full menu support on Linux (StatusNotifierItem), basic
+icon + menu on Windows, and limited support on macOS.
 
 ---
 
@@ -511,7 +520,8 @@ w.TitlebarDark(true)  // dark titlebar (Windows DWM API, macOS NSAppearance)
 w.TitlebarDark(false) // light / system default
 ```
 
-The change takes effect immediately. No-op on platforms without titlebar color support.
+The change takes effect immediately. No-op on platforms without titlebar color
+support.
 
 ---
 
@@ -519,17 +529,17 @@ The change takes effect immediately. No-op on platforms without titlebar color s
 
 ### Input methods (IME)
 
-IME composition is supported on all desktop backends. On X11 the backend speaks the
-IBus protocol over D-Bus (`gui/backend/ibus`), which also covers fcitx5 — no XIM, no
-build tags. When an IME is reachable, key events are forwarded to it and
-preedit/commit arrive as `EventIMEComposition` events; otherwise keys pass straight
-through. The IME panel (candidate window) is drawn by the IME itself.
+IME composition is supported on all desktop backends. On X11 the backend speaks
+the IBus protocol over D-Bus (`gui/backend/ibus`), which also covers fcitx5 — no
+XIM, no build tags. When an IME is reachable, key events are forwarded to it and
+preedit/commit arrive as `EventIMEComposition` events. Otherwise keys pass
+straight through. The IME panel (candidate window) is drawn by the IME itself.
 
 ### X11 PRIMARY selection
 
 On X11, selecting text publishes it to the PRIMARY selection (independent of the
 CLIPBOARD buffer), so mid-click pastes the last selection. Call
-`w.SetPrimary(text)` to publish programmatically; `SetPrimaryFn` overrides the
+`w.SetPrimary(text)` to publish programmatically. `SetPrimaryFn` overrides the
 publishing mechanism.
 
 ### Mouse cursors
@@ -549,16 +559,16 @@ w.SetMouseCursorAll()        // move
 w.SetMouseCursorArrow()
 ```
 
-Typical usage: `OnMouseEnter` / `OnMouseLeave` on a widget sets a cursor while hovered,
-then restores `SetMouseCursorArrow()`.
+Typical usage: `OnMouseEnter` / `OnMouseLeave` on a widget sets a cursor while
+hovered, then restores `SetMouseCursorArrow()`.
 
 ---
 
 ## Rich text
 
-Mixed-style text is built from runs and rendered by the `RTF` widget. Run constructors
-cover the common cases — plain styled text, hyperlinks, line breaks, abbreviations, and
-footnotes:
+Mixed-style text is built from runs and rendered by the `RTF` widget. Run
+constructors cover the common cases — plain styled text, hyperlinks, line
+breaks, abbreviations, and footnotes:
 
 ```go
 t := gui.CurrentTheme()
@@ -581,16 +591,16 @@ gui.RTF(gui.RtfCfg{
 })
 ```
 
-`RichLink` underlines and recolors its run; `RichAbbr` and `RichFootnote` show their
-expansion as a tooltip on hover. For full Markdown rendering, use `w.Markdown()` instead —
-see [Display Widgets](Widgets-Display#markdown).
+`RichLink` underlines and recolors its run. `RichAbbr` and `RichFootnote` show
+their expansion as a tooltip on hover. For full Markdown rendering, use
+`w.Markdown()` instead — see [Display Widgets](Widgets-Display#markdown).
 
 ---
 
 ## Font management
 
-Register application fonts before calling `backend.Run` / `backend.RunApp`; they are
-loaded into the text system at backend init and referenced by family name in
+Register application fonts before calling `backend.Run` / `backend.RunApp`. They
+are loaded into the text system at backend init and referenced by family name in
 `TextStyle`:
 
 ```go
@@ -616,7 +626,7 @@ gui.Text(gui.TextCfg{
 })
 ```
 
-Registration is process-global, so any window can resolve the family name. Fonts are
-loaded once at startup, not per use. A font that fails to load is logged and skipped —
-one unreadable font does not stop the window from coming up. For the themed icon
-styles, retarget `ThemeCfg.IconFontFamily` at a registered font.
+Registration is process-global, so any window can resolve the family name. Fonts
+are loaded once at startup, not per use. A font that fails to load is logged and
+skipped — one unreadable font does not stop the window from coming up. For the
+themed icon styles, retarget `ThemeCfg.IconFontFamily` at a registered font.

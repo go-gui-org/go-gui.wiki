@@ -1,10 +1,11 @@
 # Getting Started
 
-This page walks through the minimal go-gui application line by line. By the end you'll
-understand the window lifecycle, the view function, how state flows, and how widgets are
-composed.
+This page walks through the minimal go-gui application line by line. By the end
+you will understand the window lifecycle, the view function, how state flows,
+and how widgets are composed.
 
-Prerequisites: [Installation](Installation) complete, `go run ./examples/get_started/` works.
+Prerequisites: [Installation](Installation) complete,
+`go run ./examples/get_started/` works.
 
 ---
 
@@ -75,9 +76,9 @@ func mainView(w *gui.Window) gui.View {
 type App struct{ Clicks int }
 ```
 
-This is plain Go. No framework base type, no special interface, no observable fields.
-Go-gui doesn't care what your state type looks like — it just stores a pointer to it and
-hands it back to you.
+This is plain Go. No framework base type, no special interface, no observable
+fields. Go-gui does not care what your state type looks like — it stores a
+pointer to it and hands it back to you.
 
 ### Theme
 
@@ -86,9 +87,9 @@ gui.SetTheme(gui.ThemeDark.WithBorders(true))
 ```
 
 Themes are global and set before any window is created. The exported presets are
-`ThemeDark`, `ThemeLight`, and `ThemeBlue`; `WithBorders(true)` / `WithPadding(false)`
-derive the bordered and no-padding variants. See [Theming](Theming) for custom
-themes.
+`ThemeDark`, `ThemeLight`, and `ThemeBlue`. `WithBorders(true)` /
+`WithPadding(false)` derive the bordered and no-padding variants. See
+[Theming](Theming) for custom themes.
 
 ### Creating a window
 
@@ -104,9 +105,10 @@ w := gui.NewWindow(gui.WindowCfg{
 
 `WindowCfg` is the one configuration point for a window:
 
-- `State` — a pointer to your application state. Retrieved anywhere with `gui.State[App](w)`.
-- `OnInit` — called once after the window is created. `w.UpdateView(mainView)` registers
-  the view function that will be called every frame to produce the UI.
+- `State` — a pointer to your application state. You can retrieve it anywhere
+  with `gui.State[App](w)`.
+- `OnInit` — called once after the window is created. `w.UpdateView(mainView)`
+  registers the view function that will be called every frame to produce the UI.
 
 ### Running the event loop
 
@@ -114,9 +116,9 @@ w := gui.NewWindow(gui.WindowCfg{
 backend.Run(w)
 ```
 
-This starts the event loop and blocks until the window is closed. `backend.Run` selects the
-appropriate renderer automatically (Metal on macOS, OpenGL elsewhere). The call never returns
-under normal operation.
+This starts the event loop and blocks until the window is closed. `backend.Run`
+selects the appropriate renderer automatically (Metal on macOS, OpenGL
+elsewhere). The call never returns under normal operation.
 
 ### The view function
 
@@ -124,11 +126,13 @@ under normal operation.
 func mainView(w *gui.Window) gui.View {
 ```
 
-This is the heart of a go-gui application. The framework calls this function every frame (or
-whenever a redraw is needed). It returns a tree of `gui.View` values that describe the entire UI.
+This is the heart of a go-gui application. The framework calls this function
+every frame (or whenever a redraw is needed). It returns a tree of `gui.View`
+values that describe the entire UI.
 
-The function must be **pure with respect to `w`** — its output should depend only on the
-window state and nothing else. No side effects, no I/O. Side effects belong in event callbacks.
+The function must be **pure with respect to `w`** — its output must depend only
+on the window state and nothing else. No side effects, no I/O. Side effects
+belong in event callbacks.
 
 ### Reading state
 
@@ -136,9 +140,10 @@ window state and nothing else. No side effects, no I/O. Side effects belong in e
 app := gui.State[App](w)
 ```
 
-`gui.State[T]` is a generic function that retrieves the typed state pointer stored in the
-window. This is the idiomatic way to read app state inside a view function or event callback.
-No globals, no closures, no context passing — just the window.
+`gui.State[T]` is a generic function that retrieves the typed state pointer
+stored in the window. This is the idiomatic way to read app state inside a view
+function or event callback. No globals, no closures, no context passing — just
+the window.
 
 ### Layout: Column
 
@@ -151,17 +156,20 @@ gui.Column(gui.ContainerCfg{
 })
 ```
 
-`Column` arranges its children vertically. `ContainerCfg` controls sizing and alignment:
+`Column` arranges its children vertically. `ContainerCfg` controls sizing and
+alignment:
 
-- `Sizing: gui.FillFill` — grow on both axes to fill the window (and track resizes
-  automatically — no explicit width/height needed for the root container).
+- `Sizing: gui.FillFill` — grow on both axes to fill the window (and track
+  resizes automatically — no explicit width/height needed for the root
+  container).
 - `HAlign: gui.HAlignCenter` — center children horizontally.
 - `VAlign: gui.VAlignMiddle` — center children vertically.
 - `Content` — the child views, as a `[]gui.View` slice.
 
-Other sizing modes: `FillFit` (grow horizontally, fit height), `FitFill` (fit width,
-grow height), `FitFit` (hug content), `FixedFixed` (use explicit `Width`/`Height`),
-`FixedFit` (fixed width, fit height), `FillFixed` (fill width, fixed height).
+Other sizing modes: `FillFit` (grow horizontally, fit height), `FitFill` (fit
+width, grow height), `FitFit` (hug content), `FixedFixed` (use explicit
+`Width`/`Height`), `FixedFit` (fixed width, fit height), `FillFixed` (fill
+width, fixed height).
 
 ### Text
 
@@ -172,8 +180,9 @@ gui.Text(gui.TextCfg{
 })
 ```
 
-`Text` renders a string with the given style. `gui.CurrentTheme().B1` is the theme's first
-body text style. Theme typography tokens are named N1–N5 (neutral/UI) and B1–B5 (body).
+`Text` renders a string with the given style. `gui.CurrentTheme().B1` is the
+theme's first body text style. Theme typography tokens are named N1–N5
+(neutral/UI) and B1–B5 (body).
 
 ### Button
 
@@ -192,40 +201,44 @@ gui.Button(gui.ButtonCfg{
 
 A few things to notice:
 
-**`ID`** — A non-empty string ID marks the button as keyboard-focusable (buttons are
-focusable by default when `ID` is set) and is the stable handle the framework uses to
-track focus, scroll, and per-widget state across frames. This is the first
-introduction to go-gui's ID system — see [Focus and Scrolling](Focus-and-Scrolling) for the
-full explanation.
+**`ID`** — A non-empty string `ID` marks the button as keyboard-focusable.
+Buttons are focusable by default when `ID` is set. The framework uses the `ID`
+as the stable handle to track focus, scroll, and per-widget state across frames.
+This is the first introduction to go-gui's ID system — see
+[Focus and Scrolling](Focus-and-Scrolling) for the full explanation.
 
-**`Content`** — Buttons in go-gui contain arbitrary `View` children. A button is a container
-with click behavior, not a widget with a fixed text label. This makes it straightforward to
-put icons, images, or complex layouts inside a button.
+**`Content`** — Buttons in go-gui contain arbitrary `View` children. A button is
+a container with click behavior, not a widget with a fixed text label. This
+makes it easy to put icons, images, or complex layouts inside a button.
 
-**`OnClick`** — The event callback signature is `func(*gui.Layout, *gui.Event, *gui.Window)`.
-All event callbacks in go-gui share this shape. The `*gui.Layout` argument is the layout
-node that received the event, `*gui.Event` carries the event data, and `*gui.Window` is the
-window — the same `w` available in the view function.
+**`OnClick`** — The event callback signature is
+`func(*gui.Layout, *gui.Event, *gui.Window)`. All event callbacks in go-gui
+share this shape. The `*gui.Layout` argument is the layout node that received
+the event. `*gui.Event` carries the event data. `*gui.Window` is the window —
+the same `w` available in the view function.
 
-**`e.IsHandled = true`** — Setting this stops the event from propagating further up the
-layout tree. It's idiomatic to set it in any callback that has fully handled the event.
+**`e.IsHandled = true`** — Setting this stops the event from propagating further
+up the layout tree. It is idiomatic to set it in any callback that handled the
+event.
 
-**Updating state** — `gui.State[App](w).Clicks++` mutates the state directly. The framework
-does not need to be notified of the change; the view function is called again next frame and
-will read the updated value naturally.
+**Updating state** — `gui.State[App](w).Clicks++` mutates the state directly.
+The framework does not need to be notified of the change. The view function is
+called again next frame and will read the updated value naturally.
 
 ---
 
 ## What happens each frame
 
 1. An event arrives (or a redraw is scheduled).
-2. The framework calls `mainView(w)`, which reads `app.Clicks` and returns a layout tree.
+2. The framework calls `mainView(w)`, which reads `app.Clicks` and returns a
+   layout tree.
 3. The layout engine sizes and positions every node in the tree.
 4. The renderer emits draw commands for each node.
 5. The backend (Metal or OpenGL) executes those commands.
 
-The view function produces the complete UI every frame from current state. There is no
-incremental update, no diffing, no reconciliation — just a fresh layout tree each time.
+The view function produces the complete UI every frame from current state. There
+is no incremental update, no diffing, no reconciliation — just a fresh layout
+tree each time.
 
 ---
 
@@ -233,15 +246,15 @@ incremental update, no diffing, no reconciliation — just a fresh layout tree e
 
 The `examples/` directory contains 56 runnable applications. A good sequence:
 
-| Example | What to look at |
-|---|---|
+| Example                 | What to look at                                              |
+| ----------------------- | ------------------------------------------------------------ |
 | `examples/get_started/` | This walkthrough (slightly extended with tooltip and shadow) |
-| `examples/todo/` | A realistic app: list state, input, conditional rendering |
-| `examples/calculator/` | Keyboard handling, custom button layouts |
-| `examples/showcase/` | Interactive reference for every widget in the framework |
+| `examples/todo/`        | A realistic app: list state, input, conditional rendering    |
+| `examples/calculator/`  | Keyboard handling, custom button layouts                     |
+| `examples/showcase/`    | Interactive reference for every widget in the framework      |
 
-Run the showcase and explore — every demo has a documentation button in the upper-right corner
-that explains the widget and its configuration.
+Run the showcase and explore — every demo has a documentation button in the
+upper-right corner that explains the widget and its configuration.
 
 ```bash
 go run ./examples/showcase/

@@ -2,8 +2,8 @@
 
 Go-gui uses string IDs — not object references — to track focus and scroll state
 across frames. This is the right design for an immediate-mode system: widget
-objects don't persist between frames, so there's nothing to hold a reference to.
-The IDs are the stable handles.
+objects do not persist between frames, so there is nothing to hold a reference
+to. The IDs are the stable handles.
 
 ---
 
@@ -83,24 +83,24 @@ their first argument.
 
 ### Vertical
 
-| Method | Effect |
-|---|---|
-| `w.ScrollVerticalBy(id, delta)` | Scroll by `delta` pixels |
-| `w.ScrollVerticalTo(id, offset)` | Scroll to `offset` (negative value, 0 = top) |
-| `w.ScrollVerticalToSmooth(id, offset)` | Smoothly animated scroll to `offset` |
-| `w.ScrollVerticalToPct(id, pct)` | Scroll to percentage; 0.0 = top, 1.0 = bottom |
-| `w.ScrollVerticalOffset(id)` | Read current vertical offset in pixels |
-| `w.ScrollVerticalPct(id)` | Read current vertical position as percentage |
+| Method                                 | Effect                                        |
+| -------------------------------------- | --------------------------------------------- |
+| `w.ScrollVerticalBy(id, delta)`        | Scroll by `delta` pixels                      |
+| `w.ScrollVerticalTo(id, offset)`       | Scroll to `offset` (negative value, 0 = top)  |
+| `w.ScrollVerticalToSmooth(id, offset)` | Smoothly animated scroll to `offset`          |
+| `w.ScrollVerticalToPct(id, pct)`       | Scroll to percentage; 0.0 = top, 1.0 = bottom |
+| `w.ScrollVerticalOffset(id)`           | Read current vertical offset in pixels        |
+| `w.ScrollVerticalPct(id)`              | Read current vertical position as percentage  |
 
 ### Horizontal
 
-| Method | Effect |
-|---|---|
-| `w.ScrollHorizontalBy(id, delta)` | Scroll by `delta` pixels |
-| `w.ScrollHorizontalTo(id, offset)` | Scroll to `offset` (negative, 0 = left) |
-| `w.ScrollHorizontalToSmooth(id, offset)` | Smoothly animated scroll to `offset` |
-| `w.ScrollHorizontalToPct(id, pct)` | Scroll to percentage; 0.0 = left, 1.0 = right |
-| `w.ScrollHorizontalPct(id)` | Read current horizontal position as percentage |
+| Method                                   | Effect                                         |
+| ---------------------------------------- | ---------------------------------------------- |
+| `w.ScrollHorizontalBy(id, delta)`        | Scroll by `delta` pixels                       |
+| `w.ScrollHorizontalTo(id, offset)`       | Scroll to `offset` (negative, 0 = left)        |
+| `w.ScrollHorizontalToSmooth(id, offset)` | Smoothly animated scroll to `offset`           |
+| `w.ScrollHorizontalToPct(id, pct)`       | Scroll to percentage; 0.0 = left, 1.0 = right  |
+| `w.ScrollHorizontalPct(id)`              | Read current horizontal position as percentage |
 
 ### Scroll to a widget
 
@@ -136,7 +136,7 @@ OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
 
 ---
 
-## Auto-scroll behaviour
+## Auto-scroll behavior
 
 The framework scrolls automatically in two situations:
 

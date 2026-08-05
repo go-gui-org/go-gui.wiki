@@ -1,13 +1,14 @@
 # Feedback Widgets
 
-Feedback widgets communicate status, progress, and transient information to the user.
+Feedback widgets communicate status, progress, and transient information to the
+user.
 
 ---
 
 ## ProgressBar
 
-`gui.ProgressBar(gui.ProgressBarCfg{...})` renders a horizontal progress bar. It supports
-both determinate (percentage-based) and indeterminate (animated) modes.
+`gui.ProgressBar(gui.ProgressBarCfg{...})` renders a horizontal progress bar. It
+supports both determinate (percentage-based) and indeterminate (animated) modes.
 
 ```go
 // Determinate
@@ -30,8 +31,9 @@ gui.ProgressBar(gui.ProgressBarCfg{
 
 ## Pulsar
 
-`gui.Pulsar(gui.PulsarCfg{...}, w)` alternates between two icon glyphs with a fade
-animation — a lightweight way to indicate ongoing activity without a full progress bar.
+`gui.Pulsar(gui.PulsarCfg{...}, w)` alternates between two icon glyphs with a
+fade animation — a lightweight way to indicate ongoing activity without a full
+progress bar.
 
 ```go
 gui.Row(gui.ContainerCfg{
@@ -56,8 +58,8 @@ Note the `w` argument — Pulsar needs access to the animation subsystem.
 
 ## Toast
 
-`w.Toast(gui.ToastCfg{...})` queues a transient notification that appears at the bottom
-of the window and dismisses automatically after a timeout.
+`w.Toast(gui.ToastCfg{...})` queues a transient notification that appears at the
+bottom of the window and dismisses automatically after a timeout.
 
 ```go
 gui.Button(gui.ButtonCfg{
@@ -81,8 +83,9 @@ Multiple toasts queue and display sequentially.
 
 ## Dialog
 
-`w.Dialog(gui.DialogCfg{...})` shows a modal dialog over the window. Built-in dialog
-types cover the common patterns; a custom `Content` field handles anything else.
+`w.Dialog(gui.DialogCfg{...})` shows a modal dialog over the window. Built-in
+dialog types cover the common patterns. A custom `Content` field handles
+anything else.
 
 ```go
 // Message dialog
@@ -109,11 +112,11 @@ w.Dialog(gui.DialogCfg{
 })
 ```
 
-| `DialogType` | Buttons shown |
-|---|---|
-| `DialogMessage` | OK |
-| `DialogConfirm` | Yes / No |
-| `DialogOkCancel` | OK / Cancel |
+| `DialogType`     | Buttons shown |
+| ---------------- | ------------- |
+| `DialogMessage`  | OK            |
+| `DialogConfirm`  | Yes / No      |
+| `DialogOkCancel` | OK / Cancel   |
 
 For fully custom content pass a `Content []gui.View` instead of `Body`.
 
@@ -121,8 +124,8 @@ For fully custom content pass a `Content []gui.View` instead of `Body`.
 
 ## WithTooltip
 
-`gui.WithTooltip(w, gui.WithTooltipCfg{...})` wraps any view and shows a tooltip on
-hover. It is a container: the widget it wraps goes in `Content`.
+`gui.WithTooltip(w, gui.WithTooltipCfg{...})` wraps any view and shows a tooltip
+on hover. It is a container: the widget it wraps goes in `Content`.
 
 ```go
 gui.WithTooltip(w, gui.WithTooltipCfg{
@@ -139,16 +142,16 @@ gui.WithTooltip(w, gui.WithTooltipCfg{
 })
 ```
 
-Tooltips inherit the current theme's tooltip style. Position defaults to above the
-wrapped widget and adjusts automatically at screen edges.
+Tooltips inherit the current theme's tooltip style. Position defaults to above
+the wrapped widget and adjusts automatically at screen edges.
 
 ---
 
 ## Spinner and SvgSpinner
 
 Spinners are animation-driven loading indicators. Go-gui ships 106 built-in SVG
-spinner variants selected by `Kind` constant (sorted-filename order, e.g.
-`SvgSpinnerRingResize`, `SvgSpinner3DotsBounce`).
+spinner variants selected by `Kind` constant (sorted-filename order, for
+example, `SvgSpinnerRingResize`, `SvgSpinner3DotsBounce`).
 
 ```go
 // Named SVG spinner
@@ -166,9 +169,9 @@ Run the showcase and navigate to the Spinner section to preview all variants.
 
 ## Skeleton
 
-`gui.Skeleton(gui.SkeletonCfg{...})` renders a shimmer loading placeholder before content
-arrives. Supports two variants — `SkeletonRect` and `SkeletonCircle` — with configurable
-animation colors.
+`gui.Skeleton(gui.SkeletonCfg{...})` renders a shimmer loading placeholder
+before content arrives. Supports two variants — `SkeletonRect` and
+`SkeletonCircle` — with configurable animation colors.
 
 ```go
 // Text placeholder row
@@ -188,5 +191,5 @@ gui.Skeleton(gui.SkeletonCfg{
 ```
 
 The shimmer animation uses the theme's `SkeletonStyle.Color` and
-`SkeletonStyle.ColorHighlight` by default; override via `Color` and `ColorHighlight` in the
-config.
+`SkeletonStyle.ColorHighlight` by default. To override, set `Color` and
+`ColorHighlight` in the config.

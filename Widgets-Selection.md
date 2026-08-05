@@ -1,15 +1,16 @@
 # Selection Widgets
 
-Selection widgets let users choose one or more values from a fixed set. They all follow
-the same callback pattern: `OnClick` or `OnSelect` receives the new value through the
-window, state is mutated directly, and the view function reads it on the next frame.
+Selection widgets let users choose one or more values from a fixed set. They all
+follow the same callback pattern: `OnClick` or `OnSelect` receives the new value
+through the window. The callback mutates state directly. The view function reads
+it on the next frame.
 
 ---
 
 ## Toggle
 
-`gui.Toggle(gui.ToggleCfg{...})` is a latching button — it stays visually pressed when
-`Selected` is true.
+`gui.Toggle(gui.ToggleCfg{...})` is a latching button — it stays visually
+pressed when `Selected` is true.
 
 ```go
 gui.Toggle(gui.ToggleCfg{
@@ -27,8 +28,8 @@ gui.Toggle(gui.ToggleCfg{
 
 ## Checkbox
 
-`gui.Checkbox(gui.ToggleCfg{...})` uses the same config struct as Toggle but renders as a
-traditional labelled checkbox.
+`gui.Checkbox(gui.ToggleCfg{...})` uses the same config struct as Toggle but
+renders as a traditional labelled checkbox.
 
 ```go
 gui.Checkbox(gui.ToggleCfg{
@@ -64,8 +65,9 @@ gui.Switch(gui.SwitchCfg{
 
 ## Radio and RadioButtonGroup
 
-`gui.Radio(gui.RadioCfg{...})` is a single radio button. Typically you use several in a
-column with a shared `GroupID` so only one can be selected at a time.
+`gui.Radio(gui.RadioCfg{...})` is a single radio button. Typically you use
+several in a column with a shared `GroupID` so only one can be selected at a
+time.
 
 ```go
 for _, opt := range []struct{ label, value string }{
@@ -87,15 +89,15 @@ for _, opt := range []struct{ label, value string }{
 }
 ```
 
-`gui.RadioButtonGroup(gui.RadioButtonGroupCfg{...})` wraps this pattern into a single
-widget when you want horizontal button-style radio controls.
+`gui.RadioButtonGroup(gui.RadioButtonGroupCfg{...})` wraps this pattern into a
+single widget when you want horizontal button-style radio controls.
 
 ---
 
 ## Select
 
-`gui.Select(gui.SelectCfg{...})` is a dropdown that supports single and multi-selection.
-It has built-in typeahead filtering.
+`gui.Select(gui.SelectCfg{...})` is a dropdown that supports single and
+multi-selection. It has built-in typeahead filtering.
 
 ```go
 // Single select
@@ -122,15 +124,15 @@ gui.Select(gui.SelectCfg{
 })
 ```
 
-`Selected` is `[]string` in both cases. For single-select, the slice has at most one
-element.
+`Selected` is `[]string` in both cases. For single-select, the slice has at most
+one element.
 
 ---
 
 ## Combobox
 
-`gui.Combobox(gui.ComboboxCfg{...})` combines a text input with a dropdown list. The user
-can type to filter options or enter a value not in the list.
+`gui.Combobox(gui.ComboboxCfg{...})` combines a text input with a dropdown list.
+The user can type to filter options or enter a value not in the list.
 
 ```go
 gui.Combobox(gui.ComboboxCfg{
@@ -148,9 +150,9 @@ gui.Combobox(gui.ComboboxCfg{
 
 ## ListBox
 
-`gui.ListBox(gui.ListBoxCfg{...})` renders a scrollable list with optional multi-select
-and drag-to-reorder. Items are typed `ListBoxItem` values carrying an ID, label, and
-optional icon.
+`gui.ListBox(gui.ListBoxCfg{...})` renders a scrollable list with optional
+multi-select and drag-to-reorder. Items are typed `ListBoxItem` values carrying
+an ID, label, and optional icon.
 
 ```go
 gui.ListBox(gui.ListBoxCfg{
@@ -174,5 +176,6 @@ gui.ListBox(gui.ListBoxCfg{
 })
 ```
 
-`Scrollable: true` marks the list as a scrollable container so the framework tracks its
-scroll position. See [Focus and Scrolling](Focus-and-Scrolling) for details.
+`Scrollable: true` marks the list as a scrollable container so the framework
+tracks its scroll position. See [Focus and Scrolling](Focus-and-Scrolling) for
+details.

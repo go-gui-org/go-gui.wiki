@@ -1,19 +1,21 @@
 # Architecture
 
-Go-gui is a hybrid immediate-mode GUI framework. Understanding what that means — and how it
-differs from retained-mode toolkits — explains most of the design decisions in the API.
+Go-gui is a hybrid immediate-mode GUI framework. Understanding what that means —
+and how it differs from retained-mode toolkits — explains most of the design
+decisions in the API.
 
 ---
 
 ## Immediate-mode, explained
 
-In a **retained-mode** framework, the UI is a tree of persistent objects. A button is an object
-with properties; you update those properties and the framework detects changes and re-renders
-the affected parts. The framework "retains" the widget tree and owns its state.
+In a **retained-mode** framework, the UI is a tree of persistent objects. A
+button is an object with properties. You update those properties and the
+framework detects changes and re-renders the affected parts. The framework
+"retains" the widget tree and owns its state.
 
-In an **immediate-mode** framework, there are no persistent widget objects. Every frame, a
-function runs and describes the entire UI from scratch. The framework renders what the function
-returns; nothing persists between calls.
+In an **immediate-mode** framework, there are no persistent widget objects.
+Every frame, a function runs and describes the entire UI from scratch. The
+framework renders what the function returns. Nothing persists between calls.
 
 Go-gui takes the immediate-mode approach for the user-facing API:
 
@@ -32,13 +34,15 @@ func myView(w *gui.Window) gui.View {
 }
 ```
 
-`myView` is called every frame. It reads state, constructs a layout tree, and returns it.
-There are no widget objects, no change detection, no lifecycle hooks.
+`myView` is called every frame. It reads state, constructs a layout tree, and
+returns it. There are no widget objects, no change detection, no lifecycle
+hooks.
 
-The "hybrid" part: beneath the immediate-mode surface, a retained layout engine handles
-sizing, scroll state, focus tracking, and animations using stable IDs assigned by the
-programmer. This gives you the simplicity of immediate mode and the capability of a retained
-system. See [Focus and Scrolling](Focus-and-Scrolling) for how IDs work.
+The "hybrid" part: beneath the immediate-mode surface, a retained layout engine
+handles sizing, scroll state, focus tracking, and animations using stable IDs
+assigned by the programmer. This gives you the simplicity of immediate mode and
+the capability of a retained system. See
+[Focus and Scrolling](Focus-and-Scrolling) for how IDs work.
 
 ---
 
@@ -71,9 +75,10 @@ Backend dispatch
      Metal (macOS) or OpenGL (Linux/Windows) executes the RenderCmd list.
 ```
 
-There is no diffing, no virtual DOM, no incremental update. The full tree is rebuilt and
-re-rendered each frame. Performance comes from keeping the pipeline fast — value-type layout
-nodes, tessellation caches for SVG, GPU-accelerated rendering — not from avoiding work.
+There is no diffing, no virtual DOM, no incremental update. The full tree is
+rebuilt and re-rendered each frame. Performance comes from keeping the pipeline
+fast — value-type layout nodes, tessellation caches for SVG, GPU-accelerated
+rendering — not from avoiding work.
 
 ---
 
@@ -83,8 +88,10 @@ nodes, tessellation caches for SVG, GPU-accelerated rendering — not from avoid
 
 The top-level container. Holds:
 
-- **State slot** — a single typed pointer to your application state (`gui.State[T](w)`)
-- **StateMap** — per-widget internal state keyed by framework namespaces and user IDs
+- **State slot** — a single typed pointer to your application state
+  (`gui.State[T](w)`)
+- **StateMap** — per-widget internal state keyed by framework namespaces and
+  user IDs
 - **Layout tree** — the arranged tree from the current frame
 - **Animation registry** — active animations, updated each frame
 - **Command registry** — keyboard shortcuts
@@ -108,15 +115,16 @@ type Layout struct {
 }
 ```
 
-The tree is rebuilt every frame from `View` values. Layout nodes are value types — no
-heap allocation per node, no GC pressure from the view tree itself.
+The tree is rebuilt every frame from `View` values. Layout nodes are value types
+— no heap allocation per node, no GC pressure from the view tree itself.
 
 ### Shape
 
-The concrete renderable. Carries all positional, visual, and behavioral properties:
+The concrete renderable. Carries all positional, visual, and behavioral
+properties:
 
-- **Position and size** — `X`, `Y`, `Width`, `Height`, `MinWidth`, `MaxWidth`, etc.
-  (absolute window coordinates after arrangement)
+- **Position and size** — `X`, `Y`, `Width`, `Height`, `MinWidth`, `MaxWidth`,
+  and more (absolute window coordinates after arrangement)
 - **Appearance** — `Color`, `ColorBorder`, `SizeBorder`, `Radius`, `Opacity`
 - **Layout** — `Axis` (row or column), `Spacing`, `HAlign`, `VAlign`, `Sizing`
 - **IDs** — `ID` (stable string identity, focus + scroll + per-widget state),
@@ -136,20 +144,22 @@ type View interface {
 }
 ```
 
-Widget factories like `gui.Button(...)` and `gui.Column(...)` return `*Layout`, which
-satisfies `View`. You compose views by nesting them in `Content` slices.
+Widget factories like `gui.Button(...)` and `gui.Column(...)` return `*Layout`,
+which satisfies `View`. You compose views by nesting them in `Content` slices.
 
 ### RenderCmd
 
-A single draw operation emitted by `renderLayout`. The backend executes these as GPU draw
-calls. Users don't interact with `RenderCmd` directly except when writing custom backends.
+A single draw operation emitted by `renderLayout`. The backend executes these as
+GPU draw calls. Users do not interact with `RenderCmd` directly except when
+writing custom backends.
 
 ---
 
 ## State lives in the window, not widgets
 
-This is a design principle worth internalizing. Because view functions are called every frame
-and widget objects don't persist, state cannot live in widgets. It lives in two places:
+This is a design principle worth internalizing. Because view functions are
+called every frame and widget objects do not persist, state cannot live in
+widgets. It lives in two places:
 
 **Per-window user state** — your application data:
 
@@ -158,12 +168,13 @@ app := gui.State[App](w)   // retrieve
 app.Count++                 // mutate in place — no notification needed
 ```
 
-**Per-window framework state (StateMap)** — internal widget state (scroll offsets, input
-buffers, checkbox toggles). Keyed by IDs assigned in the view function. You don't manage this
-directly; widgets manage their own entries transparently.
+**Per-window framework state (StateMap)** — internal widget state (scroll
+offsets, input buffers, checkbox toggles). Keyed by IDs assigned in the view
+function. You do not manage this directly. Widgets manage their own entries
+transparently.
 
-This separation keeps the mental model clean: your application data is yours, the framework's
-bookkeeping is the framework's.
+This separation keeps the mental model clean: your application data is yours,
+the framework's bookkeeping is the framework's.
 
 ---
 
@@ -230,16 +241,17 @@ github.com/go-gui-org/go-gui/
 
 ### Backend interface
 
-The core package does not import any backend. Instead, backend interfaces are injected at
-startup by the platform backend:
+The core package does not import any backend. Instead, backend interfaces are
+injected at startup by the platform backend:
 
 - **TextMeasurer** — font metrics, line wrapping
 - **SvgParser** — SVG parse, tessellation, hit testing
-- **NativePlatform** — composes dialogs, notifications, accessibility, IME, system tray,
-  spell checking, native menubar, printing, bookmarks, and URI opening
+- **NativePlatform** — composes dialogs, notifications, accessibility, IME,
+  system tray, spell checking, native menubar, printing, bookmarks, and URI
+  opening
 
-This separation means the `gui/` package compiles without any C dependencies and can run
-headlessly in tests.
+This separation means the `gui/` package compiles without any C dependencies and
+can run headlessly in tests.
 
 ---
 
@@ -255,9 +267,9 @@ type ButtonCfg struct {
 }
 ```
 
-`Opt[T]` is a simple optional: zero value means "use the theme default"; `gui.SomeF(v)` sets
-an explicit override. This lets widgets look correct out of the box and lets you override
-selectively without re-specifying every field.
+`Opt[T]` is a simple optional: a zero value means "use the theme default".
+`gui.SomeF(v)` sets an explicit override. This lets widgets look correct by
+default and lets you override selectively without re-specifying every field.
 
 ---
 

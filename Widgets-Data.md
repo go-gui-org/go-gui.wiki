@@ -1,15 +1,15 @@
 # Data Widgets
 
-Data widgets display and manipulate structured datasets. Go-gui's data layer is built for
-production scale: DataGrid virtualises rendering so a million-row table uses the same
-resources as a ten-row one.
+Data widgets display and manipulate structured datasets. Go-gui's data layer is
+built for production scale: DataGrid virtualizes rendering so a million-row
+table uses the same resources as a ten-row one.
 
 ---
 
 ## Table
 
-`gui.Table(gui.TableCfg{...})` renders a static data table. It is the right choice for
-smaller datasets where every row is always visible.
+`gui.Table(gui.TableCfg{...})` renders a static data table. It is the right
+choice for smaller datasets where every row is always visible.
 
 ```go
 gui.Table(gui.TableCfg{
@@ -24,15 +24,16 @@ gui.Table(gui.TableCfg{
 })
 ```
 
-Columns are sortable by default; click a header to toggle ascending/descending order.
+Columns are sortable by default. Click a header to toggle ascending/descending
+order.
 
 ---
 
 ## DataGrid
 
-`w.DataGrid(gui.DataGridCfg{...})` is the high-capability data grid. It virtualises row
-rendering — only visible rows are laid out and drawn — so it handles large datasets
-without manual tuning.
+`w.DataGrid(gui.DataGridCfg{...})` is the high-capability data grid. It
+virtualizes row rendering — only visible rows are laid out and drawn — so it
+handles large datasets without manual tuning.
 
 Feature summary:
 
@@ -79,16 +80,16 @@ w.DataGrid(gui.DataGridCfg{
 ```
 
 Note the factory is `w.DataGrid(...)` (method on `*gui.Window`) rather than a
-package-level function, because the grid needs access to window services for async
-operations.
+package-level function, because the grid needs access to window services for
+async operations.
 
 ---
 
 ## Tree
 
-`gui.Tree(gui.TreeCfg{...})` renders a collapsible hierarchical tree. Nodes can carry
-icons. The tree supports virtualization for large datasets and simulated lazy loading
-(load children on first expand).
+`gui.Tree(gui.TreeCfg{...})` renders a collapsible hierarchical tree. Nodes can
+carry icons. The tree supports virtualization for large datasets and simulated
+lazy loading (load children on first expand).
 
 ```go
 gui.Tree(gui.TreeCfg{
@@ -136,17 +137,18 @@ gui.Tree(gui.TreeCfg{
 
 ## DatePicker and DatePickerRoller
 
-See [Input Widgets — DatePicker](Widgets-Input#datepicker) for configuration details.
-`DatePicker` and `DatePickerRoller` are catalogued in the Data category because they
-produce structured `time.Time` values rather than raw strings.
+See [Input Widgets — DatePicker](Widgets-Input#datepicker) for configuration
+details. `DatePicker` and `DatePickerRoller` are catalogued in the Data category
+because they produce structured `time.Time` values rather than raw strings.
 
 ---
 
 ## Form
 
-`gui.Form(gui.FormCfg{...})` is a container with built-in validation, submit, and reset
-semantics. Fields register sync/async validators via `w.FormField(...)`. The form tracks
-touch, dirty, and error state per field and exposes it through three slot callbacks.
+`gui.Form(gui.FormCfg{...})` is a container with built-in validation, submit,
+and reset semantics. Fields register sync/async validators via
+`w.FormField(...)`. The form tracks touch, dirty, and error state per field and
+exposes it through three slot callbacks.
 
 ```go
 gui.Form(gui.FormCfg{
@@ -193,16 +195,16 @@ w.FormField("login-form", "email", gui.FormFieldCfg{
 
 `FormCfg` key fields:
 
-| Field | Purpose |
-|---|---|
-| `ID` | Required — identifies the form for `FormField` and `FormSubmit` |
-| `Content` | Form fields and action buttons |
-| `OnSubmit` | Called when form is submitted (button with `FormSubmit = ID`, or Enter) |
-| `OnReset` | Called on reset (button with `FormReset = ID`) |
-| `ErrorSlot` | Renders errors for a single field — called once per field with issues |
-| `SummarySlot` | Renders a form-level summary (total error count, pending state) |
-| `PendingSlot` | Renders while async validators are running |
-| `ValidateOn` | `FormValidateOnChange`, `FormValidateOnBlur`, `FormValidateOnSubmit` (default: blur+submit) |
-| `AllowInvalidSubmit` | True to permit submission even with validation errors |
-| `AllowPendingSubmit` | True to permit submission during async validation |
-| `NoSubmitOnEnter` | True to disable Enter-to-submit |
+| Field                | Purpose                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `ID`                 | Required — identifies the form for `FormField` and `FormSubmit`                             |
+| `Content`            | Form fields and action buttons                                                              |
+| `OnSubmit`           | Called when form is submitted (button with `FormSubmit = ID`, or Enter)                     |
+| `OnReset`            | Called on reset (button with `FormReset = ID`)                                              |
+| `ErrorSlot`          | Renders errors for a single field — called once per field with issues                       |
+| `SummarySlot`        | Renders a form-level summary (total error count, pending state)                             |
+| `PendingSlot`        | Renders while async validators are running                                                  |
+| `ValidateOn`         | `FormValidateOnChange`, `FormValidateOnBlur`, `FormValidateOnSubmit` (default: blur+submit) |
+| `AllowInvalidSubmit` | True to permit submission even with validation errors                                       |
+| `AllowPendingSubmit` | True to permit submission during async validation                                           |
+| `NoSubmitOnEnter`    | True to disable Enter-to-submit                                                             |
