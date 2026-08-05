@@ -135,7 +135,7 @@ handle. The split can be horizontal (top/bottom) or vertical (left/right).
 ```go
 gui.Splitter(gui.SplitterCfg{
     ID:                  "editor-preview",
-    IDFocus:             20,
+    Focusable:  true,
     Orientation:         gui.SplitterVertical,
     Sizing:              gui.FillFill,
     Ratio:               gui.SomeF(app.SplitRatio), // 0.0–1.0
@@ -196,16 +196,17 @@ available space is fixed.
 
 ```go
 gui.OverflowPanel(gui.OverflowPanelCfg{
-    ID:       "log-panel",
-    IDScroll: 300,
-    Sizing:   gui.FillFixed,
-    Height:   240,
-    Content:  logLineViews,
+    ID:         "log-panel",
+    Scrollable: true,
+    Sizing:     gui.FillFixed,
+    Height:     240,
+    Content:    logLineViews,
 })
 ```
 
-`IDScroll` registers the container with the scroll system so the framework tracks its
-offset. See [Focus and Scrolling](Focus-and-Scrolling) for programmatic scroll control.
+`Scrollable: true` registers the container with the scroll system so the framework
+tracks its offset. See [Focus and Scrolling](Focus-and-Scrolling) for programmatic
+scroll control.
 
 ---
 

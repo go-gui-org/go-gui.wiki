@@ -49,7 +49,7 @@ A few specific points worth noting:
 | **Widgets** | 50+ built-in: inputs, selectors, tables, trees, tabs, menus, dialogs, toasts, breadcrumbs, date pickers, color pickers, spinners, and more |
 | **Layouts** | Row, Column, Wrap, Canvas, Splitter, DockLayout, ExpandPanel, OverflowPanel, RotatedBox |
 | **Data** | DataGrid with virtual rows, multi-column sort, per-column filters, inline editing, CSV/TSV/XLSX/PDF export |
-| **Rendering** | Metal (macOS); native X11 + EGL / Win32 + WGL OpenGL (Linux/Windows); Web/WASM; iOS Metal; custom GPU shaders |
+| **Rendering** | Metal (macOS); cgo-free native X11 + EGL / Win32 + WGL OpenGL (Linux/Windows); Web/WASM; iOS Metal; custom GPU shaders |
 | **Text** | Professional-grade shaping via go-glyph: bidi/RTL, emoji, grapheme clusters, Markdown, RTF, syntax highlighting |
 | **Animation** | Keyframe, spring, tween, hero transitions, layout (FLIP-style) |
 | **Effects** | Box shadows, Gaussian blur, color filters (grayscale, sepia, contrast, brightness), SVG |
@@ -83,7 +83,7 @@ A few specific points worth noting:
 | [Widgets](Widgets) | Widget catalogue by category |
 | [Layouts](Layouts) | Layout system, sizing modes, containers |
 | [Events](Events) | Event types, routing, handlers, propagation |
-| [Focus and Scrolling](Focus-and-Scrolling) | The ID system — why IDs, IDFocus, IDScroll, scroll API |
+| [Focus and Scrolling](Focus-and-Scrolling) | The ID system — why IDs, Focusable, Scrollable, scroll API |
 | [State Management](State-Management) | Per-window typed state, StateMap |
 | [Theming](Theming) | Built-in themes, Opt[T] overrides, custom themes |
 | [Animations](Animations) | Tween, spring, keyframe, hero, layout transitions |

@@ -23,7 +23,7 @@ import (
 type App struct{ Clicks int }
 
 func main() {
-    gui.SetTheme(gui.ThemeDarkBordered)
+    gui.SetTheme(gui.ThemeDark.WithBorders(true))
 
     w := gui.NewWindow(gui.WindowCfg{
         State:  &App{},
@@ -37,13 +37,10 @@ func main() {
 }
 
 func mainView(w *gui.Window) gui.View {
-    ww, wh := w.WindowSize()
     app := gui.State[App](w)
 
     return gui.Column(gui.ContainerCfg{
-        Width:  float32(ww),
-        Height: float32(wh),
-        Sizing: gui.FixedFixed,
+        Sizing: gui.FillFill,
         HAlign: gui.HAlignCenter,
         VAlign: gui.VAlignMiddle,
         Content: []gui.View{
@@ -85,11 +82,12 @@ hands it back to you.
 ### Theme
 
 ```go
-gui.SetTheme(gui.ThemeDarkBordered)
+gui.SetTheme(gui.ThemeDark.WithBorders(true))
 ```
 
-Themes are global and set before any window is created. Built-in options include
-`ThemeDark`, `ThemeDarkBordered`, `ThemeLight`, and others. See [Theming](Theming) for custom
+Themes are global and set before any window is created. The exported presets are
+`ThemeDark`, `ThemeLight`, and `ThemeBlue`; `WithBorders(true)` / `WithPadding(false)`
+derive the bordered and no-padding variants. See [Theming](Theming) for custom
 themes.
 
 ### Creating a window
@@ -146,9 +144,7 @@ No globals, no closures, no context passing — just the window.
 
 ```go
 gui.Column(gui.ContainerCfg{
-    Width:  float32(ww),
-    Height: float32(wh),
-    Sizing: gui.FixedFixed,
+    Sizing: gui.FillFill,
     HAlign: gui.HAlignCenter,
     VAlign: gui.VAlignMiddle,
     Content: []gui.View{ … },
@@ -157,13 +153,15 @@ gui.Column(gui.ContainerCfg{
 
 `Column` arranges its children vertically. `ContainerCfg` controls sizing and alignment:
 
-- `Sizing: gui.FixedFixed` — use the explicit `Width` and `Height` values (fill the window).
+- `Sizing: gui.FillFill` — grow on both axes to fill the window (and track resizes
+  automatically — no explicit width/height needed for the root container).
 - `HAlign: gui.HAlignCenter` — center children horizontally.
 - `VAlign: gui.VAlignMiddle` — center children vertically.
 - `Content` — the child views, as a `[]gui.View` slice.
 
-Other sizing modes: `FillFill` (grow on both axes), `FillFit` (grow horizontally, fit height),
-`FixedFit` (fixed width, fit height).
+Other sizing modes: `FillFit` (grow horizontally, fit height), `FitFill` (fit width,
+grow height), `FitFit` (hug content), `FixedFixed` (use explicit `Width`/`Height`),
+`FixedFit` (fixed width, fit height), `FillFixed` (fill width, fixed height).
 
 ### Text
 
@@ -194,9 +192,9 @@ gui.Button(gui.ButtonCfg{
 
 A few things to notice:
 
-**`IDFocus: 1`** — This marks the button as keyboard-focusable and gives it tab-order position
-1. Any widget that should receive keyboard focus needs an `IDFocus` value greater than zero.
-The value also determines tab order: lower numbers are focused first. This is the first
+**`ID`** — A non-empty string ID marks the button as keyboard-focusable (buttons are
+focusable by default when `ID` is set) and is the stable handle the framework uses to
+track focus, scroll, and per-widget state across frames. This is the first
 introduction to go-gui's ID system — see [Focus and Scrolling](Focus-and-Scrolling) for the
 full explanation.
 
@@ -233,7 +231,7 @@ incremental update, no diffing, no reconciliation — just a fresh layout tree e
 
 ## Next steps
 
-The `examples/` directory contains 55 runnable applications. A good sequence:
+The `examples/` directory contains 56 runnable applications. A good sequence:
 
 | Example | What to look at |
 |---|---|

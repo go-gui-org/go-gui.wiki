@@ -1,8 +1,8 @@
 # Input Widgets
 
 Input widgets collect text, numbers, dates, and colors from the user. All are keyboard
-accessible and IME-aware. `IDFocus` assigns a tab-order position; any positive integer
-works, and lower numbers are focused first.
+accessible and IME-aware. A non-empty `ID` plus `Focusable: true` marks a widget as
+keyboard-focusable.
 
 For an interactive reference run `go run ./examples/showcase/` and select any input entry
 from the sidebar.
@@ -17,7 +17,7 @@ masked input, and multiline editing.
 ```go
 gui.Input(gui.InputCfg{
     ID:          "search",
-    IDFocus:     1,
+    Focusable:  true,
     Sizing:      gui.FillFit,
     Placeholder: "Enter text...",
     Text:        app.Query,
@@ -40,9 +40,10 @@ Key fields:
 | `OnTextChanged` | Called on every keystroke |
 | `OnTextCommit` | Called on Enter or focus loss |
 
-**Masking modes** — Input handles phone numbers and credit card expiry with `MaskPhone`
-and `MaskExpiry` on the `Mask` field. Characters are formatted automatically as the user
-types.
+**Masking modes** — `MaskPreset` selects a built-in mask (`MaskPhoneUS`, `MaskCreditCard16`,
+`MaskCreditCardAmex`, `MaskExpiryMMYY`, `MaskCVC`). Characters are formatted automatically
+as the user types. For custom patterns, set `Mask` (e.g. `"AA-999"`) with `MaskTokens`
+defining the matcher functions — see [Advanced — Input masks](Advanced#input-masks).
 
 ---
 
@@ -54,7 +55,7 @@ formatting, configurable decimal places, and optional min/max bounds.
 ```go
 gui.NumericInput(gui.NumericInputCfg{
     ID:       "price",
-    IDFocus:  2,
+    Focusable:  true,
     Mode:     gui.NumericCurrency,
     Decimals: 2,
     Min:      gui.Some(0.0),
@@ -98,8 +99,8 @@ a range.
 
 ```go
 gui.Slider(gui.SliderCfg{
-    ID:      "volume",
-    IDFocus: 3,
+    ID:       "volume",
+    Focusable:  true,
     Min:     0,
     Max:     100,
     Value:   app.Volume,
@@ -122,7 +123,7 @@ single and multi-date selection.
 ```go
 gui.DatePicker(gui.DatePickerCfg{
     ID:             "cal",
-    IDFocus:        4,
+    Focusable:  true,
     Dates:          app.SelectedDates,
     SelectMultiple: true,
     OnSelect: func(dates []time.Time, _ *gui.Event, w *gui.Window) {
@@ -136,7 +137,7 @@ For a compact inline entry use **InputDate** instead:
 ```go
 gui.InputDate(gui.InputDateCfg{
     ID:          "due-date",
-    IDFocus:     5,
+    Focusable:  true,
     Date:        app.DueDate,
     Placeholder: "Pick a date",
     Sizing:      gui.FillFit,
@@ -149,7 +150,7 @@ interfaces:
 ```go
 gui.DatePickerRoller(gui.DatePickerRollerCfg{
     ID:           "roller",
-    IDFocus:      6,
+    Focusable:  true,
     SelectedDate: app.RollerDate,
     OnChange: func(date time.Time, w *gui.Window) {
         gui.State[App](w).RollerDate = date
@@ -185,7 +186,7 @@ registered themes at runtime. The showcase uses it in the top-right corner.
 ```go
 gui.ThemePicker(gui.ThemePickerCfg{
     ID:          "app-theme",
-    IDFocus:     7,
+    Focusable:  true,
     FloatAnchor: gui.FloatTopRight,
     FloatTieOff: gui.FloatBottomRight,
     OnSelect: func(name string, _ *gui.Event, w *gui.Window) {
@@ -209,7 +210,7 @@ format) or selection from the DatePicker.
 ```go
 gui.InputDate(gui.InputDateCfg{
     ID:           "birth-date",
-    IDFocus:      20,
+    Focusable:  true,
     Date:         app.BirthDate,
     OnSelect: func(dates []time.Time, _ *gui.Event, w *gui.Window) {
         if len(dates) > 0 {
@@ -237,7 +238,7 @@ gui.MathSpinner(gui.MathSpinnerCfg{
     Curve:     gui.CurveRose,
     Color:     gui.CurrentTheme().ColorSelect,
     Thickness: 3,
-})
+}, w)
 ```
 
 The `CurveType` constants: `CurveOriginalThinking` (epitrochoid, k=7), `CurveThinkingFive`

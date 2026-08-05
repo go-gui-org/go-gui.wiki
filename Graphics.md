@@ -15,16 +15,16 @@ uploads batched vertex buffers to the GPU.
 
 ```go
 type DrawCanvasCfg struct {
-    ID      string
-    Version uint64              // increment to force a redraw
-    Width   float32
-    Height  float32
-    Color   gui.Color           // background fill
-    Radius  float32             // corner radius
-    Clip    bool                // clip children to rounded rect
-    Sizing  gui.SizingMode
-    IDFocus uint32
-    OnDraw  func(dc *gui.DrawContext)
+    ID        string
+    Focusable bool
+    Version   uint64              // increment to force a redraw
+    Width     float32
+    Height    float32
+    Color     gui.Color           // background fill
+    Radius    float32             // corner radius
+    Clip      bool                // clip children to rounded rect
+    Sizing    gui.SizingMode
+    OnDraw    func(dc *gui.DrawContext)
     // ... event callbacks (OnClick, OnKeyDown, OnGesture, …)
 }
 ```

@@ -1,8 +1,8 @@
 # Locales
 
-Go-gui's locale system controls number formatting, date formatting, currency display, and
-UI string translation. Locales are values — register them, switch at runtime, and use the
-formatting helpers wherever you display locale-sensitive data.
+Go-gui's locale system controls number formatting, date formatting, currency display,
+date-picker conventions, and UI string translation. A single **active locale** drives
+the whole framework; widgets pick it up automatically.
 
 ---
 
@@ -10,17 +10,58 @@ formatting helpers wherever you display locale-sensitive data.
 
 ```go
 type Locale struct {
-    ID             string         // e.g. "en-US", "de-DE"
-    Label          string         // human-readable label
-    NumberFormat   NumberFormat   // digit grouping, decimal/group separators
-    DateFormat     DateFormat     // short/long date patterns, first day of week
-    CurrencyFormat CurrencyFormat // symbol, code, position, decimal places
-    Translations   map[string]string
+    ID            string         // e.g. "en-US", "de-DE"
+    Translations  map[string]string
+
+    // Calendar names (0 = Jan/Sun .. 11 = Dec, 6 = Sat)
+    MonthsShort   [12]string
+    MonthsFull    [12]string
+    WeekdaysShort [7]string
+    WeekdaysMed   [7]string
+    WeekdaysFull  [7]string
+
+    // Built-in UI strings (dialogs, data grid, etc.)
+    StrOK string
+    StrYes string
+    StrNo string
+    StrCancel string
+    StrSave string
+    // ... many more Str* fields
+
+    Date     DateFormat     // date patterns, first day of week, 24h clock
+    Currency CurrencyFormat // symbol, code, position, decimal places
+    Number   NumberFormat   // digit grouping, decimal/group separators
+    TextDir  TextDirection  // TextDirLTR / TextDirRTL
 }
 ```
 
 The zero-value `Locale{}` uses en-US defaults (period decimal, comma grouping,
 M/D/YYYY dates, USD currency).
+
+---
+
+## The active locale
+
+The framework reads a process-global active locale for all locale-sensitive widgets:
+
+```go
+// Set globally (before creating windows).
+gui.SetLocale(lc)
+
+// Read it back.
+lc := gui.CurrentLocale()       // == gui.ActiveLocale
+
+// Per-window override, e.g. from a locale picker.
+w.SetLocale(gui.LocaleGet("de-DE"))
+w.SetLocaleID("de-DE")          // same, by ID — errors on unknown IDs
+
+// Auto-detect from the OS / $LANG at startup.
+gui.LocaleAutoDetect()
+```
+
+Translation lookups go through `gui.LocaleT(key)` (returns the key itself when
+untranslated); formatted strings for common UI patterns use `LocaleRowsFmt`,
+`LocalePageFmt`, and `LocaleMatchesFmt`.
 
 ---
 
@@ -38,14 +79,10 @@ type NumberFormat struct {
 }
 ```
 
-Use `gui.LocaleFormatFloat64(v, decimals, lc)` or `gui.LocaleFormatInt64(n, lc)` to
-format numbers for display:
-
-```go
-lc, _ := gui.LocaleGet("de-DE")
-s := gui.LocaleFormatFloat64(1234567.89, 2, lc)
-// "1.234.567,89"
-```
+`NumericInput` applies the active locale automatically: decimal and group separators
+come from `ActiveLocale.Number`, and its `NumericCurrency` / `NumericPercent` modes
+use `ActiveLocale.Currency`. A locale value can be converted to the numeric
+configuration with `lc.ToNumericLocale()` for custom inputs.
 
 ---
 
@@ -67,13 +104,13 @@ Format a date with `gui.LocaleFormatDate(t, format)`:
 
 ```go
 lc, _ := gui.LocaleGet("de-DE")
-s := gui.LocaleFormatDate(time.Now(), lc.DateFormat.ShortDate)
+s := gui.LocaleFormatDate(time.Now(), lc.Date.ShortDate)
 // "14.06.2026"
 ```
 
 Pattern tokens: `YYYY` (4-digit year), `MM` / `M` (month, zero-padded or not),
-`DD` / `D` (day), `HH`, `mm`, `ss`. Month names come from the locale's translations
-map (`"January"`, `"Jan"`, etc.).
+`DD` / `D` (day), `HH`, `mm`, `ss`; `MMMM` / `MMM` substitute the locale's full or
+short month names. `InputDate` and `DatePicker` parse and mask per these same tokens.
 
 ---
 
@@ -89,7 +126,7 @@ type CurrencyFormat struct {
 }
 ```
 
-Use `gui.LocaleFormatCurrency(amount float64, lc Locale)` to format a monetary value.
+Used by `NumericInput` in `NumericCurrency` mode for the active locale.
 
 ---
 
@@ -118,26 +155,25 @@ Presets auto-register at init. Add your own:
 
 ```go
 gui.LocaleRegister(gui.Locale{
-    ID:     "en-GB",
-    Label:  "English (UK)",
-    DateFormat: gui.DateFormat{
+    ID: "en-GB",
+    Date: gui.DateFormat{
         ShortDate:      "DD/MM/YYYY",
         LongDate:       "D MMMM YYYY",
         MonthYear:      "MMMM YYYY",
         FirstDayOfWeek: 1, // Monday
         Use24H:         false,
     },
-    CurrencyFormat: gui.CurrencyFormat{
+    Currency: gui.CurrencyFormat{
         Symbol:   "£",
         Code:     "GBP",
         Position: gui.AffixPrefix,
         Decimals: 2,
     },
-    Translations: map[string]string{
-        "January": "January",
-        "Feb":     "Feb",
-        // ... fill in all month/weekday keys
-    },
+    TextDir: gui.TextDirLTR,
+    // MonthsFull / MonthsShort / Weekdays* arrays and the
+    // Str* UI strings are inherited from en-US only if copied —
+    // a custom locale should copy gui.LocaleEnUS and override
+    // the fields it needs instead of starting from zero.
 })
 
 lc, ok := gui.LocaleGet("en-GB")

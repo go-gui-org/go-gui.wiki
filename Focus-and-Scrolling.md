@@ -25,7 +25,7 @@ Tab order follows DOM order (depth-first), subject to `FocusSkip` opt-out.
 ```go
 gui.TextInput(gui.InputCfg{
     ID:        "search",
-    Focusable: true,
+    Focusable:  true,
     // ...
 })
 
@@ -87,7 +87,9 @@ their first argument.
 |---|---|
 | `w.ScrollVerticalBy(id, delta)` | Scroll by `delta` pixels |
 | `w.ScrollVerticalTo(id, offset)` | Scroll to `offset` (negative value, 0 = top) |
+| `w.ScrollVerticalToSmooth(id, offset)` | Smoothly animated scroll to `offset` |
 | `w.ScrollVerticalToPct(id, pct)` | Scroll to percentage; 0.0 = top, 1.0 = bottom |
+| `w.ScrollVerticalOffset(id)` | Read current vertical offset in pixels |
 | `w.ScrollVerticalPct(id)` | Read current vertical position as percentage |
 
 ### Horizontal
@@ -96,6 +98,7 @@ their first argument.
 |---|---|
 | `w.ScrollHorizontalBy(id, delta)` | Scroll by `delta` pixels |
 | `w.ScrollHorizontalTo(id, offset)` | Scroll to `offset` (negative, 0 = left) |
+| `w.ScrollHorizontalToSmooth(id, offset)` | Smoothly animated scroll to `offset` |
 | `w.ScrollHorizontalToPct(id, pct)` | Scroll to percentage; 0.0 = left, 1.0 = right |
 | `w.ScrollHorizontalPct(id)` | Read current horizontal position as percentage |
 

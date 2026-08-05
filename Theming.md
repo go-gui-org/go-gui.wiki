@@ -8,22 +8,29 @@ build, swap, and generate them at runtime.
 
 ## Built-in themes
 
-Six themes ship out of the box:
+Three preset themes are exported; border/padding variants are derived with `WithBorders`
+and `WithPadding`:
 
 | Variable | Description |
 |---|---|
 | `gui.ThemeDark` | Dark background, borderless (default) |
-| `gui.ThemeDarkNoPadding` | Dark, no widget padding |
-| `gui.ThemeDarkBordered` | Dark with visible borders |
 | `gui.ThemeLight` | Light background, borderless |
-| `gui.ThemeLightNoPadding` | Light, no widget padding |
-| `gui.ThemeLightBordered` | Light with visible borders |
+| `gui.ThemeBlue` | Blue-dark background, borderless |
+
+```go
+gui.SetTheme(gui.ThemeDark.WithBorders(true))  // dark bordered
+gui.SetTheme(gui.ThemeLight.WithPadding(false)) // light, no padding
+```
+
+All variants — `dark`, `dark-bordered`, `dark-no-padding`, `light`, `light-bordered`,
+`light-no-padding`, `blue`, `blue-dark-bordered` — are also registered by name in the
+theme registry (`gui.ThemeGet("dark-bordered")`).
 
 Set the theme once before creating windows — or swap it at runtime per window:
 
 ```go
 // At startup (global)
-gui.SetTheme(gui.ThemeDarkBordered)
+gui.SetTheme(gui.ThemeDark.WithBorders(true))
 
 // Per-window, from any callback
 w.SetTheme(gui.ThemeLight)
@@ -36,18 +43,16 @@ t := gui.CurrentTheme()
 
 ## Typography tokens
 
-The `Theme` struct exposes named text styles:
+The `Theme` struct exposes named text styles in six sizes (1 = largest, 6 = smallest):
 
 | Token | Weight | Size |
 |---|---|---|
-| `N1` | Normal | XLarge |
-| `N2` | Normal | Large |
-| `N3` | Normal | Medium |
-| `N4` | Normal | Small |
-| `N5` | Normal | XSmall |
-| `B1` | Bold | XLarge |
-| `B2` | Bold | Large |
-| `B3` | Bold | Medium |
+| `N1` … `N6` | Normal | XLarge → Tiny |
+| `B1` … `B6` | Bold | XLarge → Tiny |
+| `I1` … `I6` | Italic | XLarge → Tiny |
+| `BI1` … `BI6` | Bold italic | XLarge → Tiny |
+| `M1` … `M6` | Monospace | XLarge → Tiny |
+| `Icon1` … `Icon6` | Icon glyphs | XLarge → Tiny |
 
 Use them on any `Text` or `TextInput`:
 
@@ -87,9 +92,9 @@ between registered themes at runtime. Drop it into a settings panel:
 
 ```go
 gui.ThemePicker(gui.ThemePickerCfg{
-    ID:      "theme-picker",
-    IDFocus: 50,
-    Sizing:  gui.FillFit,
+    ID:       "theme-picker",
+    Focusable:  true,
+    Sizing:   gui.FillFit,
 })
 ```
 

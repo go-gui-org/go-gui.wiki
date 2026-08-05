@@ -144,19 +144,20 @@ wrapped widget and adjusts automatically at screen edges.
 
 ---
 
-## Spinner and SVGSpinner
+## Spinner and SvgSpinner
 
-Spinners are animation-driven loading indicators. Go-gui ships over 100 built-in SVG
-spinner variants accessible by name.
+Spinners are animation-driven loading indicators. Go-gui ships 106 built-in SVG
+spinner variants selected by `Kind` constant (sorted-filename order, e.g.
+`SvgSpinnerRingResize`, `SvgSpinner3DotsBounce`).
 
 ```go
 // Named SVG spinner
-gui.SVGSpinner(gui.SVGSpinnerCfg{
-    Name:   "ring",    // one of 106 built-in variants
+gui.SvgSpinner(gui.SvgSpinnerCfg{
+    Kind:   gui.SvgSpinnerRingResize,
     Width:  48,
     Height: 48,
     Color:  gui.CurrentTheme().ColorAccent,
-}, w)
+})
 ```
 
 Run the showcase and navigate to the Spinner section to preview all variants.

@@ -93,7 +93,7 @@ icons. The tree supports virtualization for large datasets and simulated lazy lo
 ```go
 gui.Tree(gui.TreeCfg{
     ID:      "file-tree",
-    IDFocus: 1,
+    Focusable:  true,
     Sizing:  gui.FillFit,
     Nodes: []gui.TreeNodeCfg{
         {
@@ -118,17 +118,17 @@ gui.Tree(gui.TreeCfg{
 })
 ```
 
-For a virtualized tree that handles thousands of nodes, add `IDScroll`:
+For a virtualized tree that handles thousands of nodes, add `Scrollable: true`:
 
 ```go
 gui.Tree(gui.TreeCfg{
-    ID:       "large-tree",
-    IDFocus:  2,
-    IDScroll: 200,
-    MaxHeight: 400,
-    Sizing:   gui.FillFit,
-    Nodes:    buildLargeTree(),
-    OnSelect: onSelect,
+    ID:         "large-tree",
+    Focusable:  true,
+    Scrollable: true,
+    MaxHeight:  400,
+    Sizing:     gui.FillFit,
+    Nodes:      buildLargeTree(),
+    OnSelect:   onSelect,
 })
 ```
 
@@ -153,7 +153,7 @@ gui.Form(gui.FormCfg{
     ID: "login-form",
     Content: []gui.View{
         gui.Input(gui.InputCfg{ID: "email", Placeholder: "Email"}),
-        gui.Input(gui.InputCfg{ID: "password", Placeholder: "Password", HideText: true}),
+        gui.Input(gui.InputCfg{ID: "password", Placeholder: "Password", IsPassword: true}),
         gui.Button(gui.ButtonCfg{
             ID: "submit-btn",
             Content: []gui.View{

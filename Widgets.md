@@ -136,7 +136,7 @@ See [Layouts](Layouts) for the full layout system documentation.
 | Circle | `Circle(ContainerCfg)` | Circular clipping container |
 | Rectangle | `Rectangle(RectangleCfg)` | Styled rectangle |
 | ExpandPanel | `ExpandPanel(ExpandPanelCfg)` | Collapsible accordion section |
-| Splitter | `Split(SplitterCfg)` | Resizable two-pane split |
+| Splitter | `Splitter(SplitterCfg)` | Resizable two-pane split |
 | DockLayout | `DockLayout(DockCfg)` | Drag-and-drop dock areas |
 | OverflowPanel | `OverflowPanel(OverflowPanelCfg)` | Overflowing children with scroll |
 | RotatedBox | `RotatedBox(RotatedBoxCfg)` | Quarter-turn rotation |

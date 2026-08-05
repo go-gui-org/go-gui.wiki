@@ -3,7 +3,9 @@
 ## Requirements
 
 - **Go 1.26 or later**
-- **A C toolchain (CGo)** — the desktop backends are native and SDL2-free:
+- **A C toolchain (CGo)** — needed only on **macOS**: the Metal backend is
+  Objective-C. Linux and Windows build fully cgo-free
+  (`CGO_ENABLED=0 go build ./...`). The desktop backends are native and SDL2-free:
   Metal on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text shaping and
   rasterization are pure Go via [go-glyph](https://github.com/go-gui-org/go-glyph) —
   no FreeType, HarfBuzz, Pango, CoreText, or DirectWrite libraries are required.
@@ -27,52 +29,54 @@ Metal, QuartzCore, AppKit, and Cocoa are system frameworks — nothing else to i
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y golang gcc pkg-config libgl1-mesa-dev libx11-dev
+sudo apt-get install -y golang
 ```
 
-Optional features pull in extra libraries:
+No C toolchain or development headers are needed — X11 and the OpenGL context
+come from pure-Go X11 and a dlopen'd `libEGL.so.1` (Mesa, usually already
+installed by the graphics drivers). If it is missing, install `libegl1`.
 
-| Feature                            | Extra packages    |
-| ---------------------------------- | ----------------- |
-| Audio (apps importing `gui/audio`) | `libasound2-dev`  |
-| Spell checking (`-tags hunspell`)  | `libhunspell-dev` |
+Optional features pull in extra libraries (these are the cgo exceptions):
+
+| Feature                                | Extra packages    |
+| -------------------------------------- | ----------------- |
+| Audio (`-tags otoaudio`, ALSA output)  | `libasound2-dev`  |
+| Spell checking (`-tags hunspell`)      | `libhunspell-dev` |
+
+Default audio on Linux needs no packages — the default output sink is a pure-Go
+PulseAudio client (requires a running PulseAudio/PipeWire server).
 
 ---
 
 ## Fedora / RHEL
 
 ```bash
-sudo dnf install -y golang gcc pkgconf-pkg-config mesa-libGL-devel libX11-devel
+sudo dnf install -y golang
 ```
 
-Optional: `alsa-lib-devel` (audio), `hunspell-devel` (`-tags hunspell`).
+The EGL runtime (`mesa-libEGL`) is usually already present via the graphics
+drivers. Optional: `alsa-lib-devel` (`-tags otoaudio`), `hunspell-devel`
+(`-tags hunspell`).
 
 ---
 
 ## Arch Linux
 
 ```bash
-sudo pacman -Syu --noconfirm go gcc pkgconf mesa libx11
+sudo pacman -Syu --noconfirm go
 ```
 
-Optional: `alsa-lib` (audio), `hunspell` (`-tags hunspell`).
+The EGL runtime (`mesa`) is usually already present via the graphics drivers.
+Optional: `alsa-lib` (`-tags otoaudio`), `hunspell` (`-tags hunspell`).
 
 ---
 
 ## Windows
 
-CGo requires a **mingw-w64** GCC toolchain (MSVC is not supported). MSYS2 is the
-recommended way to get one — install [MSYS2](https://www.msys2.org/), then from the
-**MSYS2 MinGW x64** shell:
-
-```bash
-pacman -S --needed mingw-w64-x86_64-go mingw-w64-x86_64-gcc
-```
-
-Use the **MSYS2 MinGW x64** shell for `go build` and `go run`. Any other mingw-w64
-distribution (w64devkit, WinLibs) also works, as does cross-compiling from
-Linux/macOS with `CC=x86_64-w64-mingw32-gcc`. The backend links only system
-libraries (`opengl32`, `gdi32`) — no third-party DLLs are needed.
+Nothing to install — the standard Go toolchain alone is sufficient. The backend
+talks to Win32 + WGL directly through `golang.org/x/sys` syscalls, so no
+mingw-w64, MSVC, or third-party DLLs are needed. Build and run with the
+standard Go toolchain as usual.
 
 ---
 
@@ -86,7 +90,7 @@ go get github.com/go-gui-org/go-gui
 
 ## Verify the install
 
-Run the minimal example to confirm the toolchain is wired up correctly:
+Run the minimal example to confirm the installation:
 
 ```bash
 go run github.com/go-gui-org/go-gui/examples/get_started@latest

@@ -62,13 +62,15 @@ gui.Text(gui.TextCfg{
 
 ### Typography tokens
 
-Themes expose two sets of text styles:
+Themes expose several sets of text styles, each with six sizes (1 = largest,
+6 = smallest):
 
-- **N1–N5** — neutral/UI text (labels, captions, helper text)
-- **B1–B5** — body text (readable content, descriptions)
+- **N1–N6** — neutral/UI text (labels, captions, helper text)
+- **B1–B6** — body text (readable content, descriptions)
+- **I1–I6** — italic, **BI1–BI6** — bold italic, **M1–M6** — monospace
+- **Icon1–Icon6** — icon glyph styles
 
-Access them via `gui.CurrentTheme().N3` or `gui.CurrentTheme().B1`. Lower numbers are
-larger.
+Access them via `gui.CurrentTheme().N3` or `gui.CurrentTheme().B1`.
 
 ---
 
@@ -164,17 +166,14 @@ GPU pipeline as the rest of the framework and can receive keyboard focus.
 
 ```go
 gui.DrawCanvas(gui.DrawCanvasCfg{
-    ID:      "chart",
-    IDFocus: 10,
-    Width:   400,
-    Height:  300,
-    Sizing:  gui.FixedFixed,
+    ID:       "chart",
+    Focusable:  true,
+    Width:    400,
+    Height:   300,
+    Sizing:   gui.FixedFixed,
     Draw: func(dc *gui.DrawContext) {
-        dc.Polyline(gui.DrawPolylineCfg{
-            Points:    []gui.Pt{{10, 10}, {100, 80}, {200, 30}},
-            Color:     gui.RGBA(100, 180, 255, 255),
-            Thickness: 2,
-        })
+        dc.Polyline([]float32{10, 10, 100, 80, 200, 30},
+            gui.RGBA(100, 180, 255, 255), 2)
     },
 })
 ```

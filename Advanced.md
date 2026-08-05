@@ -56,7 +56,7 @@ w.RegisterCommand(gui.Command{
     ID:       "file.save",
     Label:    "Save",
     Group:    "File",
-    Icon:     gui.IconSave,
+    Icon:     gui.IconRocket,
     Shortcut: gui.Shortcut{Key: gui.KeyS, Modifiers: gui.ModCtrl},
     Execute: func(e *gui.Event, w *gui.Window) {
         save(gui.State[App](w))
@@ -87,7 +87,7 @@ command disables itself automatically.
 registered command:
 
 ```go
-gui.CommandButton(w, "file.save", gui.ButtonCfg{ID: "btn-save"})
+gui.CommandButton("file.save", gui.ButtonCfg{ID: "btn-save"})
 ```
 
 The button shows the command's `Label` and shortcut hint, and is disabled whenever
@@ -248,8 +248,11 @@ for "don't save", `DialogOK` for "save", and `DialogCancel` for "cancel".
 ## Audio
 
 Audio is opt-in via the `github.com/go-gui-org/go-gui/gui/audio` package, built on
-beep/oto (pure Go decoding; ALSA on Linux, CoreAudio on macOS, WASAPI on Windows).
-It is excluded from JS, Android, and iOS builds via a build tag.
+beep (pure Go decoding). Output backends: a pure-Go PulseAudio client on Linux by
+default (needs a running PulseAudio/PipeWire server), CoreAudio on macOS, and WASAPI
+on Windows. Build with `-tags otoaudio` on Linux to select the oto/ALSA backend
+instead (cgo). The package is excluded from JS, Android, and iOS builds via a build
+tag.
 
 Initialise once before loading any sounds, typically in `main`:
 
@@ -381,8 +384,8 @@ panel on the right. Click any node in the tree to inspect its properties.
 
 ## Spell checking
 
-Spell check integrates with OS-level spell checkers — NSSpellChecker on macOS, Enchant on
-Linux — through `NativePlatform.SpellCheck`.
+Spell check integrates with OS-level spell checkers — NSSpellChecker on macOS, and a
+libhunspell binding on Linux — through `NativePlatform.SpellCheck`.
 
 ```go
 type NativeSpellChecker interface {
@@ -393,8 +396,10 @@ type NativeSpellChecker interface {
 ```
 
 Widgets with editable text surfaces (inputs, markdown views) register themselves with the
-spell check backend automatically. On platforms without a native spell checker, the methods
-return empty results (no-op, not an error).
+spell check backend automatically. On Linux the hunspell backend is opt-in: build with
+`-tags hunspell` and install `libhunspell-dev` (see
+[Installation](Installation#ubuntu--debian)); without the tag, or on platforms without a
+native spell checker, the methods return empty results (no-op, not an error).
 
 ---
 
@@ -428,19 +433,23 @@ gui.Input(gui.InputCfg{
 })
 ```
 
-For custom masks, set `Mask: "##/## ####"` and provide `MaskTokens` that define matcher
-functions per symbol:
+For custom masks, set `Mask: "AA-999"` and provide `MaskTokens` — a slice of
+`MaskTokenDef` values, one per custom symbol:
 
 ```go
 gui.Input(gui.InputCfg{
     ID:   "custom-code",
     Mask: "AA-999",
-    MaskTokens: map[rune]gui.MaskTokenDef{
-        'A': {Matcher: unicode.IsUpper, Symbol: 'A'},
-        '9': {Matcher: unicode.IsDigit, Symbol: '9'},
+    MaskTokens: []gui.MaskTokenDef{
+        {Symbol: 'A', Matcher: unicode.IsUpper},
+        {Symbol: '9', Matcher: unicode.IsDigit},
     },
 })
 ```
+
+`MaskTokenDef` has `Symbol`, `Matcher func(rune) bool`, and an optional
+`Transform func(rune) rune` for input normalization. The defaults (`9`, `a`, `*`) are
+available via `gui.InputMaskDefaultTokens()`.
 
 Literal characters in the mask (spaces, dashes, parentheses) are inserted automatically and
 skipped during cursor navigation.
@@ -449,30 +458,47 @@ skipped during cursor navigation.
 
 ## System tray
 
-The system tray API creates OS-native tray icons with context menus:
+The system tray API creates OS-native tray icons with context menus. It lives on the
+`App` (created with `gui.NewApp()`), not on `gui` directly:
 
 ```go
-gui.NewSystemTray(gui.SystemTrayCfg{
+app := gui.NewApp()
+app.ExitMode = gui.ExitOnTrayRemoved   // stay alive after last window closes
+
+// In WindowCfg.OnInit, after the first window exists:
+handle, err := app.SetSystemTray(gui.SystemTrayCfg{
     IconPNG: trayIconBytes,
     Tooltip: "My App",
     Menu: []gui.NativeMenuItemCfg{
-        {Text: "Show Window", OnAction: onShow},
-        {Text: "Quit",        OnAction: onQuit},
+        {ID: "show", Text: "Show Window"},
+        {Separator: true},
+        {ID: "quit", Text: "Quit"},
     },
     OnAction: func(id string) {
+        // Callbacks fire on the render goroutine.
         switch id {
-        case "Show Window":
-            w.Restore()
-        case "Quit":
-            app.Quit()
+        case "show":
+            gui.State[App](w).Status = "Shown from tray"
+        case "quit":
+            gui.DispatchQuitRequest(app)
         }
     },
 })
+if err != nil {
+    log.Printf("tray: %v", err)
+}
+
+// Later: update the icon/menu, or remove it.
+app.UpdateSystemTray(handle, newCfg)
+app.RemoveSystemTray(handle)
 ```
 
-System tray support varies by platform: full menu support on Linux (StatusNotifierItem),
-basic icon + menu on Windows, and limited support on macOS. Check `NativePlatform` for
-`NativeSystemTray` availability.
+`NativeMenuItemCfg` supports `ID`, `Text`, `Submenu` (nested items), `Shortcut`, and
+`Separator`. `OnAction` callbacks fire on the main window's render goroutine. With
+`ExitOnTrayRemoved` the app keeps running after its windows close; quitting from the
+tray is done via `gui.DispatchQuitRequest(app)`. Support varies by platform: full menu
+support on Linux (StatusNotifierItem), basic icon + menu on Windows, and limited
+support on macOS.
 
 ---
 
@@ -489,46 +515,108 @@ The change takes effect immediately. No-op on platforms without titlebar color s
 
 ---
 
-## Rich text
+## Platform notes
 
-`gui.RichText(gui.RichTextCfg{...})` renders text with multiple inline styles — bold,
-italic, underline, strike, code — applied to ranges within a single string. Styles are
-defined via a `Ranges` slice:
+### Input methods (IME)
+
+IME composition is supported on all desktop backends. On X11 the backend speaks the
+IBus protocol over D-Bus (`gui/backend/ibus`), which also covers fcitx5 — no XIM, no
+build tags. When an IME is reachable, key events are forwarded to it and
+preedit/commit arrive as `EventIMEComposition` events; otherwise keys pass straight
+through. The IME panel (candidate window) is drawn by the IME itself.
+
+### X11 PRIMARY selection
+
+On X11, selecting text publishes it to the PRIMARY selection (independent of the
+CLIPBOARD buffer), so mid-click pastes the last selection. Call
+`w.SetPrimary(text)` to publish programmatically; `SetPrimaryFn` overrides the
+publishing mechanism.
+
+### Mouse cursors
+
+Cursor shapes are set per window:
 
 ```go
-gui.RichText(gui.RichTextCfg{
-    Text: "**bold** and *italic* in one widget.",
-    Ranges: []gui.TextRange{
-        {Start: 0, End: 8, Style: gui.CurrentTheme().B1Bold},
-        {Start: 13, End: 20, Style: gui.CurrentTheme().B1Italic},
-    },
-    TextStyle: gui.CurrentTheme().B1,
+w.SetMouseCursorIBeam()      // text editing
+w.SetMouseCursorPointingHand()
+w.SetMouseCursorCrosshair()
+w.SetMouseCursorNotAllowed()
+w.SetMouseCursorNS()         // vertical resize
+w.SetMouseCursorEW()         // horizontal resize
+w.SetMouseCursorResizeNESW() // diagonal
+w.SetMouseCursorResizeNWSE()
+w.SetMouseCursorAll()        // move
+w.SetMouseCursorArrow()
+```
+
+Typical usage: `OnMouseEnter` / `OnMouseLeave` on a widget sets a cursor while hovered,
+then restores `SetMouseCursorArrow()`.
+
+---
+
+## Rich text
+
+Mixed-style text is built from runs and rendered by the `RTF` widget. Run constructors
+cover the common cases — plain styled text, hyperlinks, line breaks, abbreviations, and
+footnotes:
+
+```go
+t := gui.CurrentTheme()
+
+rt := gui.RichText{Runs: []gui.RichTextRun{
+    gui.RichRun("Normal text. ", t.N3),
+    gui.RichRun("Bold text. ", t.B3),
+    gui.RichRun("Italic text. ", t.I3),
+    gui.RichBr(),
+    gui.RichLink("Click here", "https://example.com", t.N3),
+    gui.RichAbbr("HTML", "HyperText Markup Language", t.N3),
+    gui.RichFootnote("1", "A footnote", t.N3),
+}}
+
+gui.RTF(gui.RtfCfg{
+    RichText:      rt,
+    Mode:          gui.TextModeWrap,
+    BaseTextStyle: &t.N3,
+    Sizing:        gui.FillFit,
 })
 ```
 
-For full Markdown rendering, use `w.Markdown()` instead — see
-[Display Widgets](Widgets-Display#markdown).
+`RichLink` underlines and recolors its run; `RichAbbr` and `RichFootnote` show their
+expansion as a tooltip on hover. For full Markdown rendering, use `w.Markdown()` instead —
+see [Display Widgets](Widgets-Display#markdown).
 
 ---
 
 ## Font management
 
-`gui.LoadFont(path string, size float32) (gui.Font, error)` loads a `.ttf` or `.otf` file
-and returns a font handle usable in `TextStyle`:
+Register application fonts before calling `backend.Run` / `backend.RunApp`; they are
+loaded into the text system at backend init and referenced by family name in
+`TextStyle`:
 
 ```go
-customFont, err := gui.LoadFont("assets/Inter-Regular.ttf", 16)
-if err != nil {
-    log.Fatal(err)
+// From a file path (e.g. a font bundled in an .app resource directory):
+gui.RegisterAppFont("assets/Inter-Regular.ttf")
+
+// Or from embedded bytes — the text system persists the data itself:
+//go:embed assets/Inter-Regular.ttf
+var interRegular []byte
+
+func main() {
+    gui.RegisterAppFontBytes(interRegular)
+    // ...
 }
 
+// In a view:
 gui.Text(gui.TextCfg{
     Text: "Custom font",
     TextStyle: gui.TextStyle{
-        FontFamily: customFont.Family,
-        Size:       16,
+        Family: "Inter",
+        Size:   16,
     },
 })
 ```
 
-Fonts are cached by path + size — loading the same font twice returns the cached handle.
+Registration is process-global, so any window can resolve the family name. Fonts are
+loaded once at startup, not per use. A font that fails to load is logged and skipped —
+one unreadable font does not stop the window from coming up. For the themed icon
+styles, retarget `ThemeCfg.IconFontFamily` at a registered font.

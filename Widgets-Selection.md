@@ -14,7 +14,7 @@ window, state is mutated directly, and the view function reads it on the next fr
 ```go
 gui.Toggle(gui.ToggleCfg{
     ID:       "bold",
-    IDFocus:  1,
+    Focusable:  true,
     Label:    "Bold",
     Selected: app.Bold,
     OnClick: func(_ *gui.Layout, _ *gui.Event, w *gui.Window) {
@@ -33,7 +33,7 @@ traditional labelled checkbox.
 ```go
 gui.Checkbox(gui.ToggleCfg{
     ID:       "agree",
-    IDFocus:  2,
+    Focusable:  true,
     Label:    "I agree to the terms",
     Selected: app.Agreed,
     OnClick: func(_ *gui.Layout, _ *gui.Event, w *gui.Window) {
@@ -51,7 +51,7 @@ gui.Checkbox(gui.ToggleCfg{
 ```go
 gui.Switch(gui.SwitchCfg{
     ID:       "notifications",
-    IDFocus:  3,
+    Focusable:  true,
     Label:    "Enable notifications",
     Selected: app.Notifications,
     OnClick: func(_ *gui.Layout, _ *gui.Event, w *gui.Window) {
@@ -75,7 +75,7 @@ for _, opt := range []struct{ label, value string }{
 } {
     gui.Radio(gui.RadioCfg{
         ID:       "size-" + opt.value,
-        IDFocus:  10,
+        Focusable:  true,
         GroupID:  "size-group",
         Label:    opt.label,
         Selected: app.Size == opt.value,
@@ -134,9 +134,9 @@ can type to filter options or enter a value not in the list.
 
 ```go
 gui.Combobox(gui.ComboboxCfg{
-    ID:      "city",
-    IDFocus: 5,
-    Text:    app.City,
+    ID:       "city",
+    Focusable:  true,
+    Text:     app.City,
     Options: []string{"New York", "London", "Tokyo", "Sydney"},
     OnSelect: func(value string, _ *gui.Event, w *gui.Window) {
         gui.State[App](w).City = value
@@ -155,8 +155,8 @@ optional icon.
 ```go
 gui.ListBox(gui.ListBoxCfg{
     ID:          "files",
-    IDFocus:     6,
-    IDScroll:    100,
+    Focusable:  true,
+    Scrollable:  true,
     Sizing:      gui.FillFit,
     MaxHeight:   300,
     Data:        app.Files,    // []ListBoxItem
@@ -174,5 +174,5 @@ gui.ListBox(gui.ListBoxCfg{
 })
 ```
 
-`IDScroll` marks the list as a scrollable container so the framework tracks its scroll
-position. See [Focus and Scrolling](Focus-and-Scrolling) for details.
+`Scrollable: true` marks the list as a scrollable container so the framework tracks its
+scroll position. See [Focus and Scrolling](Focus-and-Scrolling) for details.

@@ -119,7 +119,8 @@ The concrete renderable. Carries all positional, visual, and behavioral properti
   (absolute window coordinates after arrangement)
 - **Appearance** — `Color`, `ColorBorder`, `SizeBorder`, `Radius`, `Opacity`
 - **Layout** — `Axis` (row or column), `Spacing`, `HAlign`, `VAlign`, `Sizing`
-- **IDs** — `IDFocus` (keyboard focus / tab order), `IDScroll` (scrollable container)
+- **IDs** — `ID` (stable string identity, focus + scroll + per-widget state),
+  `Focusable`, `Scrollable`
 - **Text** — `TC *ShapeTextConfig` for text and rich content
 - **Events** — `Events *EventHandlers` for callback wiring
 - **Effects** — `FX *ShapeEffects` for shadows, blur, filters

@@ -65,12 +65,20 @@ type Event struct {
 | `EventTouchesBegan` | Touch contact started |
 | `EventTouchesMoved` | Touch contact moved |
 | `EventTouchesEnded` | Touch contact lifted |
+| `EventTouchesCancelled` | Touch contact cancelled by the system |
 | `EventGesture` | Recognised gesture (tap, pan, pinch, etc.) |
 | `EventResized` | Window resized |
+| `EventIconified` | Window minimised |
+| `EventRestored` | Window restored from minimised |
 | `EventFocused` | Window gained focus |
 | `EventUnfocused` | Window lost focus |
+| `EventSuspended` | App suspended (mobile) |
+| `EventResumed` | App resumed (mobile) |
+| `EventQuitRequested` | OS requested app quit |
 | `EventFileDropped` | File dragged onto the window |
 | `EventClipboardPasted` | Clipboard paste |
+| `EventIMEComposition` | IME composition update (preedit, commit) |
+| `EventScrollBegan` | Trackpad scroll phase began (zero-delta) |
 
 ---
 
@@ -90,11 +98,12 @@ Mouse click at (x, y)
 ```
 
 **Keyboard events** (EventKeyDown, EventChar) route to the currently focused element.
-Focus is tracked by `IDFocus` — see [Focus and Scrolling](Focus-and-Scrolling).
+Focus is tracked by widget `ID`s marked `Focusable` — see
+[Focus and Scrolling](Focus-and-Scrolling).
 
-**Scroll events** route to the innermost `IDScroll` container whose bounds contain the
+**Scroll events** route to the innermost `Scrollable` container whose bounds contain the
 cursor. If that container has no scroll handler of its own, the event propagates up
-to the next `IDScroll` ancestor.
+to the next `Scrollable` ancestor.
 
 ---
 
@@ -166,25 +175,43 @@ Modifier constants: `ModShift`, `ModCtrl`, `ModAlt`, `ModSuper` (⌘ on macOS).
 
 ## Window-level event handling
 
-For events not tied to a specific shape — file drops, window focus changes, quit requests
-— attach a handler to the window directly:
+For events not tied to a specific shape — file drops, window focus changes — attach a
+handler to the window directly:
 
 ```go
 w.OnEvent = func(e *gui.Event, w *gui.Window) {
     switch e.Type {
     case gui.EventFileDropped:
         loadFile(w, e.FilePath)
-    case gui.EventQuitRequested:
-        if !app.Saved {
-            w.Dialog(gui.DialogCfg{
-                Title: "Unsaved changes",
-                Body:  "Save before quitting?",
-                // ...
-            })
-        }
     }
 }
 ```
+
+Close and quit requests are handled by the `OnCloseRequest` hook in `WindowCfg`, which
+runs when the OS reports a window-close (titlebar button, ⌘Q, etc.). Call `w.Close()` to
+proceed after vetoing; if no hook is set the window closes immediately:
+
+```go
+w := gui.NewWindow(gui.WindowCfg{
+    State: &App{},
+    OnCloseRequest: func(w *gui.Window) {
+        if !gui.State[App](w).Saved {
+            w.Dialog(gui.DialogCfg{
+                Title:      "Unsaved changes",
+                Body:       "Save before closing?",
+                DialogType: gui.DialogConfirm,
+                OnOkYes:    func(w *gui.Window) { w.Close() },
+                OnCancelNo: func(w *gui.Window) { /* stay open */ },
+            })
+            return
+        }
+        w.Close()
+    },
+})
+```
+
+While a dialog is showing, repeated close requests are ignored rather than stacking
+duplicate dialogs.
 
 ---
 

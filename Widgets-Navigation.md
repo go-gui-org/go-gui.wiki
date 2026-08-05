@@ -34,9 +34,9 @@ Tabs are keyboard-accessible and can be made reorderable by drag-and-drop.
 
 ```go
 gui.TabControl(gui.TabControlCfg{
-    ID:      "main-tabs",
-    IDFocus: 10,
-    Sizing:  gui.FillFit,
+    ID:       "main-tabs",
+    Focusable:  true,
+    Sizing:   gui.FillFit,
     Items: []gui.TabItemCfg{
         gui.NewTabItem("overview", "Overview", []gui.View{
             gui.Text(gui.TextCfg{Text: "Overview content"}),
@@ -75,31 +75,27 @@ gui.TabControl(gui.TabControlCfg{
 `gui.Menubar(w, gui.MenubarCfg{...})` renders an application menu bar. Each entry is a
 `Menu` with nested `MenuItem` values.
 
+Menu items bind to the window's command registry: set `CommandID` to the registered
+command's ID and the item inherits its label, shortcut hint, and enable/disable state
+automatically. For standalone behavior, set `Action` directly on the item:
+
 ```go
 gui.Menubar(w, gui.MenubarCfg{
     Menus: []gui.MenuCfg{
         {
             Label: "File",
             Items: []gui.MenuItemCfg{
-                {Label: "New",  KeyCmd: "Ctrl+N", OnClick: onNew},
-                {Label: "Open", KeyCmd: "Ctrl+O", OnClick: onOpen},
-                {Separator: true},
-                {Label: "Quit", KeyCmd: "Ctrl+Q", OnClick: onQuit},
-            },
-        },
-        {
-            Label: "Edit",
-            Items: []gui.MenuItemCfg{
-                {Label: "Cut",   KeyCmd: "Ctrl+X", OnClick: onCut},
-                {Label: "Copy",  KeyCmd: "Ctrl+C", OnClick: onCopy},
-                {Label: "Paste", KeyCmd: "Ctrl+V", OnClick: onPaste},
+                {ID: "file.new",  Text: "New",  CommandID: "file.new"},
+                {ID: "file.open", Text: "Open", CommandID: "file.open"},
+                gui.MenuSeparator(),
+                {ID: "file.quit", Text: "Quit", CommandID: "app.quit"},
             },
         },
     },
 })
 ```
 
-Items can be nested: set `SubItems` on a `MenuItemCfg` to create a submenu.
+Items can be nested: set `Submenu` on a `MenuItemCfg` to create a submenu.
 
 ---
 
@@ -165,10 +161,10 @@ registered command registry. It integrates with go-gui's keyboard command system
 ```go
 gui.CommandPalette(gui.CommandPaletteCfg{
     ID:       "palette",
-    IDFocus:  999,
+    Focusable:  true,
     Commands: app.Commands,
     OnSelect: func(cmd gui.Command, w *gui.Window) {
-        cmd.Execute(w)
+        cmd.Execute(nil, w)
     },
 })
 ```
@@ -184,17 +180,19 @@ and can be shown programmatically or attached to a right-click trigger via `Cont
 gui.Menu(gui.MenuCfg{
     ID: "file-menu",
     Items: []gui.MenuItemCfg{
-        {Text: "New",    Shortcut: "Ctrl+N", OnClick: onNew},
-        {Text: "Open",   Shortcut: "Ctrl+O", OnClick: onOpen},
-        gui.MenuDivider(""),
-        {Text: "Exit",   Shortcut: "Ctrl+Q", OnClick: onExit},
+        {ID: "file.new",  Text: "New",  CommandID: "file.new"},
+        {ID: "file.open", Text: "Open", CommandID: "file.open"},
+        gui.MenuSeparator(),
+        {ID: "file.exit", Text: "Exit", CommandID: "file.exit"},
     },
 })
 ```
 
-`MenuItem` supports keyboard shortcuts, icons, checked state, submenus, and disable/enable
-conditions via `CanExecute`. `MenuDivider` inserts a separator line between groups of items.
+`MenuItem` binds to commands via `CommandID` (inheriting label, shortcut hint, and
+enable/disable state) or takes a custom `Action func(*MenuItemCfg, *Event, *Window)`.
+`gui.MenuSeparator()` inserts a separator line between groups of items; submenus are
+built with the `Submenu` field.
 
-For native OS menus, see [Menubar](#menubar) and the native menu backend
+For native OS menus, see the native menu backend
 (`gui/backend/nativemenu/`). For right-click convenience, see
 [ContextMenu](#contextmenu).
