@@ -226,28 +226,3 @@ gui.InputDate(gui.InputDateCfg{
 Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`)
 carry through to the embedded DatePicker.
 
----
-
-## MathSpinner
-
-`gui.MathSpinner(gui.MathSpinnerCfg{...})` renders an animated spinner based on
-a parametric mathematical curve — epitrochoids, roses, Lissajous curves,
-lemniscates, and spirograph-like hypotrochoids. 16 built-in curve types are
-available via `CurveType`.
-
-```go
-gui.MathSpinner(gui.MathSpinnerCfg{
-    Width:     64,
-    Height:    64,
-    Curve:     gui.CurveRose,
-    Color:     gui.CurrentTheme().ColorSelect,
-    Thickness: 3,
-}, w)
-```
-
-The `CurveType` constants: `CurveOriginalThinking` (epitrochoid, k=7),
-`CurveThinkingFive` (k=5), `CurveThinkingNine` (k=9), `CurveRoseOrbit`,
-`CurveRose` through `CurveRoseFour`, `CurveLissajous`, `CurveLemniscate`,
-`CurveHypotrochoid`, and `CurveThreePetalSpiral` through `CurveSixPetalSpiral`.
-Override `ParamA`, `ParamB`, and `ParamD` to customize the generating curve
-parameters.

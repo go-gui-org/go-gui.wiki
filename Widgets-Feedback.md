@@ -147,14 +147,19 @@ the wrapped widget and adjusts automatically at screen edges.
 
 ---
 
-## Spinner and SvgSpinner
+## SvgSpinner
 
-Spinners are animation-driven loading indicators. Go-gui ships 106 built-in SVG
-spinner variants selected by `Kind` constant (sorted-filename order, for
-example, `SvgSpinnerRingResize`, `SvgSpinner3DotsBounce`).
+Both spinner widgets are animation-driven loading indicators.
+
+`gui.SvgSpinner(gui.SvgSpinnerCfg{...})` renders one of the 106 built-in
+animated SVG spinners embedded in the library, selected by `Kind` constant
+(for example, `SvgSpinnerRingResize`, `SvgSpinner3DotsBounce`). Kinds are
+iota-assigned in sorted-filename order, so always use the named constants,
+never numeric values. `SvgSpinnerCount()` returns the number of built-in
+kinds, and `SvgSpinnerName(k)` returns the asset basename (e.g. `"ring-resize"`)
+for labels.
 
 ```go
-// Named SVG spinner
 gui.SvgSpinner(gui.SvgSpinnerCfg{
     Kind:   gui.SvgSpinnerRingResize,
     Width:  48,
@@ -163,7 +168,42 @@ gui.SvgSpinner(gui.SvgSpinnerCfg{
 })
 ```
 
-Run the showcase and navigate to the Spinner section to preview all variants.
+`Color` recolors monochrome assets via the SVG `fill="currentColor"`
+convention; when unset it defaults to the theme's text color. Spinner
+animations use SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`) and
+CSS `@keyframes` covering transforms and opacity. Run the `svg_spinners`
+example to preview all 106 variants.
+
+---
+
+## MathSpinner
+
+`gui.MathSpinner(gui.MathSpinnerCfg{...}, w)` renders an animated spinner
+traced from a parametric mathematical curve — epitrochoids, roses, Lissajous
+curves, lemniscates, and spirograph-like hypotrochoids. A particle trail
+travels the curve over a faint ghost path of the full shape.
+
+```go
+gui.MathSpinner(gui.MathSpinnerCfg{
+    ID:          "curve-loader",
+    CurveType:   gui.CurveRose,
+    Width:       64,
+    Height:      64,
+    Color:       gui.CurrentTheme().ColorSelect,
+    StrokeWidth: 3,
+}, w)
+```
+
+Note the `w` argument — MathSpinner needs access to the animation subsystem.
+`CurveType` selects one of 21 built-in curves: `CurveOriginalThinking`,
+`CurveThinkingFive`, `CurveThinkingNine`, `CurveRoseOrbit`, `CurveRose`
+through `CurveRoseFour`, `CurveLissajous`, `CurveLemniscate`,
+`CurveHypotrochoid`, `CurveThreePetalSpiral` through `CurveSixPetalSpiral`,
+`CurveButterfly`, `CurveCardioid`, `CurveCardioidHeart`, `CurveHeartWave`,
+`CurveSpiral`, and `CurveFourier`. Override `ParamA`, `ParamB`, and `ParamD`
+to customize the generating curve parameters; `Speed`, `Size`,
+`TrailLength`, `Particles`, and `Rotate` tune the animation. Parameters are
+sampled once on first render — use a different widget ID to change them.
 
 ---
 
