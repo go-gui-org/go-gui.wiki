@@ -3,10 +3,11 @@
 ## Requirements
 
 - **Go 1.26 or later**
-- **A C toolchain (CGo)** — needed only on **macOS**: the Metal backend is
-  Objective-C. Linux and Windows build fully cgo-free
-  (`CGO_ENABLED=0 go build ./...`). The desktop backends are native and SDL2-free:
-  Metal on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text shaping and
+- **CGo-free everywhere except macOS** — the Metal backend is Objective-C, so
+  macOS needs a C compiler; the Xcode Command Line Tools provide one (`clang`,
+  see below). Linux and Windows build fully cgo-free
+  (`CGO_ENABLED=0 go build ./...`). The desktop backends are native: Metal on
+  macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text shaping and
   rasterization are pure Go via [go-glyph](https://github.com/go-gui-org/go-glyph) —
   no FreeType, HarfBuzz, Pango, CoreText, or DirectWrite libraries are required.
 
