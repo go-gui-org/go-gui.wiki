@@ -56,9 +56,9 @@ func mainView(w *gui.Window) gui.View {
                         Text: fmt.Sprintf("%d Clicks", app.Clicks),
                     }),
                 },
-                OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-                    gui.State[App](w).Clicks++
-                    e.IsHandled = true
+                OnClick: func(ctx gui.EventCtx) {
+                    gui.State[App](ctx.Window).Clicks++
+                    ctx.Consume()
                 },
             }),
         },
@@ -192,9 +192,9 @@ gui.Button(gui.ButtonCfg{
     Content: []gui.View{
         gui.Text(gui.TextCfg{Text: fmt.Sprintf("%d Clicks", app.Clicks)}),
     },
-    OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-        gui.State[App](w).Clicks++
-        e.IsHandled = true
+    OnClick: func(ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Clicks++
+        ctx.Consume()
     },
 })
 ```
@@ -211,15 +211,15 @@ This is the first introduction to go-gui's ID system — see
 a container with click behavior, not a widget with a fixed text label. This
 makes it easy to put icons, images, or complex layouts inside a button.
 
-**`OnClick`** — The event callback signature is
-`func(*gui.Layout, *gui.Event, *gui.Window)`. All event callbacks in go-gui
-share this shape. The `*gui.Layout` argument is the layout node that received
-the event. `*gui.Event` carries the event data. `*gui.Window` is the window —
-the same `w` available in the view function.
+**`OnClick`** — Every event callback takes `gui.EventCtx`, a small struct
+passed by value. `ctx.Window` is the window — the same `w` available in the
+view function. `ctx.Layout` is the layout node that received the event.
+`ctx.Event` carries the event data. Callbacks that carry data (text, values)
+keep the data as a leading argument before `gui.EventCtx`.
 
-**`e.IsHandled = true`** — Setting this stops the event from propagating further
-up the layout tree. It is idiomatic to set it in any callback that handled the
-event.
+**`ctx.Consume()`** — Call it when the callback acts on the event. It stops
+the event from travelling further up the layout tree. Nothing is marked
+handled for you: a callback that does not consume lets the event travel on.
 
 **Updating state** — `gui.State[App](w).Clicks++` mutates the state directly.
 The framework does not need to be notified of the change. The view function is

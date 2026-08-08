@@ -120,8 +120,8 @@ gui.ExpandPanel(gui.ExpandPanelCfg{
             optionRows...,
         },
     }),
-    OnToggle: func(w *gui.Window) {
-        gui.State[App](w).DetailsOpen = !gui.State[App](w).DetailsOpen
+    OnToggle: func(ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).DetailsOpen = !gui.State[App](ctx.Window).DetailsOpen
     },
 })
 ```
@@ -145,8 +145,8 @@ gui.Splitter(gui.SplitterCfg{
     Ratio:               gui.SomeF(app.SplitRatio), // 0.0–1.0
     ShowCollapseButtons: true,
     Collapsed:           app.SplitCollapsed,
-    OnChange: func(ratio float64, collapsed int, w *gui.Window) {
-        a := gui.State[App](w)
+    OnChange: func(ratio float32, collapsed gui.SplitterCollapsed, ctx gui.EventCtx) {
+        a := gui.State[App](ctx.Window)
         a.SplitRatio = ratio
         a.SplitCollapsed = collapsed
     },
@@ -241,11 +241,11 @@ gui.DockLayout(gui.DockLayoutCfg{
     ID:     "main-dock",
     Root:   app.DockRoot,
     Panels: dockPanels(),
-    OnLayoutChange: func(root *gui.DockNode, w *gui.Window) {
-        gui.State[App](w).DockRoot = root
+    OnLayoutChange: func(root *gui.DockNode, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).DockRoot = root
     },
-    OnPanelSelect: func(groupID, panelID string, w *gui.Window) {
-        a := gui.State[App](w)
+    OnPanelSelect: func(groupID, panelID string, ctx gui.EventCtx) {
+        a := gui.State[App](ctx.Window)
         a.DockRoot = gui.DockTreeSelectPanel(a.DockRoot, groupID, panelID)
     },
 })

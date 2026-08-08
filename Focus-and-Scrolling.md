@@ -126,11 +126,11 @@ gui.OverflowPanel(gui.OverflowPanelCfg{
 })
 
 // In a callback that selects item 42:
-OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-    a := gui.State[App](w)
+OnClick: func(ctx gui.EventCtx) {
+    a := gui.State[App](ctx.Window)
     a.SelectedIndex = 42
-    w.ScrollToView("row-42")   // bring it into view
-    e.IsHandled = true
+    ctx.Window.ScrollToView("row-42")   // bring it into view
+    ctx.Consume()
 },
 ```
 

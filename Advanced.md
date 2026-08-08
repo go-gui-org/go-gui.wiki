@@ -109,8 +109,8 @@ Combine: `gui.ModCtrl | gui.ModShift`.
 
 ## Gestures
 
-Touch gestures are delivered through the same `EventHandlers` callbacks as mouse
-events. Add `OnGesture` to any container or `DrawCanvas`:
+Touch gestures arrive through the same event callbacks as mouse events. Add
+`OnGesture` to any container or `DrawCanvas`:
 
 ```go
 gui.DrawCanvas(gui.DrawCanvasCfg{
@@ -118,8 +118,9 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
     Width:  400,
     Height: 300,
     Color:  gui.RGBA(30, 30, 40, 255),
-    OnGesture: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-        a := gui.State[App](w)
+    OnGesture: func(ctx gui.EventCtx) {
+        e := ctx.Event
+        a := gui.State[App](ctx.Window)
         switch e.GestureType {
         case gui.GestureTap:
             a.Markers = append(a.Markers, Point{e.CentroidX, e.CentroidY})
@@ -133,7 +134,7 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
         case gui.GestureRotate:
             a.Rotation += e.GestureRotation
         }
-        e.IsHandled = true
+        ctx.Consume()
     },
 })
 ```
@@ -436,8 +437,8 @@ Attach a mask to any `InputCfg`:
 gui.Input(gui.InputCfg{
     ID:        "cc-number",
     MaskPreset: gui.MaskCreditCard16,
-    OnTextChanged: func(text string, w *gui.Window) {
-        gui.State[App](w).CardNumber = text
+    OnTextChanged: func(text string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).CardNumber = text
     },
 })
 ```
@@ -559,7 +560,7 @@ w.SetMouseCursorAll()        // move
 w.SetMouseCursorArrow()
 ```
 
-Typical usage: `OnMouseEnter` / `OnMouseLeave` on a widget sets a cursor while
+Typical usage: `OnHover` / `OnMouseLeave` on a widget sets a cursor while
 hovered, then restores `SetMouseCursorArrow()`.
 
 ---

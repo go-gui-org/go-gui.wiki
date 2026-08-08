@@ -31,8 +31,8 @@ order.
 
 ## DataGrid
 
-`w.DataGrid(gui.DataGridCfg{...})` is the high-capability data grid. It
-virtualizes row rendering — only visible rows are laid out and drawn — so it
+`datagrid.New(w, datagrid.DataGridCfg{...})` is the high-capability data grid.
+It virtualizes row rendering — only visible rows are laid out and drawn — so it
 handles large datasets without manual tuning.
 
 Feature summary:
@@ -47,41 +47,40 @@ Feature summary:
 - Async data sources
 
 ```go
-w.DataGrid(gui.DataGridCfg{
+datagrid.New(w, datagrid.DataGridCfg{
     ID:    "orders",
     Sizing: gui.FillFill,
-    Columns: []gui.DataGridColumnCfg{
+    Columns: []datagrid.GridColumnCfg{
         {
-            ID:     "order_id",
-            Header: "Order #",
-            Width:  100,
+            ID:       "order_id",
+            Title:    "Order #",
+            Width:    gui.SomeF(100),
             Sortable: true,
         },
         {
-            ID:       "customer",
-            Header:   "Customer",
-            Width:    200,
-            Sortable: true,
-            Filter:   gui.DataGridFilterText,
+            ID:         "customer",
+            Title:      "Customer",
+            Width:      gui.SomeF(200),
+            Sortable:   true,
+            Filterable: true,
         },
         {
             ID:       "total",
-            Header:   "Total",
-            Width:    100,
-            Align:    gui.HAlignRight,
+            Title:    "Total",
+            Width:    gui.SomeF(100),
+            Align:    gui.HAlignEnd,
             Sortable: true,
         },
     },
-    DataSource: app.OrdersDataSource,
-    OnSelect: func(selectedIDs []string, w *gui.Window) {
-        gui.State[App](w).SelectedOrders = selectedIDs
+    Rows: app.OrderRows, // []datagrid.GridRow
+    OnSelectionChange: func(sel datagrid.GridSelection, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).SelectedOrders = sel.SelectedRowIDs
     },
 })
 ```
 
-Note the factory is `w.DataGrid(...)` (method on `*gui.Window`) rather than a
-package-level function, because the grid needs access to window services for
-async operations.
+The factory is `datagrid.New(w, ...)` from the `gui/datagrid` package. It takes
+the window because the grid needs window services for async operations.
 
 ---
 
@@ -113,8 +112,8 @@ gui.Tree(gui.TreeCfg{
             },
         },
     },
-    OnSelect: func(id string, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).SelectedFile = id
+    OnSelect: func(id string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).SelectedFile = id
     },
 })
 ```
@@ -161,13 +160,13 @@ gui.Form(gui.FormCfg{
             Content: []gui.View{
                 gui.Text(gui.TextCfg{Text: "Submit"}),
             },
-            OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-                w.FormSubmit("login-form")
-                e.IsHandled = true
+            OnClick: func(ctx gui.EventCtx) {
+                ctx.Window.FormSubmit("login-form")
+                ctx.Consume()
             },
         }),
     },
-    OnSubmit: func(e gui.FormSubmitEvent, w *gui.Window) {
+    OnSubmit: func(e gui.FormSubmitEvent, ctx gui.EventCtx) {
         // e.Values is a map[string]string of all field values
         login(e.Values["email"], e.Values["password"])
     },

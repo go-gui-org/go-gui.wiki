@@ -144,14 +144,14 @@ after the next layout rebuild, interpolates everything from old positions to new
 positions. Call it **before** the state change that triggers the layout change:
 
 ```go
-OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-    w.AnimateLayout(gui.LayoutTransitionCfg{
+OnClick: func(ctx gui.EventCtx) {
+    ctx.Window.AnimateLayout(gui.LayoutTransitionCfg{
         Duration: 250 * time.Millisecond,
         Easing:   gui.EaseOutCubic,
     })
     // Now change state — the layout rebuild will be animated
-    gui.State[App](w).ItemOrder = reorder(app.ItemOrder)
-    e.IsHandled = true
+    gui.State[App](ctx.Window).ItemOrder = reorder(app.ItemOrder)
+    ctx.Consume()
 },
 ```
 

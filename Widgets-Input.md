@@ -22,8 +22,8 @@ gui.Input(gui.InputCfg{
     Placeholder: "Enter text...",
     Text:        app.Query,
     SpellCheck:  true,
-    OnTextChanged: func(_ *gui.Layout, s string, w *gui.Window) {
-        gui.State[App](w).Query = s
+    OnTextChanged: func(text string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Query = text
     },
 })
 ```
@@ -66,11 +66,11 @@ gui.NumericInput(gui.NumericInputCfg{
     Value:    app.PriceValue,
     Width:    220,
     Sizing:   gui.FixedFit,
-    OnTextChanged: func(_ *gui.Layout, text string, w *gui.Window) {
-        gui.State[App](w).PriceText = text
+    OnTextChanged: func(text string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).PriceText = text
     },
-    OnValueCommit: func(_ *gui.Layout, value gui.Opt[float64], text string, w *gui.Window) {
-        a := gui.State[App](w)
+    OnValueCommit: func(value gui.Opt[float64], text string, ctx gui.EventCtx) {
+        a := gui.State[App](ctx.Window)
         a.PriceValue = value
         a.PriceText = text
     },
@@ -107,8 +107,8 @@ gui.Slider(gui.SliderCfg{
     Max:     100,
     Value:   app.Volume,
     Sizing:  gui.FillFit,
-    OnChange: func(_ *gui.Layout, value float64, w *gui.Window) {
-        gui.State[App](w).Volume = value
+    OnChange: func(value float32, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Volume = value
     },
 })
 ```
@@ -128,8 +128,8 @@ gui.DatePicker(gui.DatePickerCfg{
     Focusable:  true,
     Dates:          app.SelectedDates,
     SelectMultiple: true,
-    OnSelect: func(dates []time.Time, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).SelectedDates = append([]time.Time(nil), dates...)
+    OnSelect: func(dates []time.Time, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).SelectedDates = append([]time.Time(nil), dates...)
     },
 })
 ```
@@ -154,8 +154,8 @@ gui.DatePickerRoller(gui.DatePickerRollerCfg{
     ID:           "roller",
     Focusable:  true,
     SelectedDate: app.RollerDate,
-    OnChange: func(date time.Time, w *gui.Window) {
-        gui.State[App](w).RollerDate = date
+    OnChange: func(date time.Time, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).RollerDate = date
     },
 })
 ```
@@ -172,8 +172,8 @@ gui.ColorPicker(gui.ColorPickerCfg{
     ID:      "fill-color",
     Color:   app.SelectedColor,
     ShowHSV: app.ShowHSV,
-    OnColorChange: func(color gui.Color, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).SelectedColor = color
+    OnColorChange: func(color gui.Color, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).SelectedColor = color
     },
 })
 ```
@@ -192,7 +192,7 @@ gui.ThemePicker(gui.ThemePickerCfg{
     Focusable:  true,
     FloatAnchor: gui.FloatTopRight,
     FloatTieOff: gui.FloatBottomRight,
-    OnSelect: func(name string, _ *gui.Event, w *gui.Window) {
+    OnSelect: func(name string, ctx gui.EventCtx) {
         if theme, ok := gui.ThemeGet(name); ok {
             gui.SetTheme(theme)
         }
@@ -215,9 +215,9 @@ gui.InputDate(gui.InputDateCfg{
     ID:           "birth-date",
     Focusable:  true,
     Date:         app.BirthDate,
-    OnSelect: func(dates []time.Time, _ *gui.Event, w *gui.Window) {
+    OnSelect: func(dates []time.Time, ctx gui.EventCtx) {
         if len(dates) > 0 {
-            gui.State[App](w).BirthDate = dates[0]
+            gui.State[App](ctx.Window).BirthDate = dates[0]
         }
     },
 })

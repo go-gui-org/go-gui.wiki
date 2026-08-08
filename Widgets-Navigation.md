@@ -20,8 +20,8 @@ gui.Breadcrumb(gui.BreadcrumbCfg{
         gui.NewBreadcrumbItem("api",  "API Reference", nil),
     },
     Selected: app.BreadcrumbSelected,
-    OnSelect: func(id string, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).BreadcrumbSelected = id
+    OnSelect: func(id string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).BreadcrumbSelected = id
     },
 })
 ```
@@ -48,8 +48,8 @@ gui.TabControl(gui.TabControlCfg{
         }),
     },
     Selected: app.ActiveTab,
-    OnSelect: func(id string, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).ActiveTab = id
+    OnSelect: func(id string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).ActiveTab = id
     },
 })
 ```
@@ -60,8 +60,8 @@ To allow drag-to-reorder:
 gui.TabControl(gui.TabControlCfg{
     // ...
     Reorderable: true,
-    OnReorder: func(movedID, beforeID string, w *gui.Window) {
-        a := gui.State[App](w)
+    OnReorder: func(movedID, beforeID string, ctx gui.EventCtx) {
+        a := gui.State[App](ctx.Window)
         from, to := gui.ReorderIndices(tabIDs(a.Tabs), movedID, beforeID)
         if from >= 0 {
             sliceMove(&a.Tabs, from, to)
@@ -164,11 +164,10 @@ keyboard shortcut.
 
 ```go
 gui.CommandPalette(gui.CommandPaletteCfg{
-    ID:       "palette",
-    Focusable:  true,
-    Commands: app.Commands,
-    OnSelect: func(cmd gui.Command, w *gui.Window) {
-        cmd.Execute(nil, w)
+    ID:    "palette",
+    Items: app.PaletteItems, // []gui.CommandPaletteItem
+    OnAction: func(id string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).PaletteSelection = id
     },
 })
 ```
@@ -195,7 +194,7 @@ gui.Menu(gui.MenuCfg{
 
 `MenuItem` binds to commands via `CommandID` (inheriting label, shortcut hint,
 and enable/disable state) or takes a custom
-`Action func(*MenuItemCfg, *Event, *Window)`. `gui.MenuSeparator()` inserts a
+`Action func(*MenuItemCfg, gui.EventCtx)`. `gui.MenuSeparator()` inserts a
 separator line between groups of items. Submenus are built with the `Submenu`
 field.
 

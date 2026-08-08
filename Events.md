@@ -94,79 +94,102 @@ occlude earlier ones:
 Mouse click at (x, y)
   → walk children in reverse
   → first child containing (x, y)
-  → deliver OnClick / OnMouseDown
-  → if e.IsHandled = true, stop
+  → deliver OnClick
+  → a handler that calls ctx.Consume() stops the event
 ```
+
+There is no `OnMouseDown` callback. A mouse press dispatches to `OnClick` when
+the button is released inside the shape.
 
 **Keyboard events** (EventKeyDown, EventChar) route to the currently focused
 element. Focus is tracked by widget `ID`s marked `Focusable` — see
 [Focus and Scrolling](Focus-and-Scrolling).
 
 **Scroll events** route to the innermost `Scrollable` container whose bounds
-contain the cursor. If that container has no scroll handler of its own, the
-event propagates up to the next `Scrollable` ancestor.
+contain the cursor. A handler that does not consume the event lets it cascade
+to the enclosing scroll container.
 
 ---
 
-## Stopping propagation
+## One rule
 
-Set `e.IsHandled = true` in any callback to prevent the event from being
-delivered to further handlers. This is the idiomatic go-gui pattern:
+Nothing is marked handled for you. A callback that acts on an event calls
+`ctx.Consume()`. A callback that does not, lets the event travel on. This
+holds for every callback — `OnClick` and `OnChar` no differently from
+`OnKeyDown` and `OnHover`.
+
+There is no `ctx.Bubble()`. Declining is what silence already means.
 
 ```go
-OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-    doSomething(w)
-    e.IsHandled = true  // stop propagation
+OnClick: func(ctx gui.EventCtx) {
+    doSomething(ctx.Window)
+    ctx.Consume() // stop propagation
 },
 ```
 
-If you do not set `IsHandled`, the event continues up the tree. This is
-intentional for cases like a scrollable list inside a scrollable panel — the
-inner list handles vertical scroll, but horizontal scroll can bubble to the
-outer container.
+A callback that does not consume lets the event continue up the tree. This is
+intentional for a scrollable list inside a scrollable panel. The inner list
+handles vertical scroll. Horizontal scroll travels to the outer container.
 
 ---
 
-## EventHandlers callbacks
+## Callback signature
 
-Event callbacks are attached to shapes via fields on the widget config struct.
-The full set available on `EventHandlers`:
+Every event callback receives `gui.EventCtx`. It is a small struct passed by
+value with three fields:
 
-| Callback        | Trigger                                     |
-| --------------- | ------------------------------------------- |
-| `OnClick`       | Mouse button released inside shape          |
-| `OnMouseDown`   | Mouse button pressed inside shape           |
-| `OnMouseUp`     | Mouse button released (anywhere, if locked) |
-| `OnMouseMove`   | Cursor moved                                |
-| `OnMouseEnter`  | Cursor entered shape                        |
-| `OnMouseLeave`  | Cursor left shape                           |
-| `OnMouseScroll` | Scroll wheel over shape                     |
-| `OnKeyDown`     | Key pressed while shape is focused          |
-| `OnKeyUp`       | Key released while shape is focused         |
-| `OnChar`        | Printable character while shape is focused  |
-| `OnFocus`       | Shape gained keyboard focus                 |
-| `OnBlur`        | Shape lost keyboard focus                   |
+| Field         | Meaning                                                    |
+| ------------- | ---------------------------------------------------------- |
+| `ctx.Layout`  | The layout node that received the event                    |
+| `ctx.Event`   | The event data. Nil for `OnScroll` and `AmendLayout`       |
+| `ctx.Window`  | The window — the same `w` available in the view function   |
 
-All callbacks share the same signature:
+Callbacks that carry data keep the data as leading arguments, with `EventCtx`
+last:
 
-```go
-func(layout *gui.Layout, e *gui.Event, w *gui.Window)
-```
+| Callback         | Signature                        |
+| ---------------- | -------------------------------- |
+| `OnTextChanged`  | `func(string, gui.EventCtx)`     |
+| `OnValueCommit`  | `func(gui.Opt[float64], string, gui.EventCtx)` |
+| `OnSelect`       | `func(string, gui.EventCtx)` or the payload type |
+| `OnIMECommit`    | `func(string, gui.EventCtx)`     |
 
-The `layout` argument is the node that received the event. `e` carries the event
-data. `w` is the window — the same `w` available in the view function.
+The callbacks a shape can receive:
+
+| Callback        | Trigger                                      |
+| --------------- | -------------------------------------------- |
+| `OnClick`       | Mouse button released inside the shape       |
+| `OnChar`        | Printable character while the shape is focused |
+| `OnMouseUp`     | Mouse button released                        |
+| `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate) |
+| `OnFileDrop`    | File dropped onto the window                 |
+| `OnKeyDown`     | Key pressed while the shape is focused       |
+| `OnKeyUp`       | Key released while the shape is focused      |
+| `OnMouseMove`   | Cursor moved over the shape                  |
+| `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape |
+| `OnHover`       | Cursor entered or left the shape             |
+| `OnMouseLeave`  | Cursor left the shape                        |
+| `OnIMECommit`   | IME commit — carries the text                |
+| `OnScroll`      | The shape scrolled — `ctx.Event` is nil      |
+| `AmendLayout`   | After layout arrangement — `ctx.Event` is nil |
+| `OnDraw`        | Custom drawing — takes `*gui.DrawContext`    |
+
+Not every callback takes `EventCtx`. Callbacks that fire without an event keep
+their `*gui.Window`: `OnInit`, `OnCloseRequest`, dialog callbacks (`OnOkYes`,
+`OnCancelNo`, `OnDone`), and animation `OnDone`/`OnValue`. `Window.OnEvent`
+and `Command.Execute` keep `func(*gui.Event, *gui.Window)`.
 
 ---
 
 ## Keyboard modifiers
 
-`e.Modifiers` is a bitmask. Test individual modifiers:
+`ctx.Event.Modifiers` is a bitmask. Test individual modifiers:
 
 ```go
-OnKeyDown: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-    if e.KeyCode == gui.KeyS && e.Modifiers.Has(gui.ModCtrl) {
-        save(w)
-        e.IsHandled = true
+OnKeyDown: func(ctx gui.EventCtx) {
+    if ctx.Event.KeyCode == gui.KeyS && ctx.Event.Modifiers.Has(gui.ModCtrl) {
+        save(ctx.Window)
+        ctx.Consume()
     }
 },
 ```
@@ -177,8 +200,10 @@ Modifier constants: `ModShift`, `ModCtrl`, `ModAlt`, `ModSuper` (⌘ on macOS).
 
 ## Window-level event handling
 
-For events not tied to a specific shape — file drops, window focus changes —
-attach a handler to the window directly:
+`Window.OnEvent` is the last-resort hook. It fires only when no widget
+handled the event. A handler that calls `ctx.Consume()` stops the event from
+reaching it. For events not tied to a specific shape — file drops, window
+focus changes — attach a handler to the window directly:
 
 ```go
 w.OnEvent = func(e *gui.Event, w *gui.Window) {
@@ -188,6 +213,26 @@ w.OnEvent = func(e *gui.Event, w *gui.Window) {
     }
 }
 ```
+
+---
+
+## Finding unconsumed events
+
+`gui.Debug(true)` reports handlers that act without consuming while an
+ancestor also handles the event. `TestUnconsumedEvents` sweeps a whole window
+for them in tests:
+
+```go
+w := gui.NewTestWindow(gui.WindowCfg{State: &App{}})
+w.TestRender(mainView)
+for _, f := range w.TestUnconsumedEvents() {
+    t.Log(f)
+}
+```
+
+Read each finding before you fix it. A handler that inspects an event, decides
+it is not its own, and passes it on now looks exactly like one that forgot to
+consume.
 
 Close and quit requests are handled by the `OnCloseRequest` hook in `WindowCfg`,
 which runs when the OS reports a window-close (titlebar button, ⌘Q, and more).
@@ -222,5 +267,5 @@ stacking duplicate dialogs.
 
 Mouse coordinates in callbacks are relative to the receiving shape's top-left
 corner after the framework applies any rotation (via `RotatedBox`). If you need
-window-absolute coordinates, read `layout.Shape.X` and `layout.Shape.Y` from the
-`*gui.Layout` argument and add the relative offset.
+window-absolute coordinates, read `ctx.Layout.Shape.X` and `ctx.Layout.Shape.Y`
+and add the relative offset.

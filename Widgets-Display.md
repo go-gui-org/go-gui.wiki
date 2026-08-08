@@ -219,25 +219,6 @@ gui.Rectangle(gui.RectangleCfg{
 
 ---
 
-## TextSelect
-
-`gui.TextSelect(gui.TextSelectCfg{...})` renders read-only text with
-mouse-selectable text ranges. Supports cursor placement (single click), word
-selection (double click), and drag-to-select. The selected range is exposed via
-`OnSelectChanged` callback.
-
-```go
-gui.TextSelect(gui.TextSelectCfg{
-    Text:           "Click and drag to select text.",
-    TextStyle:      gui.CurrentTheme().N3,
-    OnSelectChanged: func(start, end int) {
-        app.Selection = text[start:end]
-    },
-})
-```
-
----
-
 ## Image helpers
 
 `gui.ValidateImagePath(fileName string) error` checks that an image path is safe

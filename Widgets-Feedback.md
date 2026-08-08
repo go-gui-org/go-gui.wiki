@@ -66,13 +66,13 @@ gui.Button(gui.ButtonCfg{
     Content: []gui.View{
         gui.Text(gui.TextCfg{Text: "Save"}),
     },
-    OnClick: func(_ *gui.Layout, e *gui.Event, w *gui.Window) {
-        saveData(w)
-        w.Toast(gui.ToastCfg{
+    OnClick: func(ctx gui.EventCtx) {
+        saveData(ctx.Window)
+        ctx.Window.Toast(gui.ToastCfg{
             Message:  "Saved successfully",
             Duration: 3 * time.Second,
         })
-        e.IsHandled = true
+        ctx.Consume()
     },
 })
 ```

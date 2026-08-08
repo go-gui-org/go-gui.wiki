@@ -18,8 +18,9 @@ gui.Toggle(gui.ToggleCfg{
     Focusable:  true,
     Label:    "Bold",
     Selected: app.Bold,
-    OnClick: func(_ *gui.Layout, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).Bold = !gui.State[App](w).Bold
+    OnClick: func(ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Bold = !gui.State[App](ctx.Window).Bold
+        ctx.Consume()
     },
 })
 ```
@@ -37,8 +38,9 @@ gui.Checkbox(gui.ToggleCfg{
     Focusable:  true,
     Label:    "I agree to the terms",
     Selected: app.Agreed,
-    OnClick: func(_ *gui.Layout, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).Agreed = !gui.State[App](w).Agreed
+    OnClick: func(ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Agreed = !gui.State[App](ctx.Window).Agreed
+        ctx.Consume()
     },
 })
 ```
@@ -55,8 +57,9 @@ gui.Switch(gui.SwitchCfg{
     Focusable:  true,
     Label:    "Enable notifications",
     Selected: app.Notifications,
-    OnClick: func(_ *gui.Layout, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).Notifications = !gui.State[App](w).Notifications
+    OnClick: func(ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Notifications = !gui.State[App](ctx.Window).Notifications
+        ctx.Consume()
     },
 })
 ```
@@ -82,8 +85,8 @@ for _, opt := range []struct{ label, value string }{
         Label:    opt.label,
         Selected: app.Size == opt.value,
         Value:    opt.value,
-        OnSelect: func(value string, _ *gui.Event, w *gui.Window) {
-            gui.State[App](w).Size = value
+        OnSelect: func(value string, ctx gui.EventCtx) {
+            gui.State[App](ctx.Window).Size = value
         },
     })
 }
@@ -106,8 +109,8 @@ gui.Select(gui.SelectCfg{
     Placeholder: "Pick a language",
     Selected:    app.Language,
     Options:     []string{"Go", "Rust", "Zig", "C", "Python"},
-    OnSelect: func(sel []string, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).Language = sel
+    OnSelect: func(sel []string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Language = sel
     },
 })
 
@@ -118,8 +121,8 @@ gui.Select(gui.SelectCfg{
     Selected:       app.Tags,
     SelectMultiple: true,
     Options:        []string{"backend", "frontend", "mobile", "data"},
-    OnSelect: func(sel []string, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).Tags = sel
+    OnSelect: func(sel []string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Tags = sel
     },
 })
 ```
@@ -140,8 +143,8 @@ gui.Combobox(gui.ComboboxCfg{
     Focusable:  true,
     Text:     app.City,
     Options: []string{"New York", "London", "Tokyo", "Sydney"},
-    OnSelect: func(value string, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).City = value
+    OnSelect: func(value string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).City = value
     },
 })
 ```
@@ -163,11 +166,11 @@ gui.ListBox(gui.ListBoxCfg{
     MaxHeight:   300,
     Data:        app.Files,    // []ListBoxItem
     Reorderable: true,
-    OnSelect: func(selected []string, _ *gui.Event, w *gui.Window) {
-        gui.State[App](w).SelectedFiles = selected
+    OnSelect: func(selected []string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).SelectedFiles = selected
     },
-    OnReorder: func(movedID, beforeID string, w *gui.Window) {
-        a := gui.State[App](w)
+    OnReorder: func(movedID, beforeID string, ctx gui.EventCtx) {
+        a := gui.State[App](ctx.Window)
         from, to := gui.ReorderIndices(itemIDs(a.Files), movedID, beforeID)
         if from >= 0 {
             sliceMove(&a.Files, from, to)
