@@ -105,6 +105,150 @@ whenever `CanExecute` returns false — no manual wiring needed.
 
 Combine: `gui.ModCtrl | gui.ModShift`.
 
+Pre-combined constants cover the common pairs: `ModCtrlShift`, `ModCtrlAlt`,
+`ModCtrlAltShift`, `ModCtrlSuper`, `ModAltShift`, `ModAltSuper`,
+`ModSuperShift`. `Modifier.Has(mod)` tests one flag; `HasAny(mods...)` tests any
+of several.
+
+### Core types
+
+```go
+type Shortcut struct {
+    Key       KeyCode
+    Modifiers Modifier
+}
+```
+
+| Method     | Description                                                  |
+| ---------- | ------------------------------------------------------------ |
+| `IsSet()`  | Returns true if a key is assigned (not KeyInvalid)           |
+| `String()` | Human-readable label: macOS glyphs (`⌘S`) or text (`Ctrl+S`) |
+
+```go
+type Command struct {
+    ID         string                  // unique identifier
+    Label      string                  // display name (menus, palette, buttons)
+    Icon       string                  // optional icon reference
+    Group      string                  // grouping for palette organization
+    Shortcut   Shortcut                // keyboard binding
+    Execute    func(*Event, *Window)   // action callback
+    CanExecute func(*Window) bool      // nil = always enabled
+    Global     bool                    // dispatch priority (see above)
+}
+```
+
+### Batch registration and constraints
+
+```go
+w.RegisterCommands(cmd1, cmd2, cmd3)
+```
+
+- Duplicate command ID → panic
+- Duplicate shortcut (same key + modifiers on two commands) → panic
+
+### Menu items
+
+Set `CommandID` on `MenuItemCfg` to auto-resolve from the registry:
+
+```go
+gui.MenuItemCfg{
+    ID:        "edit.undo",
+    CommandID: "edit.undo",
+}
+```
+
+Auto behaviors:
+
+- **Text** — fills from `Command.Label` if `Text` is empty
+- **Shortcut hint** — displays `Command.Shortcut.String()` right-aligned
+- **Disabled** — auto-disables when `CanExecute` returns false
+- **Action** — wired to `Command.Execute` if `Action` is nil
+
+### Command palette
+
+A searchable, filterable overlay that lists all labeled commands. Include the
+palette view in the view tree (hidden by default):
+
+```go
+gui.CommandPalette(gui.CommandPaletteCfg{
+    ID:         "palette",
+    Scrollable: true,
+    Items:      w.CommandPaletteItems(),
+    OnAction:   paletteAction,
+    OnDismiss:  func(_ *gui.Window) {},
+})
+```
+
+Register a command to toggle it:
+
+```go
+gui.Command{
+    ID:       "view.palette",
+    Label:    "Command Palette",
+    Shortcut: gui.Shortcut{Key: gui.KeyP, Modifiers: gui.ModSuperShift},
+    Global:   true,
+    Execute: func(_ *gui.Event, w *gui.Window) {
+        gui.CommandPaletteToggle("palette", w)
+    },
+}
+```
+
+Handle palette selection:
+
+```go
+func paletteAction(id string, e *gui.Event, w *gui.Window) {
+    cmd, ok := w.CommandByID(id)
+    if ok && cmd.Execute != nil {
+        cmd.Execute(e, w)
+    }
+}
+```
+
+Visibility functions:
+
+| Function                              | Description          |
+| ------------------------------------- | -------------------- |
+| `CommandPaletteShow(id, w)`           | Show and focus input |
+| `CommandPaletteDismiss(id, w)`        | Hide and reset query |
+| `CommandPaletteToggle(id, w)`         | Toggle visibility    |
+| `CommandPaletteIsVisible(id, w) bool` | Check if showing     |
+
+The palette derives its internal focus and scroll identities from `id`
+(`id + ".input"` and `id + ":scroll"`).
+
+Palette keyboard navigation:
+
+| Key     | Action                                  |
+| ------- | --------------------------------------- |
+| Up/Down | Move highlight through filtered items   |
+| Enter   | Execute highlighted command and dismiss |
+| Escape  | Dismiss palette                         |
+
+Typing in the input field filters items by fuzzy match. The highlight resets to
+the first item on each keystroke.
+
+### Key code reference
+
+The `keyName()` function provides display names for all supported keys:
+
+| Category    | Keys                                                                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Letters     | `KeyA` – `KeyZ` → `"A"` – `"Z"`                                                                                                                                  |
+| Numbers     | `Key0` – `Key9` → `"0"` – `"9"`                                                                                                                                  |
+| Function    | `KeyF1` – `KeyF25` → `"F1"` – `"F25"`                                                                                                                            |
+| Keypad      | `KeyKP0` – `KeyKP9` → `"KP0"` – `"KP9"`                                                                                                                          |
+| Navigation  | `KeyUp`, `KeyDown`, `KeyLeft`, `KeyRight`                                                                                                                        |
+| Page        | `KeyHome`, `KeyEnd`, `KeyPageUp`, `KeyPageDown`                                                                                                                  |
+| Editing     | `KeyBackspace`, `KeyDelete`, `KeyInsert`, `KeyTab`                                                                                                               |
+| Special     | `KeySpace`, `KeyEnter`, `KeyEscape`                                                                                                                              |
+| Punctuation | `KeyMinus`, `KeyEqual`, `KeyComma`, `KeyPeriod`, `KeySlash`, `KeyBackslash`,`KeyLeftBracket`, `KeyRightBracket`, `KeyApostrophe`, `KeySemicolon`,`KeyGraveAccen` |
+
+### Complete example
+
+See [`examples/command_demo/`](https://github.com/go-gui-org/go-gui/tree/master/examples/command_demo)
+for a runnable example with global commands, `CanExecute` guards,
+`CommandButton`, menubar integration, and command palette.
+
 ---
 
 ## Gestures

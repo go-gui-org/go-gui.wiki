@@ -34,6 +34,47 @@ gui.Column(gui.ContainerCfg{
 })
 ```
 
+### Sizing gotchas
+
+Three behaviors that surprise people moving from CSS-like box models:
+
+**A `FillFill` root tracks the window; a `FixedFixed` root does not.** The
+layout pipeline seeds the root's min and max size from the window size every
+frame, so a `FillFill` root always expands to fill the window and follows
+resizes automatically. A `FixedFixed` root is pinned to the `Width`/`Height`
+you gave it at creation and stays that size when the window resizes. Use
+`FillFill` for the window root unless you want a fixed-size surface:
+
+```go
+gui.Column(gui.ContainerCfg{Sizing: gui.FillFill, Content: ...}) // tracks resize
+gui.Column(gui.ContainerCfg{Sizing: gui.FixedFixed, Width: 400, Height: 300, ...})
+```
+
+**Spacing is fence-post and counts only visible children.** The gap between
+children is `Spacing × (visibleChildren − 1)`. Children that are `Float`,
+`OverDraw`, or a placeholder (`ShapeNone`) are excluded from the count, so a
+floating overlay between two visible children does not consume a gap:
+
+```go
+// Two visible children, one floating overlay between them: 1 gap, not 2.
+gui.Row(gui.ContainerCfg{
+    Spacing: gui.SomeF(8),
+    Content: []gui.View{
+        labelA,
+        gui.Tooltip(gui.TooltipCfg{...}), // Float — no gap consumed
+        labelB,
+    },
+})
+```
+
+**Unset `Opt` fields fall through to the theme; explicit values win.** Padding,
+Radius, Spacing, and SizeBorder are all `Opt[T]`: leave them unset and the theme
+supplies the value. An explicit `gui.SomeF(...)`/`gui.SomeP(...)` override is
+applied verbatim — including zero. `SizeBorder: gui.SomeF(0)` means "no border",
+which is why these fields are `Opt` rather than plain floats: a plain zero
+cannot distinguish "no border" from "not specified". See [Theming](Theming) for
+the full `Opt[T]` rules.
+
 ---
 
 ## Row and Column

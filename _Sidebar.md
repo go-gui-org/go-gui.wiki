@@ -24,13 +24,20 @@
 - [Focus and Scrolling](Focus-and-Scrolling)
 - [State Management](State-Management)
 
+**Development**
+
+- [Debugging](Debugging)
+- [Testing](Testing)
+
 **Visuals**
 
 - [Graphics](Graphics)
 - [Theming](Theming)
+- [Custom Shaders](Custom-Shaders)
 - [Animations](Animations)
 
 **Reference**
 
 - [Advanced](Advanced)
 - [Locales](Locales)
+- [Native Platform Matrix](Native-Platform-Matrix)
