@@ -24,8 +24,6 @@ import (
 type App struct{ Clicks int }
 
 func main() {
-    gui.SetTheme(gui.ThemeDark.WithBorders(true))
-
     w := gui.SimpleWindow("Get Started", 300, 300, &App{},
         func(w *gui.Window) { w.UpdateView(mainView) })
 
