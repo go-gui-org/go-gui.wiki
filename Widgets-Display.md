@@ -9,7 +9,9 @@ depends only on the data passed in each frame.
 
 `gui.Text(gui.TextCfg{...})` is the primary text widget. It supports wrapping,
 multiple text styles, and advanced rendering via the `go-glyph` engine:
-gradients, outlines, rotation, and arbitrary affine transforms.
+gradients, outlines, rotation, and arbitrary affine transforms. For a plain
+string and style, `gui.Label(text, style)` is the thin wrapper (zero `TextStyle`
+takes the theme default).
 
 ### Basic usage
 

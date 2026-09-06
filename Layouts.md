@@ -153,7 +153,7 @@ The `Head` view is always visible. `Content` reveals when `Open` is true.
 gui.ExpandPanel(gui.ExpandPanelCfg{
     ID:   "details",
     Open: app.DetailsOpen,
-    Head: gui.Text(gui.TextCfg{Text: "Advanced options", TextStyle: t.B3}),
+    Head: gui.Label("Advanced options", t.B3),
     Content: gui.Column(gui.ContainerCfg{
         Sizing:  gui.FillFit,
         Padding: gui.SomeP(8, 0, 8, 0),
@@ -306,10 +306,7 @@ of 90°. `QuarterTurns: 1` is 90° clockwise, `2` is 180°, `3` is 270°.
 ```go
 gui.RotatedBox(gui.RotatedBoxCfg{
     QuarterTurns: 1,
-    Content: gui.Text(gui.TextCfg{
-        Text:      "Rotated label",
-        TextStyle: gui.CurrentTheme().N3,
-    }),
+    Content: gui.Label("Rotated label", gui.CurrentTheme().N3),
 })
 ```
 

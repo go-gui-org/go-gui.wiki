@@ -26,13 +26,8 @@ type App struct{ Clicks int }
 func main() {
     gui.SetTheme(gui.ThemeDark.WithBorders(true))
 
-    w := gui.NewWindow(gui.WindowCfg{
-        State:  &App{},
-        Title:  "get_started",
-        Width:  300,
-        Height: 300,
-        OnInit: func(w *gui.Window) { w.UpdateView(mainView) },
-    })
+    w := gui.SimpleWindow("Get Started", 300, 300, &App{},
+        func(w *gui.Window) { w.UpdateView(mainView) })
 
     backend.Run(w)
 }
@@ -45,26 +40,19 @@ func mainView(w *gui.Window) gui.View {
         HAlign: gui.HAlignCenter,
         VAlign: gui.VAlignMiddle,
         Content: []gui.View{
-            gui.Text(gui.TextCfg{
-                Text:      "Hello GUI!",
-                TextStyle: gui.CurrentTheme().B1,
-            }),
-            gui.Button(gui.ButtonCfg{
-                ID: "click-btn",
-                Content: []gui.View{
-                    gui.Text(gui.TextCfg{
-                        Text: fmt.Sprintf("%d Clicks", app.Clicks),
-                    }),
-                },
-                OnClick: func(ctx gui.EventCtx) {
+            gui.Label("Hello GUI!", gui.CurrentTheme().B1),
+            gui.TextButton("click-btn", fmt.Sprintf("%d Clicks", app.Clicks),
+                func(ctx gui.EventCtx) {
                     gui.State[App](ctx.Window).Clicks++
-                    ctx.Consume()
-                },
-            }),
+                }),
         },
     })
 }
 ```
+
+This mirrors `examples/get_started/` (which adds a `TextButtonVariant` Reset
+button). `SimpleWindow`, `Label`, and `TextButton` are thin wrappers for the
+common case — the walkthrough below shows each alongside its full form.
 
 ---
 
@@ -94,21 +82,20 @@ Themes are global and set before any window is created. The exported presets are
 ### Creating a window
 
 ```go
-w := gui.NewWindow(gui.WindowCfg{
-    State:  &App{},
-    Title:  "get_started",
-    Width:  300,
-    Height: 300,
-    OnInit: func(w *gui.Window) { w.UpdateView(mainView) },
-})
+w := gui.SimpleWindow("Get Started", 300, 300, &App{},
+    func(w *gui.Window) { w.UpdateView(mainView) })
 ```
 
-`WindowCfg` is the one configuration point for a window:
+`SimpleWindow(title, w, h, state, onInit)` covers the common case:
 
-- `State` — a pointer to your application state. You can retrieve it anywhere
+- `state` — a pointer to your application state. You can retrieve it anywhere
   with `gui.State[App](w)`.
-- `OnInit` — called once after the window is created. `w.UpdateView(mainView)`
+- `onInit` — called once after the window is created. `w.UpdateView(mainView)`
   registers the view function that will be called every frame to produce the UI.
+
+Need more (close hooks, image fetchers, transparency, size limits)? Use the full
+form — `gui.NewWindow(gui.WindowCfg{...})` — documented under Window furniture
+in [Advanced](Advanced).
 
 ### Running the event loop
 
@@ -159,45 +146,43 @@ gui.Column(gui.ContainerCfg{
 `Column` arranges its children vertically. `ContainerCfg` controls sizing and
 alignment:
 
-- `Sizing: gui.FillFill` — grow on both axes to fill the window (and track
+- `Sizing: gui.FillFill` — fill on both axes to fill the window (and track
   resizes automatically — no explicit width/height needed for the root
   container).
 - `HAlign: gui.HAlignCenter` — center children horizontally.
 - `VAlign: gui.VAlignMiddle` — center children vertically.
 - `Content` — the child views, as a `[]gui.View` slice.
 
-Other sizing modes: `FillFit` (grow horizontally, fit height), `FitFill` (fit
-width, grow height), `FitFit` (hug content), `FixedFixed` (use explicit
+Other sizing modes: `FillFit` (fill horizontally, fit height), `FitFill` (fit
+width, fill height), `FitFit` (hug content), `FixedFixed` (use explicit
 `Width`/`Height`), `FixedFit` (fixed width, fit height), `FillFixed` (fill
 width, fixed height).
 
-### Text
+### Label
 
 ```go
-gui.Text(gui.TextCfg{
-    Text:      "Hello GUI!",
-    TextStyle: gui.CurrentTheme().B1,
-})
+gui.Label("Hello GUI!", gui.CurrentTheme().B1)
 ```
 
-`Text` renders a string with the given style. `gui.CurrentTheme().B1` is the
-theme's first body text style. Theme typography tokens are named N1–N5
-(neutral/UI) and B1–B5 (body).
+`Label` is the thin form of `Text` for the common case: a string and a style.
+`gui.CurrentTheme().B1` is the theme's first body text style. Theme typography
+tokens are named N1–N6 (neutral/UI) and B1–B6 (body), each in six sizes. Pass
+the zero `TextStyle` for the theme default; callers needing `Focusable`,
+`Sizing`, `Mode`, or the rest use `gui.Text(gui.TextCfg{...})` directly.
 
-### Button
+### TextButton
 
 ```go
-gui.Button(gui.ButtonCfg{
-    ID: "click-btn",
-    Content: []gui.View{
-        gui.Text(gui.TextCfg{Text: fmt.Sprintf("%d Clicks", app.Clicks)}),
-    },
-    OnClick: func(ctx gui.EventCtx) {
+gui.TextButton("click-btn", fmt.Sprintf("%d Clicks", app.Clicks),
+    func(ctx gui.EventCtx) {
         gui.State[App](ctx.Window).Clicks++
-        ctx.Consume()
-    },
-})
+    })
 ```
+
+`TextButton(id, label, onClick)` is the thin form of `Button` for one label on a
+clickable button. `TextButtonVariant(id, label, gui.ButtonPrimary, onClick)`
+adds a visual variant. Callers wanting icons, images, or complex layouts use
+`gui.Button(gui.ButtonCfg{...})` with `Content` children directly.
 
 A few things to notice:
 
@@ -207,7 +192,7 @@ as the stable handle to track focus, scroll, and per-widget state across frames.
 This is the first introduction to go-gui's ID system — see
 [Focus and Scrolling](Focus-and-Scrolling) for the full explanation.
 
-**`Content`** — Buttons in go-gui contain arbitrary `View` children. A button is
+**`Content`** — Full-form buttons contain arbitrary `View` children. A button is
 a container with click behavior, not a widget with a fixed text label. This
 makes it easy to put icons, images, or complex layouts inside a button.
 
@@ -216,10 +201,6 @@ by value. `ctx.Window` is the window — the same `w` available in the view
 function. `ctx.Layout` is the layout node that received the event. `ctx.Event`
 carries the event data. Callbacks that carry data (text, values) keep the data
 as a leading argument before `gui.EventCtx`.
-
-**`ctx.Consume()`** — Call it when the callback acts on the event. It stops the
-event from travelling further up the layout tree. Nothing is marked handled for
-you: a callback that does not consume lets the event travel on.
 
 **Updating state** — `gui.State[App](w).Clicks++` mutates the state directly.
 The framework does not need to be notified of the change. The view function is
@@ -246,12 +227,12 @@ tree each time.
 
 The `examples/` directory contains 65 runnable applications. A good sequence:
 
-| Example                 | What to look at                                              |
-| ----------------------- | ------------------------------------------------------------ |
-| `examples/get_started/` | This walkthrough (slightly extended with tooltip and shadow) |
-| `examples/todo/`        | A realistic app: list state, input, conditional rendering    |
-| `examples/calculator/`  | Keyboard handling, custom button layouts                     |
-| `examples/showcase/`    | Interactive reference for every widget in the framework      |
+| Example                 | What to look at                                            |
+| ----------------------- | ---------------------------------------------------------- |
+| `examples/get_started/` | This walkthrough (plus a `TextButtonVariant` Reset button) |
+| `examples/todo/`        | A realistic app: list state, input, conditional rendering  |
+| `examples/calculator/`  | Keyboard handling, custom button layouts                   |
+| `examples/showcase/`    | Interactive reference for every widget in the framework    |
 
 Run the showcase and explore — every demo has a documentation button in the
 upper-right corner that explains the widget and its configuration.

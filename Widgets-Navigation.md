@@ -41,10 +41,10 @@ gui.TabControl(gui.TabControlCfg{
     Sizing:   gui.FillFit,
     Items: []gui.TabItemCfg{
         gui.NewTabItem("overview", "Overview", []gui.View{
-            gui.Text(gui.TextCfg{Text: "Overview content"}),
+            gui.Label("Overview content", gui.TextStyle{}),
         }),
         gui.NewTabItem("settings", "Settings", []gui.View{
-            gui.Text(gui.TextCfg{Text: "Settings content"}),
+            gui.Label("Settings content", gui.TextStyle{}),
         }),
     },
     Selected: app.ActiveTab,
@@ -138,7 +138,7 @@ gui.Row(gui.ContainerCfg{
             Open:  app.SidebarOpen,
             Width: 220,
             Content: []gui.View{
-                gui.Text(gui.TextCfg{Text: "Navigation"}),
+                gui.Label("Navigation", gui.TextStyle{}),
                 // nav items...
             },
         }),

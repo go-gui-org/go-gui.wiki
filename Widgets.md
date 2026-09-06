@@ -8,6 +8,11 @@ All numeric config fields use `Opt[T]`: a zero value inherits the theme default.
 Pass `gui.SomeF(v)` (or `gui.SomeP(...)` for padding) to override selectively.
 For more on this pattern see [Architecture](Architecture).
 
+Thin wrappers cover the common cases: `gui.SimpleWindow` for window setup,
+`gui.Label` for `Text`, `gui.TextButton` / `gui.TextButtonVariant` for `Button`,
+`gui.LabeledToggle` / `gui.LabeledSwitch` for toggles. The tables below show the
+full-form factories.
+
 For a live, interactive reference run the showcase:
 
 ```bash

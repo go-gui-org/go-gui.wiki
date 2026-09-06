@@ -60,9 +60,9 @@ Use them on any `Text` or `Input`:
 ```go
 t := gui.CurrentTheme()
 
-gui.Text(gui.TextCfg{Text: "Section header",  TextStyle: t.B2})
-gui.Text(gui.TextCfg{Text: "Body paragraph",  TextStyle: t.N3})
-gui.Text(gui.TextCfg{Text: "Caption",         TextStyle: t.N5})
+gui.Label("Section header", t.B2)
+gui.Label("Body paragraph", t.N3)
+gui.Label("Caption",        t.N5)
 ```
 
 ---

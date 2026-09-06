@@ -114,23 +114,24 @@ the enclosing scroll container.
 
 ## One rule
 
-Nothing is marked handled for you. A callback that acts on an event calls
-`ctx.Consume()`. A callback that does not, lets the event travel on. This holds
-for every callback — `OnClick` and `OnChar` no differently from `OnKeyDown` and
-`OnHover`.
+Nothing is marked handled for you, and `Consume` is optional. A callback that
+calls `ctx.Consume()` stops the event from travelling to ancestors; one that
+does not lets it travel on. This holds for every callback — `OnClick` and
+`OnChar` no differently from `OnKeyDown` and `OnHover`. Most leaf handlers omit
+it. Call it when an ancestor also handles the event and must not act on it.
 
 There is no `ctx.Bubble()`. Declining is what silence already means.
 
 ```go
 OnClick: func(ctx gui.EventCtx) {
     doSomething(ctx.Window)
-    ctx.Consume() // stop propagation
+    ctx.Consume() // only needed to stop an ancestor handling it too
 },
 ```
 
-A callback that does not consume lets the event continue up the tree. This is
-intentional for a scrollable list inside a scrollable panel. The inner list
-handles vertical scroll. Horizontal scroll travels to the outer container.
+Letting the event travel on is intentional for a scrollable list inside a
+scrollable panel. The inner list handles vertical scroll. Horizontal scroll
+travels to the outer container.
 
 ---
 
