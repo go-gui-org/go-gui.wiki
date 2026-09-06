@@ -1,8 +1,8 @@
 # Input Widgets
 
 Input widgets collect text, numbers, dates, and colors from the user. All are
-keyboard accessible and IME-aware. A non-empty `ID` plus `Focusable: true` marks
-a widget as keyboard-focusable.
+keyboard accessible and IME-aware. All are focusable by default — a non-empty
+`ID` joins the tab order; `FocusDisabled: true` opts out.
 
 For an interactive reference run `go run ./examples/showcase/` and select any
 input entry from the sidebar.
@@ -17,7 +17,6 @@ text, masked input, and multiline editing.
 ```go
 gui.Input(gui.InputCfg{
     ID:          "search",
-    Focusable:  true,
     Sizing:      gui.FillFit,
     Placeholder: "Enter text...",
     Text:        app.Query,
@@ -57,7 +56,6 @@ bounds.
 ```go
 gui.NumericInput(gui.NumericInputCfg{
     ID:       "price",
-    Focusable:  true,
     Mode:     gui.NumericCurrency,
     Decimals: 2,
     Min:      gui.Some(0.0),
@@ -92,6 +90,19 @@ Two callbacks serve different purposes: `OnTextChanged` keeps the display text
 in sync while the user is typing. `OnValueCommit` fires only when the user
 finalizes the value and gives you the parsed number.
 
+**Stepping** — `StepCfg.Step` enables Up/Down stepping by default
+(`KeyboardDisabled: true` opts out); the mouse wheel steps only when
+`MouseWheel: true` is set. Shift scales the step 10x, Alt 0.1x;
+`ShiftMultiplier`/`AltMultiplier` override each (zero takes the default):
+
+```go
+gui.NumericInput(gui.NumericInputCfg{
+    ID:      "qty",
+    Text:    app.QtyText,
+    StepCfg: gui.NumericStepCfg{Step: 1, MouseWheel: true},
+})
+```
+
 ---
 
 ## Slider
@@ -102,7 +113,6 @@ within a range.
 ```go
 gui.Slider(gui.SliderCfg{
     ID:       "volume",
-    Focusable:  true,
     Min:     0,
     Max:     100,
     Value:   app.Volume,
@@ -125,7 +135,6 @@ supports single and multi-date selection.
 ```go
 gui.DatePicker(gui.DatePickerCfg{
     ID:             "cal",
-    Focusable:  true,
     Dates:          app.SelectedDates,
     SelectMultiple: true,
     OnSelect: func(dates []time.Time, ctx gui.EventCtx) {
@@ -134,12 +143,17 @@ gui.DatePicker(gui.DatePickerCfg{
 })
 ```
 
+`DatePicker` is self-sized: `Height` is deliberately not pinned. A cell's height
+comes from the theme font, and the month grid keeps a stable height across
+months internally. `HideTodayIndicator` opts out of the today ring;
+`ShowAdjacentMonths` opts into filling the edge cells with the previous/next
+month's days.
+
 For a compact inline entry use **InputDate** instead:
 
 ```go
 gui.InputDate(gui.InputDateCfg{
     ID:          "due-date",
-    Focusable:  true,
     Date:        app.DueDate,
     Placeholder: "Pick a date",
     Sizing:      gui.FillFit,
@@ -152,7 +166,7 @@ touch interfaces:
 ```go
 gui.DatePickerRoller(gui.DatePickerRollerCfg{
     ID:           "roller",
-    Focusable:  true,
+    Focusable:    true, // Roller stays opt-in
     SelectedDate: app.RollerDate,
     OnChange: func(date time.Time, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).RollerDate = date
@@ -189,7 +203,7 @@ top-right corner.
 ```go
 gui.ThemePicker(gui.ThemePickerCfg{
     ID:          "app-theme",
-    Focusable:  true,
+    Focusable:   true, // ThemePicker stays opt-in
     FloatAnchor: gui.FloatTopRight,
     FloatTieOff: gui.FloatBottomRight,
     OnSelect: func(name string, ctx gui.EventCtx) {
@@ -213,7 +227,6 @@ current locale's date format) or selection from the DatePicker.
 ```go
 gui.InputDate(gui.InputDateCfg{
     ID:           "birth-date",
-    Focusable:  true,
     Date:         app.BirthDate,
     OnSelect: func(dates []time.Time, ctx gui.EventCtx) {
         if len(dates) > 0 {
@@ -225,4 +238,3 @@ gui.InputDate(gui.InputDateCfg{
 
 Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`)
 carry through to the embedded DatePicker.
-

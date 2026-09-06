@@ -55,7 +55,7 @@ smallest):
 | `M1` … `M6`       | Monospace   | XLarge → Tiny |
 | `Icon1` … `Icon6` | Icon glyphs | XLarge → Tiny |
 
-Use them on any `Text` or `TextInput`:
+Use them on any `Text` or `Input`:
 
 ```go
 t := gui.CurrentTheme()
@@ -82,7 +82,11 @@ gui.Button(gui.ButtonCfg{
 ```
 
 This makes widgets look consistent by default without requiring every call site
-to repeat spacing constants.
+to repeat spacing constants. `0` is a real choice for borders and scrollbar
+insets, so `SizeBorder` and `ScrollbarCfg.GapEdge`/`GapEnd` are `Opt[float32]`
+defaulting to the theme (`SizeScrollbarGap`/ `SizeScrollbarGapEnd`) — write
+`gui.SomeF(0)` for "none". (`Table` is the exception: its `SizeBorder` is a
+plain `float32` applied as-is.)
 
 ---
 
@@ -136,9 +140,9 @@ switch between registered themes at runtime. Drop it into a settings panel:
 
 ```go
 gui.ThemePicker(gui.ThemePickerCfg{
-    ID:       "theme-picker",
-    Focusable:  true,
-    Sizing:   gui.FillFit,
+    ID:        "theme-picker",
+    Focusable: true, // ThemePicker stays opt-in (other inputs are default-on)
+    Sizing:    gui.FillFit,
 })
 ```
 

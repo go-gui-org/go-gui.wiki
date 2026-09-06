@@ -152,12 +152,12 @@ the wrapped widget and adjusts automatically at screen edges.
 Both spinner widgets are animation-driven loading indicators.
 
 `gui.SvgSpinner(gui.SvgSpinnerCfg{...})` renders one of the 106 built-in
-animated SVG spinners embedded in the library, selected by `Kind` constant
-(for example, `SvgSpinnerRingResize`, `SvgSpinner3DotsBounce`). Kinds are
-iota-assigned in sorted-filename order, so always use the named constants,
-never numeric values. `SvgSpinnerCount()` returns the number of built-in
-kinds, and `SvgSpinnerName(k)` returns the asset basename (e.g. `"ring-resize"`)
-for labels.
+animated SVG spinners embedded in the library, selected by `Kind` constant (for
+example, `SvgSpinnerRingResize`, `SvgSpinner3DotsBounce`). Kinds are
+iota-assigned in sorted-filename order, so always use the named constants, never
+numeric values. `SvgSpinnerCount()` returns the number of built-in kinds, and
+`SvgSpinnerName(k)` returns the asset basename (e.g. `"ring-resize"`) for
+labels.
 
 ```go
 gui.SvgSpinner(gui.SvgSpinnerCfg{
@@ -168,20 +168,20 @@ gui.SvgSpinner(gui.SvgSpinnerCfg{
 })
 ```
 
-`Color` recolors monochrome assets via the SVG `fill="currentColor"`
-convention; when unset it defaults to the theme's text color. Spinner
-animations use SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`) and
-CSS `@keyframes` covering transforms and opacity. Run the `svg_spinners`
-example to preview all 106 variants.
+`Color` recolors monochrome assets via the SVG `fill="currentColor"` convention;
+when unset it defaults to the theme's text color. Spinner animations use SMIL
+(`<animate>`, `<animateTransform>`, `<animateMotion>`) and CSS `@keyframes`
+covering transforms and opacity. Run the `svg_spinners` example to preview all
+106 variants.
 
 ---
 
 ## MathSpinner
 
-`gui.MathSpinner(gui.MathSpinnerCfg{...}, w)` renders an animated spinner
-traced from a parametric mathematical curve — epitrochoids, roses, Lissajous
-curves, lemniscates, and spirograph-like hypotrochoids. A particle trail
-travels the curve over a faint ghost path of the full shape.
+`gui.MathSpinner(gui.MathSpinnerCfg{...}, w)` renders an animated spinner traced
+from a parametric mathematical curve — epitrochoids, roses, Lissajous curves,
+lemniscates, and spirograph-like hypotrochoids. A particle trail travels the
+curve over a faint ghost path of the full shape.
 
 ```go
 gui.MathSpinner(gui.MathSpinnerCfg{
@@ -196,14 +196,14 @@ gui.MathSpinner(gui.MathSpinnerCfg{
 
 Note the `w` argument — MathSpinner needs access to the animation subsystem.
 `CurveType` selects one of 21 built-in curves: `CurveOriginalThinking`,
-`CurveThinkingFive`, `CurveThinkingNine`, `CurveRoseOrbit`, `CurveRose`
-through `CurveRoseFour`, `CurveLissajous`, `CurveLemniscate`,
-`CurveHypotrochoid`, `CurveThreePetalSpiral` through `CurveSixPetalSpiral`,
-`CurveButterfly`, `CurveCardioid`, `CurveCardioidHeart`, `CurveHeartWave`,
-`CurveSpiral`, and `CurveFourier`. Override `ParamA`, `ParamB`, and `ParamD`
-to customize the generating curve parameters; `Speed`, `Size`,
-`TrailLength`, `Particles`, and `Rotate` tune the animation. Parameters are
-sampled once on first render — use a different widget ID to change them.
+`CurveThinkingFive`, `CurveThinkingNine`, `CurveRoseOrbit`, `CurveRose` through
+`CurveRoseFour`, `CurveLissajous`, `CurveLemniscate`, `CurveHypotrochoid`,
+`CurveThreePetalSpiral` through `CurveSixPetalSpiral`, `CurveButterfly`,
+`CurveCardioid`, `CurveCardioidHeart`, `CurveHeartWave`, `CurveSpiral`, and
+`CurveFourier`. Override `ParamA`, `ParamB`, and `ParamD` to customize the
+generating curve parameters; `Speed`, `Size`, `TrailLength`, `Particles`, and
+`Rotate` tune the animation. Parameters are sampled once on first render — use a
+different widget ID to change them.
 
 ---
 

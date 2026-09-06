@@ -102,21 +102,22 @@ There is no `OnMouseDown` callback. A mouse press dispatches to `OnClick` when
 the button is released inside the shape.
 
 **Keyboard events** (EventKeyDown, EventChar) route to the currently focused
-element. Focus is tracked by widget `ID`s marked `Focusable` — see
-[Focus and Scrolling](Focus-and-Scrolling).
+element. Focus is tracked by widget `ID`s — twenty input Cfgs are focusable by
+default when `ID` is set (`FocusDisabled: true` opts out); everything else opts
+in with `Focusable: true`. See [Focus and Scrolling](Focus-and-Scrolling).
 
 **Scroll events** route to the innermost `Scrollable` container whose bounds
-contain the cursor. A handler that does not consume the event lets it cascade
-to the enclosing scroll container.
+contain the cursor. A handler that does not consume the event lets it cascade to
+the enclosing scroll container.
 
 ---
 
 ## One rule
 
 Nothing is marked handled for you. A callback that acts on an event calls
-`ctx.Consume()`. A callback that does not, lets the event travel on. This
-holds for every callback — `OnClick` and `OnChar` no differently from
-`OnKeyDown` and `OnHover`.
+`ctx.Consume()`. A callback that does not, lets the event travel on. This holds
+for every callback — `OnClick` and `OnChar` no differently from `OnKeyDown` and
+`OnHover`.
 
 There is no `ctx.Bubble()`. Declining is what silence already means.
 
@@ -138,46 +139,46 @@ handles vertical scroll. Horizontal scroll travels to the outer container.
 Every event callback receives `gui.EventCtx`. It is a small struct passed by
 value with three fields:
 
-| Field         | Meaning                                                    |
-| ------------- | ---------------------------------------------------------- |
-| `ctx.Layout`  | The layout node that received the event                    |
-| `ctx.Event`   | The event data. Nil for `OnScroll` and `AmendLayout`       |
-| `ctx.Window`  | The window — the same `w` available in the view function   |
+| Field        | Meaning                                                  |
+| ------------ | -------------------------------------------------------- |
+| `ctx.Layout` | The layout node that received the event                  |
+| `ctx.Event`  | The event data. Nil for `OnScroll` and `AmendLayout`     |
+| `ctx.Window` | The window — the same `w` available in the view function |
 
 Callbacks that carry data keep the data as leading arguments, with `EventCtx`
 last:
 
-| Callback         | Signature                        |
-| ---------------- | -------------------------------- |
-| `OnTextChanged`  | `func(string, gui.EventCtx)`     |
-| `OnValueCommit`  | `func(gui.Opt[float64], string, gui.EventCtx)` |
-| `OnSelect`       | `func(string, gui.EventCtx)` or the payload type |
-| `OnIMECommit`    | `func(string, gui.EventCtx)`     |
+| Callback        | Signature                                        |
+| --------------- | ------------------------------------------------ |
+| `OnTextChanged` | `func(string, gui.EventCtx)`                     |
+| `OnValueCommit` | `func(gui.Opt[float64], string, gui.EventCtx)`   |
+| `OnSelect`      | `func(string, gui.EventCtx)` or the payload type |
+| `OnIMECommit`   | `func(string, gui.EventCtx)`                     |
 
 The callbacks a shape can receive:
 
-| Callback        | Trigger                                      |
-| --------------- | -------------------------------------------- |
-| `OnClick`       | Mouse button released inside the shape       |
+| Callback        | Trigger                                        |
+| --------------- | ---------------------------------------------- |
+| `OnClick`       | Mouse button released inside the shape         |
 | `OnChar`        | Printable character while the shape is focused |
-| `OnMouseUp`     | Mouse button released                        |
-| `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate) |
-| `OnFileDrop`    | File dropped onto the window                 |
-| `OnKeyDown`     | Key pressed while the shape is focused       |
-| `OnKeyUp`       | Key released while the shape is focused      |
-| `OnMouseMove`   | Cursor moved over the shape                  |
-| `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape |
-| `OnHover`       | Cursor entered or left the shape             |
-| `OnMouseLeave`  | Cursor left the shape                        |
-| `OnIMECommit`   | IME commit — carries the text                |
-| `OnScroll`      | The shape scrolled — `ctx.Event` is nil      |
-| `AmendLayout`   | After layout arrangement — `ctx.Event` is nil |
-| `OnDraw`        | Custom drawing — takes `*gui.DrawContext`    |
+| `OnMouseUp`     | Mouse button released                          |
+| `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate)   |
+| `OnFileDrop`    | File dropped onto the window                   |
+| `OnKeyDown`     | Key pressed while the shape is focused         |
+| `OnKeyUp`       | Key released while the shape is focused        |
+| `OnMouseMove`   | Cursor moved over the shape                    |
+| `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape  |
+| `OnHover`       | Cursor entered or left the shape               |
+| `OnMouseLeave`  | Cursor left the shape                          |
+| `OnIMECommit`   | IME commit — carries the text                  |
+| `OnScroll`      | The shape scrolled — `ctx.Event` is nil        |
+| `AmendLayout`   | After layout arrangement — `ctx.Event` is nil  |
+| `OnDraw`        | Custom drawing — takes `*gui.DrawContext`      |
 
 Not every callback takes `EventCtx`. Callbacks that fire without an event keep
 their `*gui.Window`: `OnInit`, `OnCloseRequest`, dialog callbacks (`OnOkYes`,
-`OnCancelNo`, `OnDone`), and animation `OnDone`/`OnValue`. `Window.OnEvent`
-and `Command.Execute` keep `func(*gui.Event, *gui.Window)`.
+`OnCancelNo`, `OnDone`), and animation `OnDone`/`OnValue`. `Window.OnEvent` and
+`Command.Execute` keep `func(*gui.Event, *gui.Window)`.
 
 ---
 
@@ -200,10 +201,10 @@ Modifier constants: `ModShift`, `ModCtrl`, `ModAlt`, `ModSuper` (⌘ on macOS).
 
 ## Window-level event handling
 
-`Window.OnEvent` is the last-resort hook. It fires only when no widget
-handled the event. A handler that calls `ctx.Consume()` stops the event from
-reaching it. For events not tied to a specific shape — file drops, window
-focus changes — attach a handler to the window directly:
+`Window.OnEvent` is the last-resort hook. It fires only when no widget handled
+the event. A handler that calls `ctx.Consume()` stops the event from reaching
+it. For events not tied to a specific shape — file drops, window focus changes —
+attach a handler to the window directly:
 
 ```go
 w.OnEvent = func(e *gui.Event, w *gui.Window) {
@@ -218,9 +219,9 @@ w.OnEvent = func(e *gui.Event, w *gui.Window) {
 
 ## Finding unconsumed events
 
-`gui.Debug(true)` reports handlers that act without consuming while an
-ancestor also handles the event. `TestUnconsumedEvents` sweeps a whole window
-for them in tests:
+`gui.Debug(true)` reports handlers that act without consuming while an ancestor
+also handles the event. `TestUnconsumedEvents` sweeps a whole window for them in
+tests:
 
 ```go
 w := gui.NewTestWindow(gui.WindowCfg{State: &App{}})

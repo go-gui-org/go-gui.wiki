@@ -25,7 +25,8 @@ gui.Table(gui.TableCfg{
 ```
 
 Columns are sortable by default. Click a header to toggle ascending/descending
-order.
+order. Note `TableCfg.SizeBorder` is a plain `float32` applied as-is (`0` = no
+borders) — unlike other widgets where it is `Opt[float32]`.
 
 ---
 
@@ -542,9 +543,8 @@ lazy loading (load children on first expand).
 
 ```go
 gui.Tree(gui.TreeCfg{
-    ID:      "file-tree",
-    Focusable:  true,
-    Sizing:  gui.FillFit,
+    ID:     "file-tree",
+    Sizing: gui.FillFit,
     Nodes: []gui.TreeNodeCfg{
         {
             Text: "src",
@@ -568,17 +568,16 @@ gui.Tree(gui.TreeCfg{
 })
 ```
 
-For a virtualized tree that handles thousands of nodes, add `Scrollable: true`:
+For a virtualized tree that handles thousands of nodes, bound the height — trees
+always scroll, no opt-in flag:
 
 ```go
 gui.Tree(gui.TreeCfg{
-    ID:         "large-tree",
-    Focusable:  true,
-    Scrollable: true,
-    MaxHeight:  400,
-    Sizing:     gui.FillFit,
-    Nodes:      buildLargeTree(),
-    OnSelect:   onSelect,
+    ID:        "large-tree",
+    MaxHeight: 400,
+    Sizing:    gui.FillFit,
+    Nodes:     buildLargeTree(),
+    OnSelect:  onSelect,
 })
 ```
 

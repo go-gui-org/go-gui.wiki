@@ -5,6 +5,10 @@ follow the same callback pattern: `OnClick` or `OnSelect` receives the new value
 through the window. The callback mutates state directly. The view function reads
 it on the next frame.
 
+All selection controls are focusable by default (`FocusDisabled: true` opts
+out). List widgets always scroll — give them a bounded height, not a
+`Scrollable` flag (removed).
+
 ---
 
 ## Toggle
@@ -15,7 +19,6 @@ pressed when `Selected` is true.
 ```go
 gui.Toggle(gui.ToggleCfg{
     ID:       "bold",
-    Focusable:  true,
     Label:    "Bold",
     Selected: app.Bold,
     OnClick: func(ctx gui.EventCtx) {
@@ -35,7 +38,6 @@ renders as a traditional labelled checkbox.
 ```go
 gui.Checkbox(gui.ToggleCfg{
     ID:       "agree",
-    Focusable:  true,
     Label:    "I agree to the terms",
     Selected: app.Agreed,
     OnClick: func(ctx gui.EventCtx) {
@@ -54,7 +56,6 @@ gui.Checkbox(gui.ToggleCfg{
 ```go
 gui.Switch(gui.SwitchCfg{
     ID:       "notifications",
-    Focusable:  true,
     Label:    "Enable notifications",
     Selected: app.Notifications,
     OnClick: func(ctx gui.EventCtx) {
@@ -80,8 +81,7 @@ for _, opt := range []struct{ label, value string }{
 } {
     gui.Radio(gui.RadioCfg{
         ID:       "size-" + opt.value,
-        Focusable:  true,
-        GroupID:  "size-group",
+            GroupID:  "size-group",
         Label:    opt.label,
         Selected: app.Size == opt.value,
         Value:    opt.value,
@@ -140,7 +140,6 @@ The user can type to filter options or enter a value not in the list.
 ```go
 gui.Combobox(gui.ComboboxCfg{
     ID:       "city",
-    Focusable:  true,
     Text:     app.City,
     Options: []string{"New York", "London", "Tokyo", "Sydney"},
     OnSelect: func(value string, ctx gui.EventCtx) {
@@ -149,22 +148,23 @@ gui.Combobox(gui.ComboboxCfg{
 })
 ```
 
+The label clips so the dropdown arrow stays inside the field, and the dropdown
+scrolls unconditionally.
+
 ---
 
 ## ListBox
 
 `gui.ListBox(gui.ListBoxCfg{...})` renders a scrollable list with optional
-multi-select and drag-to-reorder. Items are typed `ListBoxItem` values carrying
-an ID, label, and optional icon.
+multi-select and drag-to-reorder. Rows are `ListBoxOption` values (`ID`, `Name`,
+`Value`); `Items []string` is the shorthand where each string becomes all three.
 
 ```go
 gui.ListBox(gui.ListBoxCfg{
     ID:          "files",
-    Focusable:  true,
-    Scrollable:  true,
     Sizing:      gui.FillFit,
     MaxHeight:   300,
-    Data:        app.Files,    // []ListBoxItem
+    Data:        app.Files,    // []ListBoxOption
     Reorderable: true,
     OnSelect: func(selected []string, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).SelectedFiles = selected
@@ -179,6 +179,6 @@ gui.ListBox(gui.ListBoxCfg{
 })
 ```
 
-`Scrollable: true` marks the list as a scrollable container so the framework
-tracks its scroll position. See [Focus and Scrolling](Focus-and-Scrolling) for
-details.
+A bounded height (`Height`/`MaxHeight`, or a resolving `Fill` sizing) is the
+whole scrolling requirement — no opt-in flag. See
+[Focus and Scrolling](Focus-and-Scrolling) for details.

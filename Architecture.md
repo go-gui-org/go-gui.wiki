@@ -56,13 +56,15 @@ View function (user code)
   ▼
 GenerateViewLayout()
   │  Calls the view function, walks the returned View tree,
-  │  and builds a Layout tree (Layout + Shape nodes).
+  │  builds a Layout tree (Layout + Shape nodes),
+  │  and stamps each shape's effID (leaf joined with ID-bearing ancestors).
   │
   ▼
 layoutArrange()
-  │  Walks the Layout tree, resolves sizing (Fit / Fixed / Grow),
-  │  fills widths and heights, calculates spacing,
+  │  Walks the Layout tree, resolves sizing (Fit / Fixed / Fill),
+  │  fills widths and heights, calculates spacing, resolves focus owners,
   │  and sets absolute X/Y coordinates on every Shape.
+  │  (Identity is stamped earlier, during generation — see below.)
   │
   ▼
 renderLayout() → []RenderCmd
@@ -127,8 +129,8 @@ properties:
   and more (absolute window coordinates after arrangement)
 - **Appearance** — `Color`, `ColorBorder`, `SizeBorder`, `Radius`, `Opacity`
 - **Layout** — `Axis` (row or column), `Spacing`, `HAlign`, `VAlign`, `Sizing`
-- **IDs** — `ID` (stable string identity, focus + scroll + per-widget state),
-  `Focusable`, `Scrollable`
+- **IDs** — `ID` (stable leaf; identity is the stamped effective ID covering
+  focus + scroll + per-widget state), `Focusable`, `Scrollable`
 - **Text** — `TC *ShapeTextConfig` for text and rich content
 - **Events** — `Events *EventHandlers` for callback wiring
 - **Effects** — `FX *ShapeEffects` for shadows, blur, filters
@@ -247,8 +249,8 @@ injected at startup by the platform backend:
 - **TextMeasurer** — font metrics, line wrapping
 - **SvgParser** — SVG parse, tessellation, hit testing
 - **NativePlatform** — composes dialogs, notifications, accessibility, IME,
-  system tray, spell checking, native menubar, printing, bookmarks, and URI
-  opening
+  system tray, spell checking, native menubar, printing, bookmarks, URI opening,
+  window opacity, and frameless drag/resize
 
 This separation means the `gui/` package compiles without any C dependencies and
 can run headlessly in tests.
@@ -269,7 +271,11 @@ type ButtonCfg struct {
 
 `Opt[T]` is a simple optional: a zero value means "use the theme default".
 `gui.SomeF(v)` sets an explicit override. This lets widgets look correct by
-default and lets you override selectively without re-specifying every field.
+default and lets you override selectively without re-specifying every field. `0`
+is a real choice for borders and scrollbar insets, so `SizeBorder` and
+`ScrollbarCfg.GapEdge`/`GapEnd` are `Opt[float32]` — `gui.SomeF(0)` means "no
+border". (`Table` is the exception: its `SizeBorder` is a plain `float32`
+applied as-is.) `Color` and `Padding` carry their own set flag and stay plain.
 
 ---
 

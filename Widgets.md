@@ -49,7 +49,7 @@ Controls for choosing one or more values from a set.
 | RadioButtonGroup | `RadioButtonGroup(RadioButtonGroupCfg)` | Coordinated radio group          |
 | Select           | `Select(SelectCfg)`                     | Single or multi-select dropdown  |
 | Combobox         | `Combobox(ComboboxCfg)`                 | Editable dropdown with typeahead |
-| ListBox          | `ListBox(ListBoxCfg)`                   | Scrollable, reorderable list     |
+| ListBox          | `ListBox(ListBoxCfg)`                   | Virtualized list, reorderable    |
 
 → [Selection widgets in depth](Widgets-Selection)
 

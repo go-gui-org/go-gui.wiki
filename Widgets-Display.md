@@ -127,6 +127,14 @@ Note the method is on `*gui.Window` (`w.Markdown`) rather than a package-level
 function. This gives the widget access to the theme and text measurement
 services.
 
+**Custom block rendering** — `MarkdownCfg.RenderBlock(w, el)` overrides
+rendering per block: return a `View` and `true` to replace the block (or nil to
+drop it), `false` to keep the default. The hook runs every frame over cached
+blocks, so it must be cheap and pure — build `View` structs, do not fetch or
+parse. It runs during `GenerateLayout` under the frame lock: no window-mutating
+calls, `QueueCommand` for those. Hook writers own their IDs: compose with
+`ScopeID(el.DocID, …)`.
+
 ---
 
 ## RTF
@@ -207,13 +215,13 @@ gui.Rectangle(gui.RectangleCfg{
     Height:   80,
     Radius:   8,
     Gradient: &gui.GradientDef{
-        Kind:   gui.GradientHorizontal,
-        Colors: []gui.GradientStop{
-            {Color: gui.RGBA(100, 100, 255, 255), Position: 0},
-            {Color: gui.RGBA(255, 100, 100, 255), Position: 1},
+        Direction: gui.GradientToRight,
+        Stops: []gui.GradientStop{
+            {Color: gui.RGBA(100, 100, 255, 255), Pos: 0},
+            {Color: gui.RGBA(255, 100, 100, 255), Pos: 1},
         },
     },
-    Shadow:   &gui.BoxShadow{Blur: 8, Color: gui.RGBA(0, 0, 0, 40)},
+    Shadow:   &gui.BoxShadow{BlurRadius: 8, Color: gui.RGBA(0, 0, 0, 40)},
 })
 ```
 

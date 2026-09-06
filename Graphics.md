@@ -22,9 +22,9 @@ type DrawCanvasCfg struct {
     Width     float32
     Height    float32
     Color     gui.Color           // background fill
-    Radius    float32             // corner radius
+    Radius    float32             // corner radius (plain float; 0 = sharp)
     Clip      bool                // clip children to rounded rect
-    Sizing    gui.SizingMode
+    Sizing    gui.Sizing
     OnDraw    func(dc *gui.DrawContext)
     // ... event callbacks (OnClick, OnKeyDown, OnGesture, …)
 }
@@ -66,22 +66,30 @@ dimensions after padding — so drawing code does not need to hard-code sizes.
 All coordinates are in canvas-local pixels (origin = top-left of the padded
 area).
 
-| Method                                                      | Description                                                 |
-| ----------------------------------------------------------- | ----------------------------------------------------------- |
-| `FilledRect(x, y, w, h, color)`                             | Solid filled rectangle                                      |
-| `Line(x0, y0, x1, y1, color, width)`                        | Single stroked line segment                                 |
-| `Polyline(points, color, width)`                            | Stroked open path; `points` is `[]float32{x0,y0,x1,y1,...}` |
-| `FilledPolygon(points, color)`                              | Filled closed polygon                                       |
-| `Circle(cx, cy, r, color, width)`                           | Stroked circle                                              |
-| `FilledCircle(cx, cy, r, color)`                            | Solid filled circle                                         |
-| `Arc(cx, cy, rx, ry, start, sweep, color, width)`           | Stroked elliptic arc; angles in radians                     |
-| `FilledArc(cx, cy, rx, ry, start, sweep, color)`            | Filled arc sector                                           |
-| `CubicBezier(x0,y0, c1x,c1y, c2x,c2y, x1,y1, color, width)` | Stroked cubic Bézier                                        |
-| `DashedLine(x0, y0, x1, y1, color, width, dashLen, gapLen)` | Dashed line segment                                         |
-| `Text(x, y, text, style)`                                   | Text at top-left `(x, y)` using `gui.TextStyle`             |
-| `TextWidth(text, style) float32`                            | Measured text width                                         |
-| `FontHeight(style) float32`                                 | Line height for the style                                   |
-| `Image(x, y, w, h, src, bgOpacity, bgColor)`                | Stretch image to rect; `src` is a file path                 |
+| Method                                                      | Description                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
+| `FilledRect(x, y, w, h, color)`                             | Solid filled rectangle                                        |
+| `Line(x0, y0, x1, y1, color, width)`                        | Single stroked line segment                                   |
+| `Polyline(points, color, width)`                            | Stroked open path; `points` is `[]float32{x0,y0,x1,y1,...}`   |
+| `FilledPolygon(points, color)`                              | Filled closed polygon                                         |
+| `Circle(cx, cy, r, color, width)`                           | Stroked circle                                                |
+| `FilledCircle(cx, cy, r, color)`                            | Solid filled circle                                           |
+| `Arc(cx, cy, rx, ry, start, sweep, color, width)`           | Stroked elliptic arc; angles in radians                       |
+| `FilledArc(cx, cy, rx, ry, start, sweep, color)`            | Filled arc sector                                             |
+| `CubicBezier(x0,y0, c1x,c1y, c2x,c2y, x1,y1, color, width)` | Stroked cubic Bézier                                          |
+| `DashedLine(x0, y0, x1, y1, color, width, dashLen, gapLen)` | Dashed line segment                                           |
+| `Text(x, y, text, style)`                                   | Text at top-left `(x, y)` using `gui.TextStyle`               |
+| `TextWidth(text, style) float32`                            | Measured text width                                           |
+| `FontHeight(style) float32`                                 | Line height for the style                                     |
+| `Image(x, y, w, h, src, bgOpacity, bgColor)`                | Stretch image to rect; `src` is a file path                   |
+| `Translate(dx, dy)`                                         | Shift subsequent drawing by (`dx`, `dy`)                      |
+| `ScaleBy(sx, sy)`                                           | Scale subsequent drawing (named `ScaleBy` — `Scale` is taken) |
+| `Save()` / `Restore()`                                      | Push/pop the transform stack                                  |
+
+The transform stack is batch-stamped, so a transform between two fills does not
+merge them. Gradient fills and per-vertex-color fills are supported on
+`DrawContext`; a fill with more stops than the GPU shader limit is silently
+resampled (reported by `gui.Debug`).
 
 ---
 

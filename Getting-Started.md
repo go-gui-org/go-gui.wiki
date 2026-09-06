@@ -211,15 +211,15 @@ This is the first introduction to go-gui's ID system — see
 a container with click behavior, not a widget with a fixed text label. This
 makes it easy to put icons, images, or complex layouts inside a button.
 
-**`OnClick`** — Every event callback takes `gui.EventCtx`, a small struct
-passed by value. `ctx.Window` is the window — the same `w` available in the
-view function. `ctx.Layout` is the layout node that received the event.
-`ctx.Event` carries the event data. Callbacks that carry data (text, values)
-keep the data as a leading argument before `gui.EventCtx`.
+**`OnClick`** — Every event callback takes `gui.EventCtx`, a small struct passed
+by value. `ctx.Window` is the window — the same `w` available in the view
+function. `ctx.Layout` is the layout node that received the event. `ctx.Event`
+carries the event data. Callbacks that carry data (text, values) keep the data
+as a leading argument before `gui.EventCtx`.
 
-**`ctx.Consume()`** — Call it when the callback acts on the event. It stops
-the event from travelling further up the layout tree. Nothing is marked
-handled for you: a callback that does not consume lets the event travel on.
+**`ctx.Consume()`** — Call it when the callback acts on the event. It stops the
+event from travelling further up the layout tree. Nothing is marked handled for
+you: a callback that does not consume lets the event travel on.
 
 **Updating state** — `gui.State[App](w).Clicks++` mutates the state directly.
 The framework does not need to be notified of the change. The view function is
@@ -244,7 +244,7 @@ tree each time.
 
 ## Next steps
 
-The `examples/` directory contains 56 runnable applications. A good sequence:
+The `examples/` directory contains 65 runnable applications. A good sequence:
 
 | Example                 | What to look at                                              |
 | ----------------------- | ------------------------------------------------------------ |

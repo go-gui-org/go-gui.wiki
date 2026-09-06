@@ -171,11 +171,9 @@ palette view in the view tree (hidden by default):
 
 ```go
 gui.CommandPalette(gui.CommandPaletteCfg{
-    ID:         "palette",
-    Scrollable: true,
-    Items:      w.CommandPaletteItems(),
-    OnAction:   paletteAction,
-    OnDismiss:  func(_ *gui.Window) {},
+    ID:       "palette",
+    Items:    w.CommandPaletteItems(),
+    OnAction: paletteAction,
 })
 ```
 
@@ -196,22 +194,19 @@ gui.Command{
 Handle palette selection:
 
 ```go
-func paletteAction(id string, e *gui.Event, w *gui.Window) {
-    cmd, ok := w.CommandByID(id)
+func paletteAction(id string, ctx gui.EventCtx) {
+    cmd, ok := ctx.Window.CommandByID(id)
     if ok && cmd.Execute != nil {
-        cmd.Execute(e, w)
+        cmd.Execute(ctx.Event, ctx.Window)
     }
 }
 ```
 
-Visibility functions:
+Only toggling is public — show, dismiss, and visibility read are unexported:
 
-| Function                              | Description          |
-| ------------------------------------- | -------------------- |
-| `CommandPaletteShow(id, w)`           | Show and focus input |
-| `CommandPaletteDismiss(id, w)`        | Hide and reset query |
-| `CommandPaletteToggle(id, w)`         | Toggle visibility    |
-| `CommandPaletteIsVisible(id, w) bool` | Check if showing     |
+| Function                      | Description       |
+| ----------------------------- | ----------------- |
+| `CommandPaletteToggle(id, w)` | Toggle visibility |
 
 The palette derives its internal focus and scroll identities from `id`
 (`id + ".input"` and `id + ":scroll"`).
@@ -245,7 +240,8 @@ The `keyName()` function provides display names for all supported keys:
 
 ### Complete example
 
-See [`examples/command_demo/`](https://github.com/go-gui-org/go-gui/tree/master/examples/command_demo)
+See
+[`examples/command_demo/`](https://github.com/go-gui-org/go-gui/tree/master/examples/command_demo)
 for a runnable example with global commands, `CanExecute` guards,
 `CommandButton`, menubar integration, and command palette.
 
@@ -459,7 +455,7 @@ audio.SetMusicVolume(0.5)    // music track, 0.0–1.0
 
 ## Accessibility
 
-Standard widgets (Button, TextInput, Slider, ProgressBar, and more) expose
+Standard widgets (Button, Input, Slider, ProgressBar, and more) expose
 accessibility metadata automatically. The framework builds an `A11yNode` tree
 from the layout after each frame and hands it to the platform backend:
 
@@ -667,6 +663,52 @@ w.TitlebarDark(false) // light / system default
 
 The change takes effect immediately. No-op on platforms without titlebar color
 support.
+
+---
+
+## Window furniture
+
+`WindowCfg` carries the frame:
+
+- `Transparent` (creation-time only) + `BgColor` alpha (read every frame) for
+  see-through windows. On X11 a running compositing manager is required —
+  without one the window renders black, which `gui.Debug` reports.
+- `MinWidth`/`MinHeight`/`MaxWidth`/`MaxHeight` constrain user drags
+  (`FixedSize` pins both). Honored on macOS, Windows, and X11.
+- `Decorations: gui.DecorationNone` drops the native frame. A frameless window
+  has nothing to grab, so add an app drag handle via `w.StartWindowDrag()` /
+  `w.StartWindowResize()`.
+- `w.SetWindowOpacity(v)` / `w.WindowOpacity()` fades the whole window at
+  runtime (refused on a transparent Windows window — reported by `gui.Debug`).
+
+```go
+w := gui.NewWindow(gui.WindowCfg{
+    State:       &App{},
+    Title:       "overlay",
+    Width:       400,
+    Height:      300,
+    Transparent: true,
+    BgColor:     gui.RGBA(0, 0, 0, 128),
+    MinWidth:    200,
+    MinHeight:   150,
+    Decorations: gui.DecorationNone,
+    OnInit:      func(w *gui.Window) { w.UpdateView(mainView) },
+})
+```
+
+See `examples/frameless/` for a runnable frameless window with a custom drag
+header.
+
+---
+
+## Widget sound feedback
+
+`Button` and `Toggle` (and keyboard/drag paths across widgets) emit audio cues
+resolved from the theme's `SoundSet` — silent until the app installs a
+`SoundPlayer` via the `gui/audio` package. Override per instance with `Sound`,
+or suppress with `SoundDisabled`. Passing sound config into a nested
+`ButtonCfg`/`ToggleCfg` means passing `SoundDisabled` too — those resolve their
+own precedence, and a resolved `SoundNone` reads there as "unset".
 
 ---
 

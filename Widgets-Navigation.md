@@ -172,6 +172,9 @@ gui.CommandPalette(gui.CommandPaletteCfg{
 })
 ```
 
+Toggle with `gui.CommandPaletteToggle(id, w)` — the only public control
+(show/dismiss/visibility read are unexported).
+
 ---
 
 ## Menu

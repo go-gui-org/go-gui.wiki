@@ -13,7 +13,8 @@ A few widget mistakes are silent by construction because they produce no error.
   out of focus does not opt out of needing an identity.
 
 `gui.Debug(true)` — or `GOGUI_DEBUG=1` in the environment — audits every frame
-for these and writes findings to stderr, once per finding per window:
+for these and more, and writes findings to stderr, once per finding per window.
+`gui.DebugCategories` enables each class independently:
 
 ```go
 gui.Debug(true)
@@ -62,6 +63,28 @@ gui.Button(gui.ButtonCfg{FocusDisabled: true, Disabled: true})
 not exempt a widget whose `ID` is tagged `gui:"required"` without the `focus`
 option — those key state by `ID` regardless of focus.
 
+## Full finding list
+
+Beyond duplicates and missing IDs, the sweep reports:
+
+- a scrollable container or `OnMouseLeave` shape without an `ID`
+- a virtualized listbox that resolved to height 0
+- a container setting both `Wrap` and `Overflow` (wrap wins)
+- a fill gradient with more stops than the GPU shader limit (silently resampled)
+- a window-level feature the platform refused (no ARGB visual, no compositor,
+  refused opacity) — `DebugWindowDegraded`
+- per-widget state stored under a bare leaf instead of the effective ID —
+  `DebugUnresolvedKeys`
+- a focus ID naming no widget in the frame — `DebugUnknownFocus`
+- a shape whose stamp disagrees with its scope, or an ID-bearing shape with no
+  stamp (a hand-built `Layout` spliced into a generated tree) —
+  `DebugStampDrift`
+- a callback that acted without `ctx.Consume()` while an ancestor also handles,
+  and a link activation that opened nothing
+
+`DebugUnscopedIDs` is separate and opt-in (not part of `DebugAll`): an ID with
+no ID-bearing ancestor, which cannot move into a second scope safely.
+
 ## Assertable forms
 
 Two methods return the audit findings as data, for tests and CI:
@@ -70,5 +93,7 @@ Two methods return the audit findings as data, for tests and CI:
   missing-ID findings as strings. The assertable form of the stderr audit.
 - `TestUnconsumedEvents()` — dispatches one synthetic event per consume-class
   callback and returns the findings.
+- `TestFindings(mask)` — returns findings for any category mask, including
+  opt-in ones.
 
 See [Testing your app](Testing) for how `NewTestWindow` drives these.

@@ -14,13 +14,13 @@ determined. The pattern is `Width×Height`:
 
 | Mode         | Width                         | Height                        |
 | ------------ | ----------------------------- | ----------------------------- |
-| `FillFill`   | Grow to fill parent           | Grow to fill parent           |
-| `FillFit`    | Grow to fill parent           | Shrink to fit children        |
-| `FitFill`    | Shrink to fit children        | Grow to fill parent           |
+| `FillFill`   | Fill parent                   | Fill parent                   |
+| `FillFit`    | Fill parent                   | Shrink to fit children        |
+| `FitFill`    | Shrink to fit children        | Fill parent                   |
 | `FitFit`     | Shrink to fit children        | Shrink to fit children        |
 | `FixedFixed` | Use explicit `Width`/`Height` | Use explicit `Width`/`Height` |
 | `FixedFit`   | Use explicit `Width`          | Shrink to fit children        |
-| `FillFixed`  | Grow to fill parent           | Use explicit `Height`         |
+| `FillFixed`  | Fill parent                   | Use explicit `Height`         |
 
 `FillFill` makes a container take all available space. `FitFit` makes it hug its
 content. `FixedFixed` pins both dimensions explicitly — useful for the root
@@ -41,9 +41,9 @@ Three behaviors that surprise people moving from CSS-like box models:
 **A `FillFill` root tracks the window; a `FixedFixed` root does not.** The
 layout pipeline seeds the root's min and max size from the window size every
 frame, so a `FillFill` root always expands to fill the window and follows
-resizes automatically. A `FixedFixed` root is pinned to the `Width`/`Height`
-you gave it at creation and stays that size when the window resizes. Use
-`FillFill` for the window root unless you want a fixed-size surface:
+resizes automatically. A `FixedFixed` root is pinned to the `Width`/`Height` you
+gave it at creation and stays that size when the window resizes. Use `FillFill`
+for the window root unless you want a fixed-size surface:
 
 ```go
 gui.Column(gui.ContainerCfg{Sizing: gui.FillFill, Content: ...}) // tracks resize
@@ -61,7 +61,7 @@ gui.Row(gui.ContainerCfg{
     Spacing: gui.SomeF(8),
     Content: []gui.View{
         labelA,
-        gui.Tooltip(gui.TooltipCfg{...}), // Float — no gap consumed
+        gui.WithTooltip(w, gui.WithTooltipCfg{...}), // Float — no gap consumed
         labelB,
     },
 })
@@ -233,14 +233,14 @@ Flip `app.NavOpen` in any `OnClick` to animate open/close.
 
 ---
 
-## OverflowPanel
+## Scrollable containers
 
-`gui.OverflowPanel(gui.OverflowPanelCfg{...})` clips its children to a fixed
-area and provides scroll controls for the overflow. Use it when the content list
-is long but the available space is fixed.
+Any `Row`/`Column` `ContainerCfg` clips and scrolls when `Scrollable: true` with
+a non-empty `ID` and a bounded height. Use this when the content list is long
+but the available space is fixed.
 
 ```go
-gui.OverflowPanel(gui.OverflowPanelCfg{
+gui.Column(gui.ContainerCfg{
     ID:         "log-panel",
     Scrollable: true,
     Sizing:     gui.FillFixed,
@@ -251,7 +251,8 @@ gui.OverflowPanel(gui.OverflowPanelCfg{
 
 `Scrollable: true` registers the container with the scroll system so the
 framework tracks its offset. See [Focus and Scrolling](Focus-and-Scrolling) for
-programmatic scroll control.
+programmatic scroll control. (`OverflowPanel` is a different widget — a row that
+hides overflowing items behind a dropdown menu — not the scroll container.)
 
 ---
 
