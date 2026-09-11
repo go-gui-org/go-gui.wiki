@@ -25,7 +25,7 @@ type App struct{ Clicks int }
 
 func main() {
     w := gui.SimpleWindow("Get Started", 300, 300, &App{},
-        func(w *gui.Window) { w.UpdateView(mainView) })
+        func(w *gui.Window) { w.SetView(mainView) })
 
     backend.Run(w)
 }
@@ -81,14 +81,14 @@ Themes are global and set before any window is created. The exported presets are
 
 ```go
 w := gui.SimpleWindow("Get Started", 300, 300, &App{},
-    func(w *gui.Window) { w.UpdateView(mainView) })
+    func(w *gui.Window) { w.SetView(mainView) })
 ```
 
 `SimpleWindow(title, w, h, state, onInit)` covers the common case:
 
 - `state` — a pointer to your application state. You can retrieve it anywhere
   with `gui.State[App](w)`.
-- `onInit` — called once after the window is created. `w.UpdateView(mainView)`
+- `onInit` — called once after the window is created. `w.SetView(mainView)`
   registers the view function that will be called every frame to produce the UI.
 
 Need more (close hooks, image fetchers, transparency, size limits)? Use the full

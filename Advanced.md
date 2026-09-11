@@ -692,7 +692,7 @@ w := gui.NewWindow(gui.WindowCfg{
     MinWidth:    200,
     MinHeight:   150,
     Decorations: gui.DecorationNone,
-    OnInit:      func(w *gui.Window) { w.UpdateView(mainView) },
+    OnInit:      func(w *gui.Window) { w.SetView(mainView) },
 })
 ```
 

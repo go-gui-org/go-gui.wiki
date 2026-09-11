@@ -101,7 +101,7 @@ The top-level container. Holds:
 ```go
 w := gui.NewWindow(gui.WindowCfg{
     State:  &App{},
-    OnInit: func(w *gui.Window) { w.UpdateView(myView) },
+    OnInit: func(w *gui.Window) { w.SetView(myView) },
 })
 ```
 
