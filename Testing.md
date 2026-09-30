@@ -6,7 +6,7 @@ and the `Test*` methods drive it the way a user would. Widgets are addressed by
 
 ```go
 func TestIncrement(t *testing.T) {
-    w := gui.NewTestWindow(gui.WindowCfg{State: &App{}})
+    w := gui.NewTestWindow(t, gui.WindowCfg{State: &App{}})
     w.TestRender(view)
 
     if err := w.TestClick("increment"); err != nil {
@@ -16,7 +16,18 @@ func TestIncrement(t *testing.T) {
         t.Fatalf("Count = %d, want 1", got)
     }
 }
+
+func TestMain(m *testing.M) {
+    os.Exit(gui.RunTestsCheckingLeaks(m)) // fails the package on leaked windows
+}
 ```
+
+`NewTestWindow` takes the test and registers window cleanup on it, so a test
+window's animation loop stops when the test ends. `RunTestsCheckingLeaks` waits
+for animations to settle after the suite and fails the run if any window still
+ticks. Each `Test*` helper runs `QueueCommand` callbacks queued by the handler
+before settling (repeating to quiet, up to 8 passes) — flows that queue
+`SetFocus` or `SetView` under the frame lock are testable.
 
 | Method                   | Does                                                |
 | ------------------------ | --------------------------------------------------- |

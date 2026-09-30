@@ -39,14 +39,14 @@ progress bar.
 gui.Row(gui.ContainerCfg{
     Sizing:  gui.FillFit,
     Padding: gui.NoPadding,
-    Spacing: gui.SomeF(8),
+    Spacing: gui.SpacingSmall,
     VAlign:  gui.VAlignMiddle,
     Content: []gui.View{
-        gui.Text(gui.TextCfg{Text: "Processing", TextStyle: t.N3}),
+        gui.Text(gui.TextCfg{Text: "Processing", TextStyle: t.TextStyleBody}),
         gui.Pulsar(gui.PulsarCfg{
             Text1:     gui.IconSmile,
             Text2:     gui.IconSmileAlt,
-            TextStyle: gui.CurrentTheme().Icon1,
+            TextStyle: gui.CurrentTheme().TextStyleIconMedium,
         }, w),
     },
 })
@@ -84,8 +84,9 @@ Multiple toasts queue and display sequentially.
 ## Dialog
 
 `w.Dialog(gui.DialogCfg{...})` shows a modal dialog over the window. Built-in
-dialog types cover the common patterns. A custom `Content` field handles
-anything else.
+dialog types cover the common patterns. `CustomView` handles anything else — it
+builds the body on every frame while the dialog shows, so content that reads
+`State[T](w)` stays current:
 
 ```go
 // Message dialog
@@ -112,13 +113,20 @@ w.Dialog(gui.DialogCfg{
 })
 ```
 
-| `DialogType`     | Buttons shown |
-| ---------------- | ------------- |
-| `DialogMessage`  | OK            |
-| `DialogConfirm`  | Yes / No      |
-| `DialogOkCancel` | OK / Cancel   |
+| `DialogType`    | Buttons shown       |
+| --------------- | ------------------- |
+| `DialogMessage` | OK                  |
+| `DialogConfirm` | Yes / No            |
+| `DialogPrompt`  | OK / Cancel + input |
+| `DialogCustom`  | `CustomView` body   |
 
-For fully custom content pass a `Content []gui.View` instead of `Body`.
+For fully custom content pass `DialogType: gui.DialogCustom` with
+`CustomView: func(w *gui.Window) gui.View { return myBody(w) }` instead of
+`Body`. (`CustomContent` was removed in v0.81 — it built views once and never
+saw later state changes.)
+
+Select, Combobox, menus, and drags work inside a dialog, and the Inspector stays
+usable while a dialog is open.
 
 ---
 
@@ -144,6 +152,30 @@ gui.WithTooltip(w, gui.WithTooltipCfg{
 
 Tooltips inherit the current theme's tooltip style. Position defaults to above
 the wrapped widget and adjusts automatically at screen edges.
+
+---
+
+## ThinkingOrb
+
+`gui.ThinkingOrb(gui.ThinkingOrbCfg{...})` shows one of nine dotted 3D loading
+states for AI and agent interfaces: working, searching, solving, listening,
+connecting, weaving, composing, breathing, and shaping (v0.80). Each design is a
+tuned motion, not a generic spin, so "searching the web" reads differently from
+"writing a reply":
+
+```go
+gui.ThinkingOrb(gui.ThinkingOrbCfg{
+    Design: gui.ThinkingOrbSearching,
+    Size:   gui.ThinkingOrbSmall, // 20pt inline; ThinkingOrbRegular is 64pt hero
+    Speed:  1.0,
+})
+```
+
+`gui.ThinkingOrbLabel` pairs an orb with a shimmering status line that reads as
+one accessibility element. Ink is monochrome and follows the theme. `Speed`,
+`Paused`, and `Design` apply live. Paused, Reduce Motion, and headless captures
+pin a still frame. See the showcase Thinking Orb page for all nine designs in
+both sizes.
 
 ---
 
@@ -218,7 +250,7 @@ before content arrives. Supports two variants — `SkeletonRect` and
 gui.Skeleton(gui.SkeletonCfg{
     Width:  300,
     Height: 16,
-    Radius: gui.SomeF(4),
+    Radius: gui.RadiusPx(4),
     Sizing: gui.FillFit,
 })
 

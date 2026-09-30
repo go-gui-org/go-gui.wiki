@@ -53,7 +53,9 @@ gui.SetLocale(lc)
 lc := gui.CurrentLocale()       // == gui.ActiveLocale
 
 // Per-window override, e.g. from a locale picker.
-w.SetLocale(gui.LocaleGet("de-DE"))
+if lc, ok := gui.LocaleGet("de-DE"); ok {
+    w.SetLocale(lc)
+}
 w.SetLocaleID("de-DE")          // same, by ID — errors on unknown IDs
 
 // Auto-detect from the OS / $LANG at startup.

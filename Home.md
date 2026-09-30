@@ -49,19 +49,19 @@ A few specific points:
 
 ## Capabilities at a glance
 
-| Area                | Details                                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Widgets**         | 50+ built-in: inputs, selectors, tables, trees, tabs, menus, dialogs, toasts, breadcrumbs, date pickers, color pickers, spinners, and more |
-| **Layouts**         | Row, Column, Wrap, Canvas, Splitter, DockLayout, ExpandPanel, OverflowPanel, RotatedBox                                                    |
-| **Data**            | DataGrid with virtual rows, multi-column sort, per-column filters, inline editing, CSV/TSV/XLSX/PDF export                                 |
-| **Rendering**       | Metal (macOS); cgo-free native X11 + EGL / Win32 + WGL OpenGL (Linux/Windows); Web/WASM; iOS Metal; custom GPU shaders                     |
-| **Text**            | Professional-grade shaping via go-glyph: bidi/RTL, emoji, grapheme clusters, Markdown, RTF, syntax highlighting                            |
-| **Animation**       | Keyframe, spring, tween, hero transitions, layout (FLIP-style)                                                                             |
-| **Effects**         | Box shadows, Gaussian blur, color filters (grayscale, sepia, contrast, brightness), SVG                                                    |
-| **Input**           | Touch gestures: tap, double-tap, long-press, pan, swipe, pinch, rotate                                                                     |
-| **Platform**        | Native file/print dialogs, OS notifications, system tray, native menus, spell check, IME, multi-window                                     |
-| **Accessibility**   | AT-SPI (Linux), NSAccessibility (macOS), full ARIA role tree                                                                               |
-| **Developer tools** | Time-travel debugger, headless testing (no display server), layout inspector                                                               |
+| Area                | Details                                                                                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Widgets**         | 50+ built-in: inputs, selectors, tables, trees, tabs, menus, dialogs, toasts, breadcrumbs, date pickers, color pickers, spinners, segmented controls, ThinkingOrb AI loaders, input groups, and more |
+| **Layouts**         | Row, Column, Wrap, Canvas, Splitter, DockLayout, ExpandPanel, OverflowPanel, RotatedBox                                                                                                              |
+| **Data**            | DataGrid with virtual rows, multi-column sort, per-column filters, inline editing, CSV/TSV/XLSX/PDF export                                                                                           |
+| **Rendering**       | Metal (macOS/iOS); cgo-free native X11 + EGL / Win32 + WGL OpenGL (Linux/Windows); Web/WASM (Canvas2D/WebGL); Android; custom GPU shaders; 4x MSAA edge antialiasing                                 |
+| **Text**            | Professional-grade shaping via go-glyph: bidi/RTL, emoji, grapheme clusters, Markdown, RTF, syntax highlighting                                                                                      |
+| **Animation**       | Keyframe, spring, tween, hero transitions, layout (FLIP-style)                                                                                                                                       |
+| **Effects**         | Box shadows, Gaussian blur, color filters (grayscale, sepia, contrast, brightness), SVG                                                                                                              |
+| **Input**           | Touch gestures: tap, double-tap, long-press, pan, swipe, pinch, rotate                                                                                                                               |
+| **Platform**        | Native file/print dialogs, OS notifications, system tray, native menus, spell check, IME, multi-window                                                                                               |
+| **Accessibility**   | AT-SPI (Linux), NSAccessibility (macOS), full ARIA role tree                                                                                                                                         |
+| **Developer tools** | Time-travel debugger, headless testing (no display server), layout inspector                                                                                                                         |
 
 ---
 
@@ -80,18 +80,19 @@ A few specific points:
 
 ## Wiki
 
-| Page                                       | What it covers                                                            |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| [Installation](Installation)               | System requirements, per-OS dependency setup, getting the module          |
-| [Getting Started](Getting-Started)         | First app walkthrough — window, state, view function, widgets             |
-| [Architecture](Architecture)               | Immediate-mode paradigm, frame pipeline, core types, package map          |
-| [Widgets](Widgets)                         | Widget catalogue by category                                              |
-| [Layouts](Layouts)                         | Layout system, sizing modes, containers                                   |
-| [Events](Events)                           | Event types, routing, handlers, propagation                               |
-| [Focus and Scrolling](Focus-and-Scrolling) | The ID system — why IDs, Focusable, Scrollable, scroll API                |
-| [State Management](State-Management)       | Per-window typed state, StateMap                                          |
-| [Theming](Theming)                         | Built-in themes, Opt[T] overrides, custom themes                          |
-| [Animations](Animations)                   | Tween, spring, keyframe, hero, layout transitions                         |
-| [Graphics](Graphics)                       | DrawCanvas, SVG, gradients, shaders, visual effects                       |
-| [Advanced](Advanced)                       | Multi-window, keyboard commands, gestures, native integration, audio      |
-| [Locales](Locales)                         | Locale system — number, date, currency formatting; built-in presets; i18n |
+| Page                                             | What it covers                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| [Installation](Installation)                     | System requirements, per-OS dependency setup, getting the module          |
+| [Getting Started](Getting-Started)               | First app walkthrough — window, state, view function, widgets             |
+| [Architecture](Architecture)                     | Immediate-mode paradigm, frame pipeline, core types, package map          |
+| [Widgets](Widgets)                               | Widget catalogue by category                                              |
+| [Layouts](Layouts)                               | Layout system, sizing modes, containers                                   |
+| [Events](Events)                                 | Event types, routing, handlers, propagation                               |
+| [Focus and Scrolling](Focus-and-Scrolling)       | The ID system — auto-generated IDs, focus, scroll API                     |
+| [State Management](State-Management)             | Per-window typed state, StateMap                                          |
+| [Theming](Theming)                               | Built-in themes, role types, ColorSets, custom themes, system appearance  |
+| [Animations](Animations)                         | Tween, spring, keyframe, hero, layout transitions                         |
+| [Graphics](Graphics)                             | DrawCanvas, SVG, gradients, shaders, visual effects                       |
+| [Advanced](Advanced)                             | Multi-window, keyboard commands, gestures, native integration, audio      |
+| [Locales](Locales)                               | Locale system — number, date, currency formatting; built-in presets; i18n |
+| [Native Platform Matrix](Native-Platform-Matrix) | Per-backend feature support (dialogs, IME, tray, a11y, soft keyboard)     |

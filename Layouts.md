@@ -58,7 +58,7 @@ floating overlay between two visible children does not consume a gap:
 ```go
 // Two visible children, one floating overlay between them: 1 gap, not 2.
 gui.Row(gui.ContainerCfg{
-    Spacing: gui.SomeF(8),
+    Spacing: gui.SpacingSmall,
     Content: []gui.View{
         labelA,
         gui.WithTooltip(w, gui.WithTooltipCfg{...}), // Float — no gap consumed
@@ -67,13 +67,14 @@ gui.Row(gui.ContainerCfg{
 })
 ```
 
-**Unset `Opt` fields fall through to the theme; explicit values win.** Padding,
-Radius, Spacing, and SizeBorder are all `Opt[T]`: leave them unset and the theme
-supplies the value. An explicit `gui.SomeF(...)`/`gui.SomeP(...)` override is
-applied verbatim — including zero. `SizeBorder: gui.SomeF(0)` means "no border",
-which is why these fields are `Opt` rather than plain floats: a plain zero
-cannot distinguish "no border" from "not specified". See [Theming](Theming) for
-the full `Opt[T]` rules.
+**Unset fields fall through to the theme; explicit values win.** Padding,
+Radius, Spacing, and Border are theme-following roles: leave them unset and the
+theme supplies the value. Name a role (`gui.SpacingSmall`, `gui.RadiusMedium`,
+`gui.BorderThin`) to follow a custom theme, or a fixed value
+(`gui.SpacingPx(8)`, `gui.PadAll(4)`, `gui.RadiusPx(4)`, `gui.BorderPx(1)`) to
+pin geometry. `NoSpacing` / `NoRadius` / `NoBorder` / `gui.PaddingNone` spell an
+explicit zero — a plain zero means "not specified". See [Theming](Theming) for
+the full role tables.
 
 ---
 
@@ -85,9 +86,9 @@ horizontally or vertically with configurable alignment and spacing.
 ```go
 gui.Row(gui.ContainerCfg{
     Sizing:  gui.FillFit,
-    Spacing: gui.SomeF(8),
+    Spacing: gui.SpacingSmall,
     VAlign:  gui.VAlignMiddle,
-    Padding: gui.SomeP(4, 8, 4, 8), // top, right, bottom, left
+    Padding: gui.PadVH(4, 8), // vertical, horizontal
     Content: []gui.View{
         icon,
         label,
@@ -112,7 +113,7 @@ available width is exhausted — the same model as CSS `flex-wrap: wrap`.
 ```go
 gui.Wrap(gui.ContainerCfg{
     Sizing:  gui.FillFit,
-    Spacing: gui.SomeF(8),
+    Spacing: gui.SpacingSmall,
     Content: tagViews,  // []gui.View — wraps automatically
 })
 ```
@@ -153,10 +154,10 @@ The `Head` view is always visible. `Content` reveals when `Open` is true.
 gui.ExpandPanel(gui.ExpandPanelCfg{
     ID:   "details",
     Open: app.DetailsOpen,
-    Head: gui.Label("Advanced options", t.B3),
+    Head: gui.Label("Advanced options", t.TextStyleTitleSmall),
     Content: gui.Column(gui.ContainerCfg{
         Sizing:  gui.FillFit,
-        Padding: gui.SomeP(8, 0, 8, 0),
+        Padding: gui.PadVH(8, 0),
         Content: []gui.View{
             optionRows...,
         },
@@ -236,8 +237,8 @@ Flip `app.NavOpen` in any `OnClick` to animate open/close.
 ## Scrollable containers
 
 Any `Row`/`Column` `ContainerCfg` clips and scrolls when `Scrollable: true` with
-a non-empty `ID` and a bounded height. Use this when the content list is long
-but the available space is fixed.
+a bounded height. An empty `ID` takes an auto-generated one. Use this when the
+content list is long but the available space is fixed.
 
 ```go
 gui.Column(gui.ContainerCfg{
@@ -250,9 +251,17 @@ gui.Column(gui.ContainerCfg{
 ```
 
 `Scrollable: true` registers the container with the scroll system so the
-framework tracks its offset. See [Focus and Scrolling](Focus-and-Scrolling) for
-programmatic scroll control. (`OverflowPanel` is a different widget — a row that
-hides overflowing items behind a dropdown menu — not the scroll container.)
+framework tracks its offset. `ContainerCfg.DragScroll` pans on content drag
+(requires `Scrollable`); `OnMouseScroll` takes the wheel with no `Scrollable`
+needed; `A11YValue` reports a custom range value to screen readers. See
+[Focus and Scrolling](Focus-and-Scrolling) for programmatic scroll control.
+(`OverflowPanel` is a different widget — a row that hides overflowing items
+behind a dropdown menu — not the scroll container.)
+
+The sizing rules are written down in `docs/specs/layout-sizing-rules.md` and
+checked by the opt-in `DebugLayoutInvariants` category: children outside a
+non-clipping parent's bounds, min above max, and undistributed `Fill` space are
+reported, as is a `Fixed` axis that discards a stated `Min`/`Max`.
 
 ---
 
@@ -306,7 +315,7 @@ of 90°. `QuarterTurns: 1` is 90° clockwise, `2` is 180°, `3` is 270°.
 ```go
 gui.RotatedBox(gui.RotatedBoxCfg{
     QuarterTurns: 1,
-    Content: gui.Label("Rotated label", gui.CurrentTheme().N3),
+    Content: gui.Label("Rotated label", gui.CurrentTheme().TextStyleBody),
 })
 ```
 

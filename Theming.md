@@ -24,7 +24,13 @@ gui.SetTheme(gui.ThemeLight.WithPadding(false)) // light, no padding
 
 All variants — `dark`, `dark-bordered`, `dark-no-padding`, `light`,
 `light-bordered`, `light-no-padding`, `blue`, `blue-dark-bordered` — are also
-registered by name in the theme registry (`gui.ThemeGet("dark-bordered")`).
+registered by name in the theme registry:
+
+```go
+if theme, ok := gui.ThemeGet("dark-bordered"); ok {
+    gui.SetTheme(theme)
+}
+```
 
 Set the theme once before creating windows — or swap it at runtime per window:
 
@@ -43,50 +49,75 @@ t := gui.CurrentTheme()
 
 ## Typography tokens
 
-The `Theme` struct exposes named text styles in six sizes (1 = largest, 6 =
-smallest):
+The `Theme` struct exposes named text styles by purpose (see
+`docs/typography.md` in the framework repo). The numbered rungs (`N1`–`N6`,
+`B1`–`B6`, …) were removed in v0.78; `.Roman()` is now `.Regular()`:
 
-| Token             | Weight      | Size          |
-| ----------------- | ----------- | ------------- |
-| `N1` … `N6`       | Normal      | XLarge → Tiny |
-| `B1` … `B6`       | Bold        | XLarge → Tiny |
-| `I1` … `I6`       | Italic      | XLarge → Tiny |
-| `BI1` … `BI6`     | Bold italic | XLarge → Tiny |
-| `M1` … `M6`       | Monospace   | XLarge → Tiny |
-| `Icon1` … `Icon6` | Icon glyphs | XLarge → Tiny |
+| Token                                           | Purpose                                |
+| ----------------------------------------------- | -------------------------------------- |
+| `TextStyleDisplay`                              | Largest heading                        |
+| `TextStyleTitle`                                | Section title                          |
+| `TextStyleTitleSmall`                           | Small title                            |
+| `TextStyleBodyLarge`                            | Large body                             |
+| `TextStyleBody`                                 | Default body text                      |
+| `TextStyleBodySmall`                            | Small body                             |
+| `TextStyleCaption`                              | Caption / helper text                  |
+| `TextStyleCaptionSmall`                         | Smallest caption                       |
+| `TextStyleCode` (+ Small/Tiny)                  | Monospace                              |
+| `TextStyleIcon*`                                | Icon glyphs (XLarge → Tiny)            |
+| `TextStyleSecondary/Label/Disabled/Placeholder` | De-emphasis roles                      |
+| `TextStyleLink`                                 | Underlined body text for links (v0.82) |
+| `TextStyleError/Success/Warning`                | Status lines at body size (v0.82)      |
 
 Use them on any `Text` or `Input`:
 
 ```go
 t := gui.CurrentTheme()
 
-gui.Label("Section header", t.B2)
-gui.Label("Body paragraph", t.N3)
-gui.Label("Caption",        t.N5)
+gui.Label("Section header", t.TextStyleTitle)
+gui.Label("Body paragraph", t.TextStyleBody)
+gui.Label("Caption",        t.TextStyleBodySmall)
 ```
+
+Face modifiers are methods on `TextStyle`: `.Bold()`, `.Italic()`, `.Regular()`
+(order-independent, idempotent). `theme.Mono(style)` applies the monospace
+family with optical compensation.
 
 ---
 
-## The `Opt[T]` pattern
+## The `Opt[T]` pattern — and the `Spacing` / `Radius` / `Border` roles
 
-Widget config structs use `Opt[T]` for all numeric and stylistic fields. A zero
-value means "use the theme default". `gui.SomeF(v)` or `gui.Some(v)` provides an
-explicit override:
+Widget config structs use `Opt[T]` for plain numeric fields. A zero value means
+"use the theme default". `gui.SomeF(v)` or `gui.Some(v)` provides an explicit
+override.
+
+Spacing, corner radius, and border width are different: they use self-flagging
+role types that follow the theme (v0.82). A role resolves against the active
+theme at build time, so a custom `ThemeCfg` moves every widget that names a
+role:
 
 ```go
 gui.Button(gui.ButtonCfg{
-    // radius and border from theme — no override needed
-    Padding: gui.SomeP(8, 20, 8, 20),   // explicit padding
-    Radius:  gui.SomeF(4),              // explicit corner radius
+    // padding, radius, and border from theme — no override needed
+    Padding: gui.NewPadding(8, 20, 8, 20), // explicit padding
+    Radius:  gui.RadiusMedium,             // theme role, not a number
+    Spacing: gui.SpacingMedium,            // theme role, not a number
 })
 ```
 
-This makes widgets look consistent by default without requiring every call site
-to repeat spacing constants. `0` is a real choice for borders and scrollbar
-insets, so `SizeBorder` and `ScrollbarCfg.GapEdge`/`GapEnd` are `Opt[float32]`
-defaulting to the theme (`SizeScrollbarGap`/ `SizeScrollbarGapEnd`) — write
-`gui.SomeF(0)` for "none". (`Table` is the exception: its `SizeBorder` is a
-plain `float32` applied as-is.)
+| Type          | Roles (follow theme)                                                              | Fixed (ignore theme)        |
+| ------------- | --------------------------------------------------------------------------------- | --------------------------- |
+| `gui.Spacing` | `SpacingTight` (2), `SpacingSmall` (6), `SpacingMedium` (14), `SpacingLarge` (28) | `SpacingPx(n)`, `NoSpacing` |
+| `gui.Radius`  | `RadiusSmall`, `RadiusMedium`, `RadiusLarge`                                      | `RadiusPx(n)`, `NoRadius`   |
+| `gui.Border`  | `BorderThin` (theme `SizeBorder`)                                                 | `BorderPx(n)`, `NoBorder`   |
+
+Read a role with `.Or(default)` instead of `.Get(default)`. The
+`ergonomics-audit -mode spacing` gate flags raw numbers in these fields — use a
+role unless the geometry is fixed (a circle, a hairline).
+
+`0` is a real choice for scrollbar insets, so `ScrollbarCfg.GapEdge`/`GapEnd`
+stay `Opt[float32]` — write `gui.SomeF(0)` for "none". (`Table` is the
+exception: its `SizeBorder` is a plain `float32` applied as-is.)
 
 ---
 
@@ -103,30 +134,35 @@ gui.Button(gui.ButtonCfg{
 })
 ```
 
-`ColorSet` has six fields — `Base`, `Hover`, `Click`, `Focus`, `Border`,
-`BorderFocus`. `Base` backs the three interactive states when they are unset, so
-`ColorSet{Base: c}` gives a widget that does not react to the pointer while
-keeping its themed border. `Flat(c)` additionally pins both borders, which is
-what makes it visually inert rather than merely uniform.
+`ColorSet` has eight slots — `Base`, `Hover`, `Click`, `Focus`, `Selected`,
+`Disabled`, `Border`, `BorderFocus`. `Base` backs the interactive states when
+they are unset, so `ColorSet{Base: c}` gives a widget that does not react to the
+pointer while keeping its themed border. `Flat(c)` additionally pins both
+borders, which is what makes it visually inert rather than merely uniform — and
+it leaves `Selected`/`Disabled` unset by design.
+
+A selected row fills from `Selected` (hover/press derive one OKLCH lightness
+step from it, like every other state). A disabled fill paints `Disabled`
+as-given with no half-alpha dim. Pick one state programmatically with
+`Colors.Pick(state)` after `Colors.Resolved(theme)`.
 
 Anything left unset falls through to the theme, and an unassigned `ColorSet`
 changes nothing.
 
 Two rules worth knowing:
 
-- **An assigned flat `Color*` field wins over the `ColorSet`.** The direction is
-  deliberate: code that sets flat fields today must keep its current appearance
-  when a `ColorSet` arrives from a preset or a half-finished edit.
+- **`Colors` is the only spelling.** The flat per-state `Cfg` fields
+  (`ColorHover`, `ColorFocus`, `ColorBorder`, …) were deleted across twelve
+  widgets in v0.78 — set `Colors.Hover`, `Colors.BorderFocus`, etc. directly.
+  `Color` stays as shorthand for `Colors.Base`.
 - **Colors are plain `Color`, not `Opt[Color]`.** `Color` already tracks whether
   it was set, so `gui.ColorTransparent` is a real choice and `Color{}` means
   "unspecified".
 
-`ColorSet` is on the six widgets that carried the full set of state colors —
-`Button`, `Switch`, `Toggle`, `Radio`, `InputDate`, `DatePicker`. On those, the
-old `ColorHover` / `ColorFocus` / `ColorClick` / `ColorBorder` /
-`ColorBorderFocus` fields are gone; `Color` stays. Widgets that only ever had
-one or two of those fields keep them as they were.
-
+`ColorSet` is on every widget that carries interaction-state colors — `Button`,
+`Switch`, `Toggle`, `Radio`, `Input`, `Select`, `Combobox`, `ListBox`, `Table`,
+`Tree`, `VirtualList`, `Menubar`, `ContextMenu`, `ExpandPanel`, `Slider`, and
+the secondary sets (`ColorsTab`, `ColorsCrumb`, `ColorsRow`, `ColorsHeader`, …).
 `Color` sets the resting color and leaves hover, click and focus to the theme —
 it does **not** pin them. Only `Flat(c)` does that, which is the point of having
 it.
@@ -160,10 +196,38 @@ small set of seed values:
 cfg := gui.ThemeDarkCfg          // start from a known baseline
 cfg.ColorSelect = gui.Color{...} // accent colour
 cfg.SizeBorder  = 1.5
-cfg.Radius       = 6
+cfg.RadiusMedium = 6
 myTheme := gui.ThemeMaker(cfg)
 gui.SetTheme(myTheme)
 ```
+
+Per-widget geometry patches apply one override to a whole widget class
+(`ButtonPatch`, `InputPatch`, `SelectPatch`, `DialogPatch`, `ContainerPatch`):
+
+```go
+gui.SetTheme(gui.ThemeDark.With(gui.ButtonPatch{Radius: gui.RadiusPx(2)}))
+```
+
+Patches hold padding, border, and radius; colors stay with `WithColors`. An
+unknown patch type panics. Sibling packages store their own style values with
+`gui.WithExt` / `gui.Ext`, and custom themes register by name with
+`gui.ThemeRegister` so `ThemePicker` lists them.
+
+---
+
+## System appearance and transitions
+
+```go
+w.FollowSystemAppearance(gui.ThemeLight, gui.ThemeDark) // pin to OS setting
+w.StopFollowSystemAppearance()                          // explicit SetTheme ends it
+w.SetThemeTransition(300 * time.Millisecond)            // fade colors on switch
+```
+
+`FollowSystemAppearance(light, dark)` re-pins on every OS light/dark change
+until an explicit `SetTheme` ends following. The transition fades only colors —
+sizes and radii switch on the first frame so layout never re-runs mid-fade.
+Backends report `PrefersReducedMotion`; the fade snaps when the OS asks for
+reduced motion. See `docs/theme-tokens.md` for the stable text-role contract.
 
 ---
 

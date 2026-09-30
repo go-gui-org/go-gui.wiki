@@ -114,7 +114,7 @@ Shaders can be set on `ContainerCfg` and `RectangleCfg`:
 gui.Column(gui.ContainerCfg{
     Width:  200,
     Height: 200,
-    Radius: gui.Some[float32](16),
+    Radius: gui.RadiusLarge,
     Shader: &gui.Shader{
         Metal: `
             float4 frag_color = float4(0.2, 0.4, 0.8, 1.0);

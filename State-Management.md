@@ -65,9 +65,9 @@ progress, and so on.
 
 ```go
 // Internal framework usage (illustration):
-sy := StateMap[uint32, float32](w, nsScrollY, capScroll)
-offset, ok := sy.Get(idScroll)
-sy.Set(idScroll, newOffset)
+sm := gui.StateMap[string, float32](w, "my-namespace", 256)
+offset, ok := sm.Get(widgetID)
+sm.Set(widgetID, newOffset)
 ```
 
 `StateMap[K, V](w, namespace, capacity)` returns a bounded map scoped to a
@@ -75,9 +75,8 @@ string namespace. The capacity is a hard ceiling. The map evicts the oldest
 entry when full. This prevents unbounded memory growth in long-running
 applications with dynamically-created widget IDs.
 
-Framework namespaces (`nsScrollX`, `nsScrollY`, `nsInput`, and more) are
-internal and unexported. You can use `StateMap` in your own code with your own
-namespace strings:
+Framework namespaces are internal and unexported. You can use `StateMap` in your
+own code with your own namespace strings:
 
 ```go
 type HoverState struct{ HoverTime float32 }

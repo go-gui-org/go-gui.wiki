@@ -1,8 +1,9 @@
 # Input Widgets
 
 Input widgets collect text, numbers, dates, and colors from the user. All are
-keyboard accessible and IME-aware. All are focusable by default — a non-empty
-`ID` joins the tab order; `FocusDisabled: true` opts out.
+keyboard accessible and IME-aware. All are focusable by default — widgets take
+an auto-generated ID when `ID` is empty (see
+[Focus and Scrolling](Focus-and-Scrolling)); `FocusDisabled: true` opts out.
 
 For an interactive reference run `go run ./examples/showcase/` and select any
 input entry from the sidebar.
@@ -29,15 +30,16 @@ gui.Input(gui.InputCfg{
 
 Key fields:
 
-| Field           | Description                       |
-| --------------- | --------------------------------- |
-| `Text`          | Current string value              |
-| `Placeholder`   | Hint text shown when empty        |
-| `IsPassword`    | Masks characters                  |
-| `SpellCheck`    | Enables OS spell checking         |
-| `Multiline`     | Allows newlines; grows vertically |
-| `OnTextChanged` | Called on every keystroke         |
-| `OnTextCommit`  | Called on Enter or focus loss     |
+| Field           | Description                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| `Text`          | Current string value                                                                           |
+| `Placeholder`   | Hint text shown when empty                                                                     |
+| `IsPassword`    | Masks characters                                                                               |
+| `SpellCheck`    | Enables OS spell checking                                                                      |
+| `Mode`          | `InputSingleLine` (default) or `InputMultiline`; multiline grows vertically                    |
+| `Keyboard`      | Soft-keyboard layout on touch platforms (`KeyboardNumber`, `KeyboardEmail`, …, `KeyboardNone`) |
+| `OnTextChanged` | Called on every keystroke                                                                      |
+| `OnTextCommit`  | Called on Enter or focus loss: `func(text string, reason InputCommitReason, ctx EventCtx)`     |
 
 **Masking modes** — `MaskPreset` selects a built-in mask (`MaskPhoneUS`,
 `MaskCreditCard16`, `MaskCreditCardAmex`, `MaskExpiryMMYY`, `MaskCVC`).
@@ -88,7 +90,8 @@ Key fields:
 
 Two callbacks serve different purposes: `OnTextChanged` keeps the display text
 in sync while the user is typing. `OnValueCommit` fires only when the user
-finalizes the value and gives you the parsed number.
+finalizes the value and gives you the parsed number. `Min > Max` panics — pass
+bounds in order (NaN counts as unset on its side).
 
 **Stepping** — `StepCfg.Step` enables Up/Down stepping by default
 (`KeyboardDisabled: true` opts out); the mouse wheel steps only when
@@ -123,7 +126,15 @@ gui.Slider(gui.SliderCfg{
 })
 ```
 
-The `OnChange` callback fires continuously while dragging.
+The `OnChange` callback fires continuously while dragging. The mouse wheel moves
+the value by one `Step` per event, like an arrow key.
+
+**Custom looks** — `SliderCfg.Look` draws the slider from app-built parts
+(`SliderParts{Track, Fill, Handle}`) given hover/press/focus state and the value
+fraction. Drag, keys, wheel, and screen-reader value stay the stock slider's.
+`ScrollbarCfg.Thumb` / `Track` do the same for scrollbars. Custom range controls
+report their value to screen readers with `ContainerCfg.A11YValue`. See
+`examples/custom_controls/`.
 
 ---
 
@@ -238,3 +249,28 @@ gui.InputDate(gui.InputDateCfg{
 
 Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`)
 carry through to the embedded DatePicker.
+
+---
+
+## InputGroup
+
+`gui.InputGroup(gui.InputGroupCfg{...})` joins form controls into one shape — an
+`Input`, `Select`, `Button`, or text addon side by side with a single rounded
+border and a 1px divider at each seam (v0.82 unreleased):
+
+```go
+gui.InputGroup(gui.InputGroupCfg{
+    ID: "price",
+    Segments: []gui.InputGroupSegment{
+        gui.InputGroupText(gui.InputGroupTextCfg{Text: "$"}),
+        gui.InputGroupInput(gui.InputCfg{Text: app.Amount}),
+        gui.InputGroupButton(gui.ButtonCfg{Content: []gui.View{
+            gui.Text(gui.TextCfg{Text: "Pay"}),
+        }, OnClick: onPay}),
+    },
+})
+```
+
+Segments keep their own tab stops; the group shows the focus border and ring
+while any segment holds focus. The group `ID` scopes segment IDs
+(`price:amount`). `InputGroupCfg.ID` is still required.

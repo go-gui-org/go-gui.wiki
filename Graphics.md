@@ -136,7 +136,7 @@ gui.Column(gui.ContainerCfg{
     Width:  200,
     Height: 80,
     Sizing: gui.FixedFixed,
-    Radius: gui.SomeF(8),
+    Radius: gui.RadiusMedium,
     Gradient: &gui.GradientDef{
         Direction: gui.GradientToRight,
         Stops: []gui.GradientStop{
@@ -189,7 +189,7 @@ gui.Column(gui.ContainerCfg{
     Height: 80,
     Sizing: gui.FixedFixed,
     Color:  t.ColorBackground,
-    Radius: gui.SomeF(10),
+    Radius: gui.RadiusMedium,
     Shadow: &gui.BoxShadow{
         Color:      gui.RGBA(0, 0, 0, 55),
         OffsetX:    0,
@@ -220,7 +220,7 @@ gui.Column(gui.ContainerCfg{
     Color:       gui.RGBA(0, 255, 128, 255),
     BlurRadius:  15,
     ColorFilter: gui.ColorFilterBrightness(1.3),
-    Radius:      gui.SomeF(50),
+    Radius:      gui.RadiusLarge,
     Content:     []gui.View{label},
 })
 ```
@@ -294,7 +294,7 @@ gui.Column(gui.ContainerCfg{
     Width:  200,
     Height: 200,
     Sizing: gui.FixedFixed,
-    Radius: gui.SomeF(16),
+    Radius: gui.RadiusLarge,
     Shader:  shader,
 })
 ```

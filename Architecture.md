@@ -54,27 +54,29 @@ Each frame follows this sequence:
 View function (user code)
   │
   ▼
-GenerateViewLayout()
+generateViewLayout (internal)
   │  Calls the view function, walks the returned View tree,
   │  builds a Layout tree (Layout + Shape nodes),
-  │  and stamps each shape's effID (leaf joined with ID-bearing ancestors).
+  │  and stamps each shape's effID (leaf joined with ID-bearing ancestors;
+  │  empty leaves take an auto-generated ID).
   │
   ▼
-layoutArrange()
+layoutArrange (internal)
   │  Walks the Layout tree, resolves sizing (Fit / Fixed / Fill),
   │  fills widths and heights, calculates spacing, resolves focus owners,
   │  and sets absolute X/Y coordinates on every Shape.
   │  (Identity is stamped earlier, during generation — see below.)
   │
   ▼
-renderLayout() → []RenderCmd
+renderLayout → []RenderCmd
   │  Walks the arranged tree and emits one RenderCmd per Shape:
   │  rect, text, circle, image, SVG, custom shader, clip, etc.
   │  Applies effects (color filters, blur, shadows).
   │
   ▼
 Backend dispatch
-     Metal (macOS) or OpenGL (Linux/Windows) executes the RenderCmd list.
+     Metal (macOS/iOS), OpenGL X11/EGL (Linux) / Win32/WGL (Windows),
+     Canvas2D/WebGL (web), or native Android executes the RenderCmd list.
 ```
 
 There is no diffing, no virtual DOM, no incremental update. The full tree is
@@ -128,12 +130,18 @@ properties:
 - **Position and size** — `X`, `Y`, `Width`, `Height`, `MinWidth`, `MaxWidth`,
   and more (absolute window coordinates after arrangement)
 - **Appearance** — `Color`, `ColorBorder`, `SizeBorder`, `Radius`, `Opacity`
-- **Layout** — `Axis` (row or column), `Spacing`, `HAlign`, `VAlign`, `Sizing`
+  (resolved plain floats; the `Cfg` side spells roles — `SpacingMedium`,
+  `RadiusMedium`, `BorderThin`)
+- **Layout** — `Axis` (row or column), `Spacing`, `HAlign`, `VAlign`, `Sizing`,
+  `Overflow`, `Clip`, `DragScroll`
 - **IDs** — `ID` (stable leaf; identity is the stamped effective ID covering
-  focus + scroll + per-widget state), `Focusable`, `Scrollable`
+  focus + scroll + per-widget state — empty leaves auto-generate), `Focusable`,
+  `Scrollable`
 - **Text** — `TC *ShapeTextConfig` for text and rich content
-- **Events** — `Events *EventHandlers` for callback wiring
+- **Events** — `Events *EventHandlers` for callback wiring (`OnClick`,
+  `OnMouseDown`, `OnAnyClick`, `OnMouseScroll`, `OnScroll`, …)
 - **Effects** — `FX *ShapeEffects` for shadows, blur, filters
+- **Accessibility** — `A11Y*` role, value, and state fields
 
 ### View
 
@@ -148,6 +156,10 @@ type View interface {
 
 Widget factories like `gui.Button(...)` and `gui.Column(...)` return `*Layout`,
 which satisfies `View`. You compose views by nesting them in `Content` slices.
+`gui.ViewFunc(func(w *Window) View)` adapts a builder to a `View`, deferring
+construction to layout-generation time so it sees live state.
+`gui.Interactive(id, func(InteractionState) View)` defers a custom look and
+passes hover/press/focus state.
 
 ### RenderCmd
 
@@ -202,6 +214,12 @@ github.com/go-gui-org/go-gui/
 │   ├── time_travel*.go           Frame-level state replay
 │   ├── gesture.go                Touch gesture recognition
 │   ├── input_mask.go             Text input masking
+│   ├── interactive.go            Interactive custom-look helper + InteractionState
+│   ├── spacing.go / radius.go / border.go  Theme-following Spacing/Radius/Border roles
+│   ├── appearance.go             FollowSystemAppearance, OS light/dark
+│   ├── settings.go               LoadSettings / SaveSettings app store
+│   ├── soft_keyboard.go          Keyboard kinds, show/hide, inset
+│   ├── appinfo/                  appinfo.toml manifest
 │   ├── spell_check.go            OS-level spell check integration
 │   ├── shader.go                 Custom fragment shader support (Metal + GLSL)
 │   ├── markdown*.go              Markdown rendering (math, Mermaid, highlight)
@@ -250,32 +268,33 @@ injected at startup by the platform backend:
 - **SvgParser** — SVG parse, tessellation, hit testing
 - **NativePlatform** — composes dialogs, notifications, accessibility, IME,
   system tray, spell checking, native menubar, printing, bookmarks, URI opening,
-  window opacity, and frameless drag/resize
+  window opacity, frameless drag/resize, and soft-keyboard show/hide
 
 This separation means the `gui/` package compiles without any C dependencies and
 can run headlessly in tests.
 
 ---
 
-## The Opt[T] pattern
+## The Opt[T] pattern — and the role types
 
-Widget config structs use `Opt[T]` for all numeric fields:
+Widget config structs use `Opt[T]` for plain numeric fields:
 
 ```go
 type ButtonCfg struct {
-    Padding    Opt[Padding]    // zero = use theme default
-    SizeBorder Opt[float32]    // gui.SomeF(2.0) = explicit override
+    Padding    Padding     // theme role or PadAll/NewPadding; zero = theme default
+    SizeBorder Border      // BorderThin or BorderPx(n); zero = theme default
     // ...
 }
 ```
 
 `Opt[T]` is a simple optional: a zero value means "use the theme default".
-`gui.SomeF(v)` sets an explicit override. This lets widgets look correct by
-default and lets you override selectively without re-specifying every field. `0`
-is a real choice for borders and scrollbar insets, so `SizeBorder` and
-`ScrollbarCfg.GapEdge`/`GapEnd` are `Opt[float32]` — `gui.SomeF(0)` means "no
-border". (`Table` is the exception: its `SizeBorder` is a plain `float32`
-applied as-is.) `Color` and `Padding` carry their own set flag and stay plain.
+`gui.SomeF(v)` sets an explicit override. Spacing, radius, and border widths use
+their own role types instead (`gui.Spacing`, `gui.Radius`, `gui.Border`) so they
+can follow a custom theme — see [Theming](Theming). `0` is a real choice for
+scrollbar insets, so `ScrollbarCfg.GapEdge`/`GapEnd` stay `Opt[float32]` —
+`gui.SomeF(0)` means "no gap". (`Table` is the exception: its `SizeBorder` is a
+plain `float32` applied as-is.) `Color` and `Padding` carry their own set flag
+and stay plain.
 
 ---
 

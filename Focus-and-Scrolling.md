@@ -19,10 +19,11 @@ and so on.
 
 ## Focus
 
-Twenty input Cfgs are focusable by default — set a non-empty `ID` and the widget
-joins the tab order. Opt out with `FocusDisabled: true`, never
-`Focusable: false`. Everything else opts in with `Focusable: true`. Tab order
-follows layout order (depth-first), subject to `FocusSkip` opt-out.
+Input Cfgs are focusable by default — a widget with an empty `ID` takes an
+auto-generated one (such as `~input3`: nearest ID-bearing ancestor + widget
+kind + count) and still joins the tab order. Opt out with `FocusDisabled: true`,
+never `Focusable: false`. Everything else opts in with `Focusable: true`. Tab
+order follows layout order (depth-first), subject to `FocusSkip` opt-out.
 
 ```go
 gui.Input(gui.InputCfg{
@@ -31,17 +32,24 @@ gui.Input(gui.InputCfg{
 })
 
 gui.Button(gui.ButtonCfg{
-    ID: "submit", // focusable by default when ID is set
+    ID: "submit", // explicit ID — needed only when code names the widget
     // ...
 })
 ```
 
+Set an explicit ID when code names the widget (`SetFocus`, `FindByID`, tests),
+or when a widget of the same kind can appear before it and shift the
+auto-generated count. `InputGroupCfg.ID` and `DataGridCfg.ID` are still
+required. The `DebugAutoIDs` category (in `DebugAll`) reports a focused widget
+whose generated key moved to another widget.
+
 Default-on controls include `Button`, `Input`, `InputDate`, `NumericInput`,
-`Select`, `Slider`, `Toggle`, `Switch`, `Radio`, `RadioButtonGroup`, `Combobox`,
-`DatePicker`, `ListBox`, `Tree`, `ColorPicker`, `ColorChannelSlider`,
-`ColorPlane`, `ColorWheel`, `ExpandPanel`, and `VirtualList`. Only `ThemePicker`
-(and non-input opt-ins) keeps `Focusable bool`. Without an `ID` a default-on
-control is inert — it renders but never takes focus.
+`Select`, `Slider`, `Toggle`, `Switch`, `Radio`, `RadioButtonGroup`,
+`SegmentedControl`, `Combobox`, `DatePicker`, `ListBox`, `Tree`, `Table`,
+`VirtualList`, `ColorPicker`, `ColorChannelSlider`, `ColorPlane`, `ColorWheel`,
+`ExpandPanel`, `Form`, `Menubar`, `ContextMenu`, `CommandPalette`,
+`OverflowPanel`, and scrolling/overflowing containers. Only `ThemePicker` (and
+non-input opt-ins) keeps `Focusable bool`.
 
 **Reading and setting focus programmatically:**
 
@@ -63,9 +71,9 @@ container, the framework scrolls it into the visible area automatically.
 
 ## Scrolling
 
-Set `Scrollable: true` (and a non-empty `ID`) on a `Row`/`Column` `ContainerCfg`
-to make it scrollable. The framework stores the scroll offset in a per-window
-state map keyed by that ID.
+Set `Scrollable: true` on a `Row`/`Column` `ContainerCfg` to make it scrollable.
+The framework stores the scroll offset in a per-window state map keyed by the
+container's ID — an empty ID takes an auto-generated one.
 
 ```go
 gui.Column(gui.ContainerCfg{
@@ -89,14 +97,15 @@ never scrolls beyond its bounds.
 
 ## Scroll API
 
-All scroll methods are on `*gui.Window` and take the container's string `ID` as
-their first argument.
+All scroll methods are on `*gui.Window` and take the container's effective `ID`
+as their first argument. Offsets are negative (distance from the top/left),
+clamped so content never scrolls past its bounds; NaN and Inf inputs are
+ignored.
 
 ### Vertical
 
 | Method                                 | Effect                                        |
 | -------------------------------------- | --------------------------------------------- |
-| `w.ScrollVerticalBy(id, delta)`        | Scroll by `delta` pixels                      |
 | `w.ScrollVerticalTo(id, offset)`       | Scroll to `offset` (negative value, 0 = top)  |
 | `w.ScrollVerticalToSmooth(id, offset)` | Smoothly animated scroll to `offset`          |
 | `w.ScrollVerticalToPct(id, pct)`       | Scroll to percentage; 0.0 = top, 1.0 = bottom |
@@ -107,21 +116,33 @@ their first argument.
 
 | Method                                   | Effect                                         |
 | ---------------------------------------- | ---------------------------------------------- |
-| `w.ScrollHorizontalBy(id, delta)`        | Scroll by `delta` pixels                       |
 | `w.ScrollHorizontalTo(id, offset)`       | Scroll to `offset` (negative, 0 = left)        |
 | `w.ScrollHorizontalToSmooth(id, offset)` | Smoothly animated scroll to `offset`           |
 | `w.ScrollHorizontalToPct(id, pct)`       | Scroll to percentage; 0.0 = left, 1.0 = right  |
+| `w.ScrollHorizontalOffset(id)`           | Read current horizontal offset in pixels       |
 | `w.ScrollHorizontalPct(id)`              | Read current horizontal position as percentage |
+
+To scroll by a delta, read the offset and write it back:
+
+```go
+w.ScrollVerticalTo("log-panel", w.ScrollVerticalOffset("log-panel")-50)
+```
+
+Related helpers: `ScrollOverflowX/Y` (whether an axis overflows),
+`ScrollToEnd(id)`, `ScrollToIndex` / `ScrollToIndexAt` / `ScrollIndexIntoView`
+(virtualized lists), and `ScrollAnchor` / `ScrollAnchorReveal` (hold content
+still across inserts).
 
 ### Scroll to a widget
 
-`w.ScrollToView(id string)` finds the layout node with the given `ID` string,
-walks its parent chain to the nearest scrollable container, and adjusts the
-vertical offset to bring the node into view:
+Setting focus auto-scrolls the widget into view — no separate call needed:
 
 ```go
-w.ScrollToView("row-42")
+w.SetFocus("row-42")
 ```
+
+`SetFocus` targets a widget inside a scroll container, and the container scrolls
+to make it visible (same parent-chain walk the cursor tracker uses).
 
 ---
 
@@ -140,7 +161,7 @@ gui.Column(gui.ContainerCfg{
 OnClick: func(ctx gui.EventCtx) {
     a := gui.State[App](ctx.Window)
     a.SelectedIndex = 42
-    ctx.Window.ScrollToView("row-42")   // bring it into view
+    ctx.Window.SetFocus("row-42")   // focuses and scrolls it into view
     ctx.Consume()
 },
 ```
@@ -157,7 +178,8 @@ The framework scrolls automatically in two situations:
    the inner scroll container adjusts each keystroke so the cursor stays
    visible.
 
-Both use the same parent-chain walk as `ScrollToView`.
+Both use the same parent-chain walk from the widget to its nearest scrollable
+container.
 
 ---
 

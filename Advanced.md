@@ -701,6 +701,35 @@ header.
 
 ---
 
+## Window visibility, app identity, and settings
+
+Three APIs added in v0.80–v0.82 cover the app shell around the view:
+
+**Show and hide** — `w.Hide()` removes a window from the screen without
+destroying it, `w.Show()` brings it back raised and active, `w.IsVisible()`
+reports the state. Hide keeps the window registered, so with `ExitOnTrayRemoved`
+the app stays alive with no window showing — pair it with an `OnCloseRequest`
+hook that hides instead of closing. The system-tray example hides on close and
+re-shows from its menu item.
+
+**App manifest** — keep the app ID, name, version, build number, and icon in one
+`appinfo.toml` beside `main.go` instead of repeating buildapp flags per
+platform. The app embeds the same file and passes it as `WindowCfg.AppInfo`; the
+window takes its title, file-access ID, X11 `WM_CLASS`, and native menubar name
+from it (a value set in Go still wins). See `examples/app_manifest` and
+`docs/deployment.md` in the framework repo.
+
+**Settings store** — `gui.LoadSettings(w, &cfg)` / `gui.SaveSettings(w, cfg)`
+persist one JSON-encoded struct without choosing a file location. The key is the
+app ID from `WindowCfg.AppInfo` (both return `gui.ErrNoAppID` without one).
+`LoadSettings` decodes into a struct already filled with defaults, so new fields
+need no migration. Desktop and iOS write
+`os.UserConfigDir()/<app ID>/settings.json`, web uses `localStorage`, Android
+uses the app files directory, and `NewTestWindow` uses an in-memory store so
+tests never touch disk. See `examples/settings`.
+
+---
+
 ## Widget sound feedback
 
 `Button` and `Toggle` (and keyboard/drag paths across widgets) emit audio cues
@@ -761,19 +790,19 @@ breaks, abbreviations, and footnotes:
 t := gui.CurrentTheme()
 
 rt := gui.RichText{Runs: []gui.RichTextRun{
-    gui.RichRun("Normal text. ", t.N3),
-    gui.RichRun("Bold text. ", t.B3),
-    gui.RichRun("Italic text. ", t.I3),
+    gui.RichRun("Normal text. ", t.TextStyleBody),
+    gui.RichRun("Bold text. ", t.TextStyleBody.Bold()),
+    gui.RichRun("Italic text. ", t.TextStyleBody.Italic()),
     gui.RichBr(),
-    gui.RichLink("Click here", "https://example.com", t.N3),
-    gui.RichAbbr("HTML", "HyperText Markup Language", t.N3),
-    gui.RichFootnote("1", "A footnote", t.N3),
+    gui.RichLink("Click here", "https://example.com", t.TextStyleBody),
+    gui.RichAbbr("HTML", "HyperText Markup Language", t.TextStyleBody),
+    gui.RichFootnote("1", "A footnote", t.TextStyleBody),
 }}
 
 gui.RTF(gui.RtfCfg{
     RichText:      rt,
     Mode:          gui.TextModeWrap,
-    BaseTextStyle: &t.N3,
+    BaseTextStyle: &t.TextStyleBody,
     Sizing:        gui.FillFit,
 })
 ```

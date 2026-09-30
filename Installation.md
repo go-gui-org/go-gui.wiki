@@ -120,14 +120,21 @@ go run ./examples/showcase/
 
 `backend.Run(w)` automatically selects the native backend per platform — Metal
 on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. To force the portable
-OpenGL path, use the `gl` build tag. To target a specific backend explicitly:
+OpenGL path on Linux/Windows, use the `gl` build tag (macOS always uses Metal).
+To target a specific backend explicitly:
 
 ```go
 import "github.com/go-gui-org/go-gui/gui/backend/metal" // macOS, Metal
 import "github.com/go-gui-org/go-gui/gui/backend/gl"    // cross-platform, OpenGL
 import "github.com/go-gui-org/go-gui/gui/backend/web"   // WASM / browser
 import "github.com/go-gui-org/go-gui/gui/backend/ios"   // iOS, Metal + UIKit
+import "github.com/go-gui-org/go-gui/gui/backend/android" // Android
 ```
+
+Web pages with a strict Content-Security-Policy (no `'unsafe-eval'`) must load
+`gui/backend/web/gogui.js` with a `<script>` tag; without it triangle meshes
+fall back to a slow path. See [Native Platform Matrix](Native-Platform-Matrix)
+for per-backend feature support.
 
 For headless testing (CI, unit tests) no backend is needed at all — the injected
 backend interfaces are nil in tests, and all layout and widget logic runs

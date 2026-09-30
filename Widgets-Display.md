@@ -18,7 +18,7 @@ takes the theme default).
 ```go
 gui.Text(gui.TextCfg{
     Text:      "Hello, world!",
-    TextStyle: gui.CurrentTheme().B1,
+    TextStyle: gui.CurrentTheme().TextStyleBody,
 })
 ```
 
@@ -28,7 +28,7 @@ gui.Text(gui.TextCfg{
 gui.Text(gui.TextCfg{
     Text:      longParagraph,
     Mode:      gui.TextModeWrap,
-    TextStyle: gui.CurrentTheme().N3,
+    TextStyle: gui.CurrentTheme().TextStyleBody,
 })
 ```
 
@@ -64,15 +64,18 @@ gui.Text(gui.TextCfg{
 
 ### Typography tokens
 
-Themes expose several sets of text styles, each with six sizes (1 = largest, 6 =
-smallest):
+Themes expose text styles by purpose — see [Theming](Theming) for the full
+table:
 
-- **N1–N6** — neutral/UI text (labels, captions, helper text)
-- **B1–B6** — body text (readable content, descriptions)
-- **I1–I6** — italic, **BI1–BI6** — bold italic, **M1–M6** — monospace
-- **Icon1–Icon6** — icon glyph styles
+- **Display / Title / TitleSmall** — headings
+- **BodyLarge / Body / BodySmall** — readable content
+- **Caption / CaptionSmall** — helper text
+- **Code (+ Small/Tiny), Icon (XLarge → Tiny)** — monospace and icon glyphs
+- **Secondary / Label / Disabled / Placeholder** — de-emphasis roles
+- **Link / Error / Success / Warning** — purpose roles at body size
 
-Access them via `gui.CurrentTheme().N3` or `gui.CurrentTheme().B1`.
+Access them via `gui.CurrentTheme().TextStyleBody`. Face modifiers are methods:
+`.Bold()`, `.Italic()`, `.Regular()`.
 
 ---
 

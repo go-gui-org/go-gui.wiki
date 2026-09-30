@@ -38,8 +38,9 @@ func mainView(w *gui.Window) gui.View {
         HAlign: gui.HAlignCenter,
         VAlign: gui.VAlignMiddle,
         Content: []gui.View{
-            gui.Label("Hello GUI!", gui.CurrentTheme().B1),
-            gui.TextButton("click-btn", fmt.Sprintf("%d Clicks", app.Clicks),
+            gui.Label("Hello GUI!", gui.CurrentTheme().TextStyleDisplay),
+            gui.Label(fmt.Sprintf("%d Clicks", app.Clicks), gui.TextStyle{}),
+            gui.TextButton("Click Me",
                 func(ctx gui.EventCtx) {
                     gui.State[App](ctx.Window).Clicks++
                 }),
@@ -48,9 +49,9 @@ func mainView(w *gui.Window) gui.View {
 }
 ```
 
-This mirrors `examples/get_started/` (which adds a `TextButtonVariant` Reset
-button). `SimpleWindow`, `Label`, and `TextButton` are thin wrappers for the
-common case — the walkthrough below shows each alongside its full form.
+This mirrors `examples/get_started/`. `SimpleWindow`, `Label`, and `TextButton`
+are thin wrappers for the common case — the walkthrough below shows each
+alongside its full form.
 
 ---
 
@@ -159,35 +160,38 @@ width, fixed height).
 ### Label
 
 ```go
-gui.Label("Hello GUI!", gui.CurrentTheme().B1)
+gui.Label("Hello GUI!", gui.CurrentTheme().TextStyleDisplay)
 ```
 
 `Label` is the thin form of `Text` for the common case: a string and a style.
-`gui.CurrentTheme().B1` is the theme's first body text style. Theme typography
-tokens are named N1–N6 (neutral/UI) and B1–B6 (body), each in six sizes. Pass
-the zero `TextStyle` for the theme default; callers needing `Focusable`,
-`Sizing`, `Mode`, or the rest use `gui.Text(gui.TextCfg{...})` directly.
+`gui.CurrentTheme().TextStyleDisplay` is the theme's largest heading style (see
+[Theming](Theming) for the full role table). Pass the zero `TextStyle` for the
+theme default body text; callers needing `Focusable`, `Sizing`, `Mode`, or the
+rest use `gui.Text(gui.TextCfg{...})` directly.
 
 ### TextButton
 
 ```go
-gui.TextButton("click-btn", fmt.Sprintf("%d Clicks", app.Clicks),
+gui.TextButton(fmt.Sprintf("%d Clicks", app.Clicks),
     func(ctx gui.EventCtx) {
         gui.State[App](ctx.Window).Clicks++
     })
 ```
 
-`TextButton(id, label, onClick)` is the thin form of `Button` for one label on a
-clickable button. `TextButtonVariant(id, label, gui.ButtonPrimary, onClick)`
-adds a visual variant. Callers wanting icons, images, or complex layouts use
-`gui.Button(gui.ButtonCfg{...})` with `Content` children directly.
+`TextButton(label, onClick)` is the thin form of `Button` for one label on a
+clickable button. `TextButtonVariant(label, gui.ButtonPrimary, onClick)` adds a
+visual variant. Neither takes an ID — buttons that nobody names take an
+auto-generated one. Callers wanting icons, images, or complex layouts use
+`gui.Button(gui.ButtonCfg{...})` with `Content` children directly. A button
+named by code (`SetFocus`, `FindByID`, tests) becomes
+`Button(ButtonCfg{ID: id, ...})`.
 
 A few things to notice:
 
-**`ID`** — A non-empty string `ID` marks the button as keyboard-focusable.
-Buttons are focusable by default when `ID` is set. The framework uses the `ID`
-as the stable handle to track focus, scroll, and per-widget state across frames.
-This is the first introduction to go-gui's ID system — see
+**Identity** — Widgets take an auto-generated ID when `ID` is empty, so this
+button joins the tab order and keeps its state with no ID at all. Set an
+explicit ID when code names the widget or when a same-kind sibling can appear
+before it. This is the first introduction to go-gui's ID system — see
 [Focus and Scrolling](Focus-and-Scrolling) for the full explanation.
 
 **`Content`** — Full-form buttons contain arbitrary `View` children. A button is
@@ -223,14 +227,14 @@ tree each time.
 
 ## Next steps
 
-The `examples/` directory contains 65 runnable applications. A good sequence:
+The `examples/` directory contains 69 runnable applications. A good sequence:
 
-| Example                 | What to look at                                            |
-| ----------------------- | ---------------------------------------------------------- |
-| `examples/get_started/` | This walkthrough (plus a `TextButtonVariant` Reset button) |
-| `examples/todo/`        | A realistic app: list state, input, conditional rendering  |
-| `examples/calculator/`  | Keyboard handling, custom button layouts                   |
-| `examples/showcase/`    | Interactive reference for every widget in the framework    |
+| Example                 | What to look at                                           |
+| ----------------------- | --------------------------------------------------------- |
+| `examples/get_started/` | This walkthrough                                          |
+| `examples/todo/`        | A realistic app: list state, input, conditional rendering |
+| `examples/calculator/`  | Keyboard handling, custom button layouts                  |
+| `examples/showcase/`    | Interactive reference for every widget in the framework   |
 
 Run the showcase and explore — every demo has a documentation button in the
 upper-right corner that explains the widget and its configuration.

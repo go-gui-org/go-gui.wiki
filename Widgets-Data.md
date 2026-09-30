@@ -47,6 +47,12 @@ Feature summary:
 - Export to CSV, TSV, XLSX, PDF
 - Async data sources
 
+The grid takes focus by default like every other input control;
+`FocusDisabled: true` opts out. `DataGridCfg.ID` is required. Selected rows fill
+from `ColorsRow.Selected` (hover derives one lightness step from it); sort and
+filter values construct with the `GridSortAsc`, `GridSortDir`, and `GridFilter`
+aliases.
+
 ```go
 datagrid.New(w, datagrid.DataGridCfg{
     ID:    "orders",
@@ -620,9 +626,11 @@ gui.Form(gui.FormCfg{
         login(e.Values["email"], e.Values["password"])
     },
     ErrorSlot: func(fieldID string, issues []gui.FormIssue) gui.View {
+        errStyle := gui.CurrentTheme().TextStyleError // status role, AA on body fills
+        errStyle.Size = 12
         return gui.Text(gui.TextCfg{
             Text:      issues[0].Msg,
-            TextStyle: gui.CurrentTheme().ColorError.Style(12),
+            TextStyle: errStyle,
         })
     },
 })

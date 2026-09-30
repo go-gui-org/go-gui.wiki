@@ -41,44 +41,53 @@ type Event struct {
     Type         EventType
     FilePath     string   // EventFileDropped
     FrameCount   uint64
+    KeyRepeat    bool     // key auto-repeat
+    ScrollPrecise bool    // high-resolution scroll device
+    WindowWidth  float32  // EventResized
+    WindowHeight float32  // EventResized
+    SoftKeyboardInset float32 // EventSoftKeyboard: keyboard height in px
 
     // Propagation
     IsHandled bool
 }
 ```
 
+`TouchPoint` is `{Identifier, PosX, PosY, ToolType, Changed}`. IME events carry
+`IMEText`/`IMEStart`/`IMELength`; every event carries its `WindowID`.
+
 ---
 
 ## Event types
 
-| Constant                | When it fires                                    |
-| ----------------------- | ------------------------------------------------ |
-| `EventKeyDown`          | Key pressed (repeats while held)                 |
-| `EventKeyUp`            | Key released                                     |
-| `EventChar`             | Printable character typed (after OS key mapping) |
-| `EventMouseDown`        | Mouse button pressed                             |
-| `EventMouseUp`          | Mouse button released                            |
-| `EventMouseMove`        | Cursor moved                                     |
-| `EventMouseScroll`      | Mouse wheel or trackpad scroll                   |
-| `EventMouseEnter`       | Cursor entered a shape's bounds                  |
-| `EventMouseLeave`       | Cursor left a shape's bounds                     |
-| `EventTouchesBegan`     | Touch contact started                            |
-| `EventTouchesMoved`     | Touch contact moved                              |
-| `EventTouchesEnded`     | Touch contact lifted                             |
-| `EventTouchesCancelled` | Touch contact canceled by the system             |
-| `EventGesture`          | Recognized gesture (tap, pan, pinch, and more)   |
-| `EventResized`          | Window resized                                   |
-| `EventIconified`        | Window minimized                                 |
-| `EventRestored`         | Window restored from minimized                   |
-| `EventFocused`          | Window gained focus                              |
-| `EventUnfocused`        | Window lost focus                                |
-| `EventSuspended`        | App suspended (mobile)                           |
-| `EventResumed`          | App resumed (mobile)                             |
-| `EventQuitRequested`    | OS requested app quit                            |
-| `EventFileDropped`      | File dragged onto the window                     |
-| `EventClipboardPasted`  | Clipboard paste                                  |
-| `EventIMEComposition`   | IME composition update (preedit, commit)         |
-| `EventScrollBegan`      | Trackpad scroll phase began (zero-delta)         |
+| Constant                | When it fires                                             |
+| ----------------------- | --------------------------------------------------------- |
+| `EventKeyDown`          | Key pressed (repeats while held)                          |
+| `EventKeyUp`            | Key released                                              |
+| `EventChar`             | Printable character typed (after OS key mapping)          |
+| `EventMouseDown`        | Mouse button pressed                                      |
+| `EventMouseUp`          | Mouse button released                                     |
+| `EventMouseMove`        | Cursor moved                                              |
+| `EventMouseScroll`      | Mouse wheel or trackpad scroll                            |
+| `EventMouseEnter`       | Cursor entered a shape's bounds                           |
+| `EventMouseLeave`       | Cursor left a shape's bounds                              |
+| `EventTouchesBegan`     | Touch contact started                                     |
+| `EventTouchesMoved`     | Touch contact moved                                       |
+| `EventTouchesEnded`     | Touch contact lifted                                      |
+| `EventTouchesCancelled` | Touch contact canceled by the system                      |
+| `EventGesture`          | Recognized gesture (tap, pan, pinch, and more)            |
+| `EventResized`          | Window resized                                            |
+| `EventIconified`        | Window minimized                                          |
+| `EventRestored`         | Window restored from minimized                            |
+| `EventFocused`          | Window gained focus                                       |
+| `EventUnfocused`        | Window lost focus                                         |
+| `EventSuspended`        | App suspended (mobile)                                    |
+| `EventResumed`          | App resumed (mobile)                                      |
+| `EventQuitRequested`    | OS requested app quit                                     |
+| `EventFileDropped`      | File dragged onto the window                              |
+| `EventClipboardPasted`  | Clipboard paste                                           |
+| `EventIMEComposition`   | IME composition update (preedit, commit)                  |
+| `EventScrollBegan`      | Trackpad scroll phase began (zero-delta)                  |
+| `EventSoftKeyboard`     | Soft keyboard shown/hidden; height in `SoftKeyboardInset` |
 
 ---
 
@@ -98,13 +107,18 @@ Mouse click at (x, y)
   → a handler that calls ctx.Consume() stops the event
 ```
 
-There is no `OnMouseDown` callback. A mouse press dispatches to `OnClick` when
-the button is released inside the shape.
+`OnMouseDown` fires on press; a mouse press dispatches to `OnClick` when the
+button is released inside the shape. Left-click-only widgets (`Button`,
+`Toggle`, `Radio`, `Switch`, `Select`/`Combobox` triggers, and plain containers
+without `OnAnyClick`) ignore right and middle clicks. Space presses a focused
+`ClickOnSpace` widget on key down and clicks it on key up (Enter clicks on key
+down); `OnAnyClick` fires for any button.
 
 **Keyboard events** (EventKeyDown, EventChar) route to the currently focused
-element. Focus is tracked by widget `ID`s — twenty input Cfgs are focusable by
-default when `ID` is set (`FocusDisabled: true` opts out); everything else opts
-in with `Focusable: true`. See [Focus and Scrolling](Focus-and-Scrolling).
+element. Focus is tracked by widget `ID`s — input Cfgs are focusable by default
+with auto-generated IDs when `ID` is empty (`FocusDisabled: true` opts out);
+everything else opts in with `Focusable: true`. See
+[Focus and Scrolling](Focus-and-Scrolling).
 
 **Scroll events** route to the innermost `Scrollable` container whose bounds
 contain the cursor. A handler that does not consume the event lets it cascade to
@@ -158,23 +172,33 @@ last:
 
 The callbacks a shape can receive:
 
-| Callback        | Trigger                                        |
-| --------------- | ---------------------------------------------- |
-| `OnClick`       | Mouse button released inside the shape         |
-| `OnChar`        | Printable character while the shape is focused |
-| `OnMouseUp`     | Mouse button released                          |
-| `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate)   |
-| `OnFileDrop`    | File dropped onto the window                   |
-| `OnKeyDown`     | Key pressed while the shape is focused         |
-| `OnKeyUp`       | Key released while the shape is focused        |
-| `OnMouseMove`   | Cursor moved over the shape                    |
-| `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape  |
-| `OnHover`       | Cursor entered or left the shape               |
-| `OnMouseLeave`  | Cursor left the shape                          |
-| `OnIMECommit`   | IME commit — carries the text                  |
-| `OnScroll`      | The shape scrolled — `ctx.Event` is nil        |
-| `AmendLayout`   | After layout arrangement — `ctx.Event` is nil  |
-| `OnDraw`        | Custom drawing — takes `*gui.DrawContext`      |
+| Callback        | Trigger                                                                |
+| --------------- | ---------------------------------------------------------------------- |
+| `OnClick`       | Mouse button released inside the shape (left-only unless `OnAnyClick`) |
+| `OnAnyClick`    | Click with any mouse button                                            |
+| `OnMouseDown`   | Mouse button pressed over the shape                                    |
+| `OnChar`        | Printable character while the shape is focused                         |
+| `OnMouseUp`     | Mouse button released                                                  |
+| `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate)                           |
+| `OnFileDrop`    | File dropped onto the window                                           |
+| `OnKeyDown`     | Key pressed while the shape is focused                                 |
+| `OnKeyUp`       | Key released while the shape is focused                                |
+| `OnMouseMove`   | Cursor moved over the shape                                            |
+| `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape (no `Scrollable` needed) |
+| `OnScroll`      | The shape scrolled — `ctx.Event` is nil (needs `Scrollable`)           |
+| `OnHover`       | Cursor entered or left the shape                                       |
+| `OnMouseLeave`  | Cursor left the shape                                                  |
+| `OnIMECommit`   | IME commit — carries the text                                          |
+| `AmendLayout`   | After layout arrangement — `ctx.Event` is nil                          |
+| `OnDraw`        | Custom drawing — takes `*gui.DrawContext`                              |
+
+Custom looks read live state without a named view type:
+`gui.Interactive(id, func(gui.InteractionState) gui.View)` passes `Hovered`,
+`Pressed`, `Armed`, `Focused`, and `FocusWithin` (true when a descendant holds
+focus — for wrappers around an `Input`). Keyboard-activatable roots also set
+`ClickOnSpace` / `ClickOnEnter`. `gui.ViewFunc(func(w) View)` defers subtree
+construction to layout-generation time so it sees live state. See
+`examples/custom_controls/`.
 
 Not every callback takes `EventCtx`. Callbacks that fire without an event keep
 their `*gui.Window`: `OnInit`, `OnCloseRequest`, dialog callbacks (`OnOkYes`,
@@ -225,7 +249,7 @@ also handles the event. `TestUnconsumedEvents` sweeps a whole window for them in
 tests:
 
 ```go
-w := gui.NewTestWindow(gui.WindowCfg{State: &App{}})
+w := gui.NewTestWindow(t, gui.WindowCfg{State: &App{}})
 w.TestRender(mainView)
 for _, f := range w.TestUnconsumedEvents() {
     t.Log(f)

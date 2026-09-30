@@ -5,8 +5,11 @@ factory returns `*Layout`, which satisfies the `View` interface. Widgets compose
 freely — a button can contain an icon, a row, or a whole sub-layout.
 
 All numeric config fields use `Opt[T]`: a zero value inherits the theme default.
-Pass `gui.SomeF(v)` (or `gui.SomeP(...)` for padding) to override selectively.
-For more on this pattern see [Architecture](Architecture).
+Pass `gui.SomeF(v)` to override selectively; build padding with `gui.PadAll`,
+`gui.PadVH`, `gui.NewPadding`, or `gui.PaddingNone`. Spacing, radius, and border
+widths use theme-following roles (`gui.SpacingMedium`, `gui.RadiusMedium`,
+`gui.BorderThin`) — see [Theming](Theming). For more on this pattern see
+[Architecture](Architecture).
 
 Thin wrappers cover the common cases: `gui.SimpleWindow` for window setup,
 `gui.Label` for `Text`, `gui.TextButton` / `gui.TextButtonVariant` for `Button`,
@@ -31,11 +34,12 @@ activates directly.
 | Button       | `Button(ButtonCfg)`             | Clickable container — holds arbitrary child views                  |
 | Input        | `Input(InputCfg)`               | Single-line text field; password, phone, expiry masking, multiline |
 | NumericInput | `NumericInput(NumericInputCfg)` | Numeric field with locale, currency/percent modes, min/max         |
-| Slider       | `Slider(SliderCfg)`             | Min/max range picker                                               |
+| Slider       | `Slider(SliderCfg)`             | Min/max range picker (custom `Look` supported)                     |
 | InputDate    | `InputDate(InputDateCfg)`       | Typed date field with embedded picker                              |
 | ColorPicker  | `ColorPicker(ColorPickerCfg)`   | RGBA color picker with optional HSV view                           |
 | Form         | `Form(FormCfg)`                 | Labelled fields with built-in validation                           |
 | ThemePicker  | `ThemePicker(ThemePickerCfg)`   | Runtime theme switcher                                             |
+| InputGroup   | `InputGroup(InputGroupCfg)`     | Joined Input/Select/Button/text segments, one border               |
 
 → [Input widgets in depth](Widgets-Input)
 
@@ -45,16 +49,17 @@ activates directly.
 
 Controls for choosing one or more values from a set.
 
-| Widget           | Factory                                 | Description                      |
-| ---------------- | --------------------------------------- | -------------------------------- |
-| Toggle           | `Toggle(ToggleCfg)`                     | Latching toggle button           |
-| Checkbox         | `Checkbox(ToggleCfg)`                   | Boolean checkbox                 |
-| Switch           | `Switch(SwitchCfg)`                     | On/off toggle switch             |
-| Radio            | `Radio(RadioCfg)`                       | Single-choice radio button       |
-| RadioButtonGroup | `RadioButtonGroup(RadioButtonGroupCfg)` | Coordinated radio group          |
-| Select           | `Select(SelectCfg)`                     | Single or multi-select dropdown  |
-| Combobox         | `Combobox(ComboboxCfg)`                 | Editable dropdown with typeahead |
-| ListBox          | `ListBox(ListBoxCfg)`                   | Virtualized list, reorderable    |
+| Widget           | Factory                                 | Description                                                        |
+| ---------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| Toggle           | `Toggle(ToggleCfg)`                     | Latching toggle button                                             |
+| Checkbox         | `Checkbox(ToggleCfg)`                   | Boolean checkbox                                                   |
+| Switch           | `Switch(SwitchCfg)`                     | On/off toggle switch                                               |
+| Radio            | `Radio(RadioCfg)`                       | Single-choice radio button                                         |
+| RadioButtonGroup | `RadioButtonGroup(RadioButtonGroupCfg)` | Coordinated radio group                                            |
+| SegmentedControl | `SegmentedControl(SegmentedControlCfg)` | Compact 2–6 option track, one tab stop                             |
+| Select           | `Select(SelectCfg)`                     | Single or multi-select dropdown (`Items` or label/value `Options`) |
+| Combobox         | `Combobox(ComboboxCfg)`                 | Editable dropdown with typeahead                                   |
+| ListBox          | `ListBox(ListBoxCfg)`                   | Virtualized list, reorderable                                      |
 
 → [Selection widgets in depth](Widgets-Selection)
 
@@ -73,6 +78,7 @@ Read-only content rendering.
 | RTF        | `RTF(RtfCfg)`               | Rendered RTF                                                   |
 | Badge      | `Badge(BadgeCfg)`           | Notification count badge                                       |
 | DrawCanvas | `DrawCanvas(DrawCanvasCfg)` | Custom-draw surface (shapes, text, images)                     |
+| Rectangle  | `Rectangle(RectangleCfg)`   | Styled rectangle (gradient, shadow, shader)                    |
 
 → [Display widgets in depth](Widgets-Display)
 
@@ -85,7 +91,7 @@ Structured data views.
 | Widget           | Factory                                 | Description                                                      |
 | ---------------- | --------------------------------------- | ---------------------------------------------------------------- |
 | Table            | `Table(TableCfg)`                       | Static, sortable data table                                      |
-| DataGrid         | `w.DataGrid(DataGridCfg)`               | Virtualized grid with sorting, filtering, inline editing, export |
+| DataGrid         | `datagrid.New(w, DataGridCfg)`          | Virtualized grid with sorting, filtering, inline editing, export |
 | Tree             | `Tree(TreeCfg)`                         | Hierarchical tree view with lazy-load support                    |
 | DatePicker       | `DatePicker(DatePickerCfg)`             | Calendar date picker; single or multi-select                     |
 | DatePickerRoller | `DatePickerRoller(DatePickerRollerCfg)` | Drum-style date roller                                           |
@@ -116,13 +122,17 @@ Structural navigation controls.
 
 Status indicators, notifications, and overlays.
 
-| Widget      | Factory                          | Description                               |
-| ----------- | -------------------------------- | ----------------------------------------- |
-| ProgressBar | `ProgressBar(ProgressBarCfg)`    | Determinate or indeterminate progress bar |
-| Pulsar      | `Pulsar(PulsarCfg)`              | Animated icon pulse for loading states    |
-| Toast       | `w.Toast(ToastCfg)`              | Transient notification                    |
-| Dialog      | `w.Dialog(DialogCfg)`            | Modal dialog                              |
-| WithTooltip | `WithTooltip(w, WithTooltipCfg)` | Hover tooltip wrapper                     |
+| Widget      | Factory                          | Description                                             |
+| ----------- | -------------------------------- | ------------------------------------------------------- |
+| ProgressBar | `ProgressBar(ProgressBarCfg)`    | Determinate or indeterminate progress bar               |
+| Pulsar      | `Pulsar(PulsarCfg)`              | Animated icon pulse for loading states                  |
+| ThinkingOrb | `ThinkingOrb(ThinkingOrbCfg)`    | Nine dotted 3D AI loading states (+ `ThinkingOrbLabel`) |
+| SvgSpinner  | `SvgSpinner(SvgSpinnerCfg)`      | 106 built-in animated SVG spinners                      |
+| MathSpinner | `MathSpinner(MathSpinnerCfg)`    | Parametric-curve animated spinner                       |
+| Skeleton    | `Skeleton(SkeletonCfg)`          | Shimmer loading placeholder                             |
+| Toast       | `w.Toast(ToastCfg)`              | Transient notification                                  |
+| Dialog      | `w.Dialog(DialogCfg)`            | Modal dialog (`CustomView` for live bodies)             |
+| WithTooltip | `WithTooltip(w, WithTooltipCfg)` | Hover tooltip wrapper                                   |
 
 → [Feedback widgets in depth](Widgets-Feedback)
 
@@ -132,18 +142,18 @@ Status indicators, notifications, and overlays.
 
 See [Layouts](Layouts) for the full layout system documentation.
 
-| Container     | Factory                           | Description                      |
-| ------------- | --------------------------------- | -------------------------------- |
-| Row           | `Row(ContainerCfg)`               | Horizontal flex container        |
-| Column        | `Column(ContainerCfg)`            | Vertical flex container          |
-| Wrap          | `Wrap(ContainerCfg)`              | Flow-wrap container              |
-| Canvas        | `Canvas(ContainerCfg)`            | Absolute-position canvas         |
-| Circle        | `Circle(ContainerCfg)`            | Circular clipping container      |
-| Rectangle     | `Rectangle(RectangleCfg)`         | Styled rectangle                 |
-| ExpandPanel   | `ExpandPanel(ExpandPanelCfg)`     | Collapsible accordion section    |
-| Splitter      | `Splitter(SplitterCfg)`           | Resizable two-pane split         |
-| DockLayout    | `DockLayout(DockCfg)`             | Drag-and-drop dock areas         |
-| OverflowPanel | `OverflowPanel(OverflowPanelCfg)` | Overflowing children with scroll |
-| RotatedBox    | `RotatedBox(RotatedBoxCfg)`       | Quarter-turn rotation            |
+| Container     | Factory                              | Description                      |
+| ------------- | ------------------------------------ | -------------------------------- |
+| Row           | `Row(ContainerCfg)`                  | Horizontal flex container        |
+| Column        | `Column(ContainerCfg)`               | Vertical flex container          |
+| Wrap          | `Wrap(ContainerCfg)`                 | Flow-wrap container              |
+| Canvas        | `Canvas(ContainerCfg)`               | Absolute-position canvas         |
+| Circle        | `Circle(ContainerCfg)`               | Circular clipping container      |
+| Rectangle     | `Rectangle(RectangleCfg)`            | Styled rectangle                 |
+| ExpandPanel   | `ExpandPanel(ExpandPanelCfg)`        | Collapsible accordion section    |
+| Splitter      | `Splitter(SplitterCfg)`              | Resizable two-pane split         |
+| DockLayout    | `DockLayout(DockCfg)`                | Drag-and-drop dock areas         |
+| OverflowPanel | `OverflowPanel(w, OverflowPanelCfg)` | Overflowing children with scroll |
+| RotatedBox    | `RotatedBox(RotatedBoxCfg)`          | Quarter-turn rotation            |
 
 → [Layouts in depth](Layouts)

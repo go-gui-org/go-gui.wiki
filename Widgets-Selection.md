@@ -97,6 +97,30 @@ single widget when you want horizontal button-style radio controls.
 
 ---
 
+## SegmentedControl
+
+`gui.SegmentedControl(gui.SegmentedControlCfg{...})` shows a row of segments in
+one shared track with one segment selected — a compact choice of two to six
+short options such as a view mode or time range (v0.80):
+
+```go
+gui.SegmentedControl(gui.SegmentedControlCfg{
+    ID:    "view-mode",
+    Value: app.ViewMode,
+    Items: []string{"List", "Grid", "Map"},
+    OnSelect: func(value string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).ViewMode = value
+    },
+})
+```
+
+The API mirrors `RadioButtonGroupCfg` (`Value`, `Items`, `Options`, `OnSelect`).
+The control is one tab stop: arrow keys and Home/End move the selection and skip
+disabled segments. It is as high as an `Input`, so the two share a row.
+`Sizing: FillFit` gives the segments equal widths.
+
+---
+
 ## Select
 
 `gui.Select(gui.SelectCfg{...})` is a dropdown that supports single and
@@ -108,7 +132,7 @@ gui.Select(gui.SelectCfg{
     ID:          "language",
     Placeholder: "Pick a language",
     Selected:    app.Language,
-    Options:     []string{"Go", "Rust", "Zig", "C", "Python"},
+    Items:       []string{"Go", "Rust", "Zig", "C", "Python"},
     OnSelect: func(sel []string, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).Language = sel
     },
@@ -120,15 +144,31 @@ gui.Select(gui.SelectCfg{
     Placeholder:    "Pick tags",
     Selected:       app.Tags,
     SelectMultiple: true,
-    Options:        []string{"backend", "frontend", "mobile", "data"},
+    Items:          []string{"backend", "frontend", "mobile", "data"},
     OnSelect: func(sel []string, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).Tags = sel
+    },
+})
+
+// Label/value pairs — stable key in state, friendly text on screen
+gui.Select(gui.SelectCfg{
+    ID:       "stack",
+    Selected: app.Stack,
+    Options: []gui.SelectOption{
+        gui.NewSelectOption("TypeScript (Node.js)", "typescript_node"),
+        gui.NewSelectSubheading("Other"),
+        gui.NewSelectOption("Go", "go"),
+    },
+    OnSelect: func(sel []string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Stack = sel
     },
 })
 ```
 
 `Selected` is `[]string` in both cases. For single-select, the slice has at most
-one element.
+one element. `Items` is the shorthand where each string is both label and value;
+`Options` carries `Label`/`Value` pairs (`Selected`, `Value`, and `OnSelect` all
+carry the value). `Items` wins when both are set.
 
 ---
 
@@ -139,14 +179,17 @@ The user can type to filter options or enter a value not in the list.
 
 ```go
 gui.Combobox(gui.ComboboxCfg{
-    ID:       "city",
-    Text:     app.City,
-    Options: []string{"New York", "London", "Tokyo", "Sydney"},
+    ID:    "city",
+    Text:  app.City,
+    Items: []string{"New York", "London", "Tokyo", "Sydney"},
     OnSelect: func(value string, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).City = value
     },
 })
 ```
+
+Like `Select`, a Combobox takes `Items` for plain strings or `Options` for
+`Label`/`Value` pairs (`gui.NewSelectOption`). A Combobox has no subheadings.
 
 The label clips so the dropdown arrow stays inside the field, and the dropdown
 scrolls unconditionally.

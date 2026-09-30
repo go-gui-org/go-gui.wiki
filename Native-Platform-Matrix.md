@@ -16,7 +16,7 @@ stub/unavailable.
 | Print dialog   |       ✓       |     ✓⁴     |      ✓⁵      |     ✓⁶     |    ✗    |  ✗  |
 | Notifications  |      ✓⁷       |     ✓⁸     |      ✓⁹      |    ✓¹⁰     |    ✓    |  ✗  |
 | A11y tree sync |      ✓¹¹      |    ✓¹²     |      ✗       |    ✓¹³     |    ✓    |  ✗  |
-| IME input      |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    |  ✗  |
+| IME input      |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    | ✓²⁰ |
 | Native menubar |      ✓¹⁴      |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
 | System tray    |      ✓¹⁵      |    ✓¹⁶     |     ✓¹⁶      |     ✗      |    ✗    |  ✗  |
 | Spell check    |      ✓¹⁷      |    ✓¹⁸     |      ✗       |     ✗      |    ✗    |  ✗  |
@@ -32,7 +32,9 @@ suggested filename.
 ⁶ Web: renders canvas to PNG in hidden iframe, calls `window.print()`.  
 ⁷ macOS: `osascript` display notification.  
 ⁸ Linux: `notify-send` via D-Bus.  
-⁹ Windows: PowerShell `System.Windows.Forms.NotifyIcon` balloon tip.  
+⁹ Windows: native WinRT notifications bound to the source executable (no
+PowerShell, no temp tray icons); registration reuses developer identities across
+`go run` builds.  
 ¹⁰ Web: `Notification` API with permission request.  
 ¹¹ macOS: NSAccessibility protocol via C bridge (VoiceOver).  
 ¹² Linux: AT-SPI D-Bus via `atspi` bridge.  
@@ -45,7 +47,10 @@ concept.
 (`sni` package).  
 ¹⁷ macOS: NSSpellChecker via C bridge.  
 ¹⁸ Linux requires `hunspell` build tag and `libhunspell-dev` at build time.  
-¹⁹ iOS validates URI scheme but returns "not implemented".
+¹⁹ iOS validates URI scheme but returns "not implemented". ²⁰ iOS text input and
+soft keyboard ship since v0.81: tapped fields open the `Keyboard` kind asked
+for, hardware keyboards type (arrows, Tab, Escape, ⌘ shortcuts). Autocorrect
+off, marked text (CJK conversion) not yet supported, clipboard not wired.
 
 ## Dialogs
 
@@ -80,7 +85,7 @@ suggested filename.
 
 ¹ macOS: `osascript` display notification.  
 ² Linux: `notify-send` via D-Bus.  
-³ Windows: PowerShell `System.Windows.Forms.NotifyIcon` balloon tip.  
+³ Windows: native WinRT notifications bound to the source executable.  
 ⁴ Web: `Notification` API with permission request.
 
 ## Accessibility
@@ -98,13 +103,20 @@ Windows lacks both UIA and AT-SPI bridges — a11y is not functional there.
 
 ## IME / Text Input
 
-| Feature     | macOS (Metal) | Linux (GL) | Windows (GL) | Web (WASM) | Android | iOS |
-| ----------- | :-----------: | :--------: | :----------: | :--------: | :-----: | :-: |
-| Start/Stop  |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    |  ✗  |
-| Cursor rect |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    |  ✗  |
+| Feature                                           | macOS (Metal) | Linux (GL) | Windows (GL) | Web (WASM) | Android | iOS |
+| ------------------------------------------------- | :-----------: | :--------: | :----------: | :--------: | :-----: | :-: |
+| Start/Stop                                        |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    |  ✓  |
+| Cursor rect                                       |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    |  ✓  |
+| Soft keyboard (`Keyboard` kind, show/hide, inset) |   ✗ (no-op)   | ✗ (no-op)  |  ✗ (no-op)   |     ✓      |    ✓    | ✓¹  |
 
 macOS: native IME via AppKit. Linux/Windows: native IME via platform input APIs.
-Android: native Kotlin bridge. Web: hidden `<input>` element.
+Android: native Kotlin bridge. Web: hidden `<input>` element. iOS: UIKit soft
+keyboard; hardware keyboards type. Desktop backends ignore the soft-keyboard
+API. The framework moves no layout for the keyboard — read
+`Window.SoftKeyboardInset` (`EventSoftKeyboard`) and adjust your own layout.
+
+¹ iOS: autocorrect off, no marked-text (CJK) conversion yet, clipboard not
+wired.
 
 ## Native Menubar
 
