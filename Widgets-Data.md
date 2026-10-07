@@ -11,22 +11,32 @@ table uses the same resources as a ten-row one.
 `gui.Table(gui.TableCfg{...})` renders a static data table. It is the right
 choice for smaller datasets where every row is always visible.
 
+Set `RawData` for plain string data. The first row is the header:
+
 ```go
 gui.Table(gui.TableCfg{
     ID: "results",
-    Columns: []gui.TableColumnCfg{
-        {Header: "Name",  Field: "name",  Width: 200},
-        {Header: "Score", Field: "score", Width: 80, Align: gui.HAlignRight},
-        {Header: "Date",  Field: "date",  Width: 120},
+    RawData: [][]string{
+        {"Name", "Score", "Date"},
+        {"Alice", "95", "2026-01-04"},
+        {"Bob", "87", "2026-01-05"},
     },
-    Rows: app.TableRows,  // []map[string]string
+    ColumnAlignments: []gui.HorizontalAlign{
+        gui.HAlignStart, gui.HAlignEnd, gui.HAlignStart,
+    },
     Sizing: gui.FillFit,
 })
 ```
 
-Columns are sortable by default. Click a header to toggle ascending/descending
-order. Note `TableCfg.SizeBorder` is a plain `float32` applied as-is (`0` = no
-borders) — unlike other widgets where it is `Opt[float32]`.
+For per-cell control (alignment, text style, rich text, click handlers), set
+`Data` to `[]gui.TableRowCfg`. Each row holds `[]gui.TableCellCfg`; mark header
+cells with `HeadCell: true`. When `RawData` is set, `Data` is ignored.
+`gui.TableCfgFromData([][]string)` builds a `TableCfg` from string rows.
+
+Column widths are measured from the content. `ColumnWidthDefault` and
+`ColumnWidthMin` bound them. The table has no column sort; use DataGrid for
+sorting. `TableCfg.SizeBorder` is a plain `float32` applied as-is (`0` = no
+borders), unlike other widgets where it is a `gui.Border`.
 
 ---
 
