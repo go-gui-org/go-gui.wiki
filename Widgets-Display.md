@@ -81,17 +81,27 @@ Access them via `gui.CurrentTheme().TextStyleBody`. Face modifiers are methods:
 
 ## Image
 
-`gui.Image(gui.ImageCfg{...})` renders a raster image loaded from a file or byte
-slice.
+`gui.Image(gui.ImageCfg{...})` draws a PNG, JPEG or GIF image. `Src` names where
+the pixels come from.
 
 ```go
 gui.Image(gui.ImageCfg{
-    Path:   "assets/logo.png",
+    Src:    "assets/logo.png",
     Width:  120,
     Height: 120,
-    Sizing: gui.FixedFixed,
 })
 ```
+
+| Pixels from                  | Set                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| A file (native backends)     | `Src` to its path                                                                                                                      |
+| A web server                 | `Src` to an `https://` URL; it downloads in the background                                                                             |
+| Bytes in memory (`go:embed`) | `Src` to the result of `gui.RegisterEncodedImage(key, data)`, once. It stays until `gui.DropImage(key)`, which also frees the GPU copy |
+| Pixels your code generates   | `Src` to the result of `gui.UseImage(key, w, h, pix)`, called while building each frame                                                |
+| Pixels that change (video)   | `Surface` to a `*gui.PixelSurface` instead of `Src`                                                                                    |
+
+The showcase Image guide (`examples/showcase/docs/widget_image.md`) explains
+what each source asks of the app.
 
 ---
 
@@ -104,10 +114,10 @@ disabled).
 
 ```go
 gui.Svg(gui.SvgCfg{
-    Path:   "assets/icon.svg",
-    Width:  48,
-    Height: 48,
-    Sizing: gui.FixedFixed,
+    FileName: "assets/icon.svg",
+    Width:    48,
+    Height:   48,
+    Sizing:   gui.FixedFixed,
 })
 ```
 
@@ -158,19 +168,27 @@ gui.RTF(gui.RtfCfg{
 
 ## Badge
 
-`gui.Badge(gui.BadgeCfg{...})` renders a small count indicator typically
-overlaid on another widget (an icon or avatar).
+`gui.Badge(gui.BadgeCfg{...})` renders a small pill with a count or status
+label, or a plain dot. Place it next to the widget it belongs to.
 
 ```go
-gui.Badge(gui.BadgeCfg{
-    Count: app.UnreadCount,
+gui.Row(gui.ContainerCfg{
+    Spacing:    gui.SpacingSmall,
+    SizeBorder: gui.NoBorder,
     Content: []gui.View{
-        gui.Svg(gui.SvgCfg{Path: "assets/bell.svg", Width: 24, Height: 24}),
+        gui.Svg(gui.SvgCfg{FileName: "assets/bell.svg", Width: 24, Height: 24}),
+        gui.Badge(gui.BadgeCfg{
+            Label:   strconv.Itoa(app.UnreadCount),
+            Max:     99,
+            Variant: gui.BadgeError,
+        }),
     },
 })
 ```
 
-The badge floats in the top-right corner of its `Content` children.
+`Max` caps a numeric label: `150` with `Max: 99` shows `99+`. `Dot: true` draws
+a dot instead of text. The variants are `BadgeDefault`, `BadgeInfo`,
+`BadgeSuccess`, `BadgeWarning` and `BadgeError`.
 
 ---
 
@@ -246,5 +264,5 @@ if err := gui.ValidateImagePath(userFile); err != nil {
     w.Notify("Invalid image", err.Error())
     return
 }
-img := gui.Image(gui.ImageCfg{Path: userFile, Width: 128, Height: 128})
+img := gui.Image(gui.ImageCfg{Src: userFile, Width: 128, Height: 128})
 ```
