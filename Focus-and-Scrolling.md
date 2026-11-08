@@ -109,6 +109,7 @@ ignored.
 | `w.ScrollVerticalTo(id, offset)`       | Scroll to `offset` (negative value, 0 = top)  |
 | `w.ScrollVerticalToSmooth(id, offset)` | Smoothly animated scroll to `offset`          |
 | `w.ScrollVerticalToPct(id, pct)`       | Scroll to percentage; 0.0 = top, 1.0 = bottom |
+| `w.ScrollVerticalBy(id, delta)`        | Scroll by `delta` pixels from where it is     |
 | `w.ScrollVerticalOffset(id)`           | Read current vertical offset in pixels        |
 | `w.ScrollVerticalPct(id)`              | Read current vertical position as percentage  |
 
@@ -119,14 +120,16 @@ ignored.
 | `w.ScrollHorizontalTo(id, offset)`       | Scroll to `offset` (negative, 0 = left)        |
 | `w.ScrollHorizontalToSmooth(id, offset)` | Smoothly animated scroll to `offset`           |
 | `w.ScrollHorizontalToPct(id, pct)`       | Scroll to percentage; 0.0 = left, 1.0 = right  |
+| `w.ScrollHorizontalBy(id, delta)`        | Scroll by `delta` pixels from where it is      |
 | `w.ScrollHorizontalOffset(id)`           | Read current horizontal offset in pixels       |
 | `w.ScrollHorizontalPct(id)`              | Read current horizontal position as percentage |
 
-To scroll by a delta, read the offset and write it back:
-
 ```go
-w.ScrollVerticalTo("log-panel", w.ScrollVerticalOffset("log-panel")-50)
+w.ScrollVerticalBy("log-panel", -50)
 ```
+
+`w.ScrollToView(id)` scrolls the enclosing containers so that the widget with
+`id` is visible.
 
 Related helpers: `ScrollOverflowX/Y` (whether an axis overflows),
 `ScrollToEnd(id)`, `ScrollToIndex` / `ScrollToIndexAt` / `ScrollIndexIntoView`

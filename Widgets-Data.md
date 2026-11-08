@@ -31,7 +31,9 @@ gui.Table(gui.TableCfg{
 For per-cell control (alignment, text style, rich text, click handlers), set
 `Data` to `[]gui.TableRowCfg`. Each row holds `[]gui.TableCellCfg`; mark header
 cells with `HeadCell: true`. When `RawData` is set, `Data` is ignored.
-`gui.TableCfgFromData([][]string)` builds a `TableCfg` from string rows.
+`gui.TableCfgFromData([][]string)` builds a `TableCfg` from string rows,
+`gui.TableCfgFromCSV(string)` parses CSV text into one, and `gui.TH(value)` /
+`gui.TD(value)` build a header or data cell for hand-written rows.
 
 Column widths are measured from the content. `ColumnWidthDefault` and
 `ColumnWidthMin` bound them. The table has no column sort; use DataGrid for

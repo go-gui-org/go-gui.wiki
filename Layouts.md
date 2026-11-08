@@ -305,6 +305,12 @@ gui.DockLayout(gui.DockLayoutCfg{
 `dockPanels()` returns `[]gui.DockPanelCfg`, each with an `ID` and a `View`
 factory. The view factory is called each frame only for visible panels.
 
+The tree is plain data: `DockTreeAddTab`, `DockTreeRemovePanel`,
+`DockTreeSelectPanel`, `DockTreeMovePanel`, `DockTreeSplitAt` and
+`DockTreeWrapRoot` return a new root, `DockTreeFindGroupByPanel`,
+`DockTreeFindGroupByID` and `DockTreeCollectPanelNodes` look nodes up, and
+`DockNodeSanitize` repairs a tree loaded with `json.Unmarshal` in place.
+
 ---
 
 ## RotatedBox

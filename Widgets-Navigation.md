@@ -172,8 +172,10 @@ gui.CommandPalette(gui.CommandPaletteCfg{
 })
 ```
 
-Toggle with `gui.CommandPaletteToggle(id, w)` — the only public control
-(show/dismiss/visibility read are unexported).
+Control it with `gui.CommandPaletteToggle(id, w)`, `gui.CommandPaletteShow(id, w)`,
+`gui.CommandPaletteDismiss(id, w)` and `gui.CommandPaletteIsVisible(id, w)`. A
+menu item or shortcut that opens the palette calls `Show`; `Toggle` flips
+whatever state it finds.
 
 ---
 

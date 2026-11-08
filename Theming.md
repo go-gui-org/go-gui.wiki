@@ -15,7 +15,6 @@ Three preset themes are exported. Border/padding variants are derived with
 | ---------------- | ------------------------------------- |
 | `gui.ThemeDark`  | Dark background, borderless (default) |
 | `gui.ThemeLight` | Light background, borderless          |
-| `gui.ThemeBlue`  | Blue-dark background, borderless      |
 
 ```go
 gui.SetTheme(gui.ThemeDark.WithBorders(true))  // dark bordered

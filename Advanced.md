@@ -202,11 +202,14 @@ func paletteAction(id string, ctx gui.EventCtx) {
 }
 ```
 
-Only toggling is public — show, dismiss, and visibility read are unexported:
+Four package-level functions control a palette by its `id`:
 
-| Function                      | Description       |
-| ----------------------------- | ----------------- |
-| `CommandPaletteToggle(id, w)` | Toggle visibility |
+| Function                         | Description                 |
+| -------------------------------- | --------------------------- |
+| `CommandPaletteToggle(id, w)`    | Toggle visibility           |
+| `CommandPaletteShow(id, w)`      | Open the palette            |
+| `CommandPaletteDismiss(id, w)`   | Close the palette           |
+| `CommandPaletteIsVisible(id, w)` | Whether the palette is open |
 
 The palette derives its internal focus and scroll identities from `id`
 (`id + ".input"` and `id + ":scroll"`).
