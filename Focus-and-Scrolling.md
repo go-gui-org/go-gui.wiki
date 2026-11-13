@@ -39,7 +39,7 @@ gui.Button(gui.ButtonCfg{
 
 Set an explicit ID when code names the widget (`SetFocus`, `FindByID`, tests),
 or when a widget of the same kind can appear before it and shift the
-auto-generated count. `InputGroupCfg.ID` and `DataGridCfg.ID` are still
+auto-generated count. `InputGroupCfg.ID`, `DataGridCfg.ID` and `FormCfg.ID` are
 required. The `DebugAutoIDs` category (in `DebugAll`) reports a focused widget
 whose generated key moved to another widget.
 
@@ -47,9 +47,9 @@ Default-on controls include `Button`, `Input`, `InputDate`, `NumericInput`,
 `Select`, `Slider`, `Toggle`, `Switch`, `Radio`, `RadioButtonGroup`,
 `SegmentedControl`, `Combobox`, `DatePicker`, `ListBox`, `Tree`, `Table`,
 `VirtualList`, `ColorPicker`, `ColorChannelSlider`, `ColorPlane`, `ColorWheel`,
-`ExpandPanel`, `Form`, `Menubar`, `ContextMenu`, `CommandPalette`,
-`OverflowPanel`, and scrolling/overflowing containers. Only `ThemePicker` (and
-non-input opt-ins) keeps `Focusable bool`.
+`ExpandPanel`, `Menubar`, `ContextMenu`, `CommandPalette`, `OverflowPanel`, and
+scrolling/overflowing containers. Only `ThemePicker` (and non-input opt-ins)
+keeps `Focusable bool`.
 
 **Reading and setting focus programmatically:**
 

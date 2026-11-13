@@ -37,7 +37,7 @@ activates directly.
 | Slider       | `Slider(SliderCfg)`             | Min/max range picker (custom `Look` supported)                     |
 | InputDate    | `InputDate(InputDateCfg)`       | Typed date field with embedded picker                              |
 | ColorPicker  | `ColorPicker(ColorPickerCfg)`   | RGBA color picker with optional HSV view                           |
-| Form         | `Form(FormCfg)`                 | Labelled fields with built-in validation                           |
+| Form         | `Form(FormCfg)`                 | Validates its fields on edit, blur and submit; submits on Enter    |
 | ThemePicker  | `ThemePicker(ThemePickerCfg)`   | Runtime theme switcher                                             |
 | InputGroup   | `InputGroup(InputGroupCfg)`     | Joined Input/Select/Button/text segments, one border               |
 

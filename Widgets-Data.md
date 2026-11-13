@@ -611,68 +611,117 @@ because they produce structured `time.Time` values rather than raw strings.
 
 ## Form
 
-`gui.Form(gui.FormCfg{...})` is a container with built-in validation, submit,
-and reset semantics. Fields register sync/async validators via
-`w.FormField(...)`. The form tracks touch, dirty, and error state per field and
-exposes it through three slot callbacks.
+`gui.Form(gui.FormCfg{...})` groups input fields, checks them with validators
+and submits them. It keeps each field's state (touched, dirty, pending). It
+validates a field when the user edits it, when focus leaves it and on submit,
+and it submits on Enter or from a button.
+
+The app registers each field every frame with `gui.FormRegisterFieldByID`, and
+gives the field's widget the field's ID. The widget's callbacks only store what
+the user types. The form finds the widget and works out edits and blur itself.
+`FormFieldAdapterCfg.WidgetID` names the widget when its ID is not the field's
+ID.
 
 ```go
-gui.Form(gui.FormCfg{
-    ID: "login-form",
-    Content: []gui.View{
-        gui.Input(gui.InputCfg{ID: "email", Placeholder: "Email"}),
-        gui.Input(gui.InputCfg{ID: "password", Placeholder: "Password", IsPassword: true}),
-        gui.Button(gui.ButtonCfg{
-            ID: "submit-btn",
-            Content: []gui.View{
-                gui.Text(gui.TextCfg{Text: "Submit"}),
-            },
-            OnClick: func(ctx gui.EventCtx) {
-                ctx.Window.FormSubmit("login-form")
-                ctx.Consume()
-            },
-        }),
-    },
-    OnSubmit: func(e gui.FormSubmitEvent, ctx gui.EventCtx) {
-        // e.Values is a map[string]string of all field values
-        login(e.Values["email"], e.Values["password"])
-    },
-    ErrorSlot: func(fieldID string, issues []gui.FormIssue) gui.View {
-        errStyle := gui.CurrentTheme().TextStyleError // status role, AA on body fills
-        errStyle.Size = 12
-        return gui.Text(gui.TextCfg{
-            Text:      issues[0].Msg,
-            TextStyle: errStyle,
-        })
-    },
-})
+// signupApp is the app's own state. The form never changes it.
+type signupApp struct {
+	Email    string
+	Password string
+	Message  string
+}
+
+func signupView(w *gui.Window) gui.View {
+	app := gui.State[signupApp](w)
+
+	// Register every field each frame, with its current value. The
+	// form finds each field's widget by its ID and validates the field
+	// when the user edits it, when focus leaves it and on submit.
+	gui.FormRegisterFieldByID(w, "signup", gui.FormFieldAdapterCfg{
+		FieldID:        "email",
+		Value:          app.Email,
+		SyncValidators: []gui.FormSyncValidator{validateEmail},
+	})
+	gui.FormRegisterFieldByID(w, "signup", gui.FormFieldAdapterCfg{
+		FieldID:        "password",
+		Value:          app.Password,
+		SyncValidators: []gui.FormSyncValidator{validatePassword},
+	})
+
+	return gui.Form(gui.FormCfg{
+		ID: "signup",
+		OnSubmit: func(e gui.FormSubmitEvent, ctx gui.EventCtx) {
+			gui.State[signupApp](ctx.Window).Message = "Welcome, " + e.Values["email"]
+		},
+		OnReset: resetSignup, // see "Submit and Reset"
+		Content: []gui.View{
+			gui.Input(gui.InputCfg{
+				ID:   "email", // the field's ID
+				Text: app.Email,
+				OnTextChanged: func(s string, ctx gui.EventCtx) {
+					gui.State[signupApp](ctx.Window).Email = s
+				},
+			}),
+			fieldIssues(w, "signup", "email"), // see "Showing Validation Results"
+			gui.Input(gui.InputCfg{
+				ID:         "password",
+				Text:       app.Password,
+				IsPassword: true,
+				OnTextChanged: func(s string, ctx gui.EventCtx) {
+					gui.State[signupApp](ctx.Window).Password = s
+				},
+			}),
+			fieldIssues(w, "signup", "password"),
+			gui.Button(gui.ButtonCfg{
+				ID:      "signup-submit",
+				Content: []gui.View{gui.Text(gui.TextCfg{Text: "Sign up"})},
+				OnClick: func(ctx gui.EventCtx) {
+					gui.FormRequestSubmit(ctx.Window, "signup")
+					ctx.Consume()
+				},
+			}),
+			gui.Text(gui.TextCfg{Text: app.Message}),
+		},
+	})
+}
 ```
 
-Registration of a field validator — typically called once in `WindowCfg.OnInit`:
+`validateEmail`, `validatePassword`, `fieldIssues` and `resetSignup` are in the
+showcase's forms guide (`examples/showcase/docs/widget_forms.md`, the Forms page
+in the showcase), with async validators, cross-field rules, warnings and slots.
+Every example there is compiled and tested.
 
-```go
-w.FormField("login-form", "email", gui.FormFieldCfg{
-    SyncValidators: []gui.FormSyncValidator{func(ctx gui.FormCtx) []gui.FormIssue {
-        if !strings.Contains(ctx.Value, "@") {
-            return []gui.FormIssue{{Code: "invalid_email", Msg: "Enter a valid email"}}
-        }
-        return nil
-    }},
-})
-```
+**Reading results.** The form calls nothing when it validates. It stores the
+results and redraws the window, and the view reads them every frame:
+`w.FormFieldErrors(formID, fieldID)`, `w.FormFieldState(formID, fieldID)`,
+`w.FormSummary(formID)` and `w.FormPendingState(formID)`. `ErrorSlot`,
+`SummarySlot` and `PendingSlot` let the form add views for them after its
+content.
+
+**Submit and reset.** `gui.FormRequestSubmit(w, formID)` validates every field.
+While async validators run, the submit waits for them; an edit makes it start
+over. Then the form calls `OnSubmit`, unless an error blocks it. Enter in a
+single-line Input inside the form does the same. An async validator runs again
+only when its field's value changes. `gui.FormRequestReset(w, formID)` puts
+every field back to its initial value. `OnReset` must copy
+`FormResetEvent.Values` into the app's state, because go-gui cannot change it.
+Both callbacks run after the frame, so they may call window functions such as
+`SetView`.
 
 `FormCfg` key fields:
 
-| Field                | Purpose                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `ID`                 | Required — identifies the form for `FormField` and `FormSubmit`                             |
-| `Content`            | Form fields and action buttons                                                              |
-| `OnSubmit`           | Called when form is submitted (button with `FormSubmit = ID`, or Enter)                     |
-| `OnReset`            | Called on reset (button with `FormReset = ID`)                                              |
-| `ErrorSlot`          | Renders errors for a single field — called once per field with issues                       |
-| `SummarySlot`        | Renders a form-level summary (total error count, pending state)                             |
-| `PendingSlot`        | Renders while async validators are running                                                  |
-| `ValidateOn`         | `FormValidateOnChange`, `FormValidateOnBlur`, `FormValidateOnSubmit` (default: blur+submit) |
-| `AllowInvalidSubmit` | True to permit submission even with validation errors                                       |
-| `AllowPendingSubmit` | True to permit submission during async validation                                           |
-| `NoSubmitOnEnter`    | True to disable Enter-to-submit                                                             |
+| Field                | Purpose                                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `ID`                 | Required. Names the form for `FormRegisterFieldByID`, `FormRequestSubmit` and `FormRequestReset`           |
+| `Content`            | The form's fields and buttons                                                                              |
+| `OnSubmit`           | Called after a submit that is not blocked                                                                  |
+| `OnReset`            | Called after reset; copies the initial values into the app's state                                         |
+| `ErrorSlot`          | Builds the issues of one field; called once per field with issues                                          |
+| `SummarySlot`        | Builds a summary of the form; called every frame                                                           |
+| `PendingSlot`        | Builds the line for fields whose async validators run; called every frame                                  |
+| `ValidateOn`         | `FormValidateOnChange`, `FormValidateOnBlur`, `FormValidateOnBlurSubmit` (default), `FormValidateOnSubmit` |
+| `AllowInvalidSubmit` | Submit even with errors                                                                                    |
+| `AllowPendingSubmit` | Submit without waiting for async validators                                                                |
+| `NoSubmitOnEnter`    | Enter in a field does not submit                                                                           |
+
+`FormOnFieldEvent`, which apps called from each widget's callbacks, is
+deprecated: the form detects edits and blur itself.
