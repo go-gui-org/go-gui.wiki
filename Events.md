@@ -59,35 +59,36 @@ type Event struct {
 
 ## Event types
 
-| Constant                | When it fires                                             |
-| ----------------------- | --------------------------------------------------------- |
-| `EventKeyDown`          | Key pressed (repeats while held)                          |
-| `EventKeyUp`            | Key released                                              |
-| `EventChar`             | Printable character typed (after OS key mapping)          |
-| `EventMouseDown`        | Mouse button pressed                                      |
-| `EventMouseUp`          | Mouse button released                                     |
-| `EventMouseMove`        | Cursor moved                                              |
-| `EventMouseScroll`      | Mouse wheel or trackpad scroll                            |
-| `EventMouseEnter`       | Cursor entered a shape's bounds                           |
-| `EventMouseLeave`       | Cursor left a shape's bounds                              |
-| `EventTouchesBegan`     | Touch contact started                                     |
-| `EventTouchesMoved`     | Touch contact moved                                       |
-| `EventTouchesEnded`     | Touch contact lifted                                      |
-| `EventTouchesCancelled` | Touch contact canceled by the system                      |
-| `EventGesture`          | Recognized gesture (tap, pan, pinch, and more)            |
-| `EventResized`          | Window resized                                            |
-| `EventIconified`        | Window minimized                                          |
-| `EventRestored`         | Window restored from minimized                            |
-| `EventFocused`          | Window gained focus                                       |
-| `EventUnfocused`        | Window lost focus                                         |
-| `EventSuspended`        | App suspended (mobile)                                    |
-| `EventResumed`          | App resumed (mobile)                                      |
-| `EventQuitRequested`    | OS requested app quit                                     |
-| `EventFileDropped`      | File dragged onto the window                              |
-| `EventClipboardPasted`  | Clipboard paste                                           |
-| `EventIMEComposition`   | IME composition update (preedit, commit)                  |
-| `EventScrollBegan`      | Trackpad scroll phase began (zero-delta)                  |
-| `EventSoftKeyboard`     | Soft keyboard shown/hidden; height in `SoftKeyboardInset` |
+| Constant                 | When it fires                                             |
+| ------------------------ | --------------------------------------------------------- |
+| `EventKeyDown`           | Key pressed (repeats while held)                          |
+| `EventKeyUp`             | Key released                                              |
+| `EventChar`              | Printable character typed (after OS key mapping)          |
+| `EventMouseDown`         | Mouse button pressed                                      |
+| `EventMouseUp`           | Mouse button released                                     |
+| `EventMouseMove`         | Cursor moved                                              |
+| `EventMouseScroll`       | Mouse wheel or trackpad scroll                            |
+| `EventMouseEnter`        | Cursor entered a shape's bounds                           |
+| `EventMouseLeave`        | Cursor left a shape's bounds                              |
+| `EventTouchesBegan`      | Touch contact started                                     |
+| `EventTouchesMoved`      | Touch contact moved                                       |
+| `EventTouchesEnded`      | Touch contact lifted                                      |
+| `EventTouchesCancelled`  | Touch contact canceled by the system                      |
+| `EventGesture`           | Recognized gesture (tap, pan, pinch, and more)            |
+| `EventResized`           | Window resized                                            |
+| `EventIconified`         | Reserved, never sent. Use `EventVisibilityChanged`        |
+| `EventRestored`          | Reserved, never sent. Use `EventVisibilityChanged`        |
+| `EventFocused`           | Window gained focus                                       |
+| `EventUnfocused`         | Window lost focus                                         |
+| `EventSuspended`         | Reserved, never sent. Use `EventVisibilityChanged`        |
+| `EventResumed`           | Reserved, never sent. Use `EventVisibilityChanged`        |
+| `EventQuitRequested`     | OS requested app quit                                     |
+| `EventFileDropped`       | File dragged onto the window                              |
+| `EventClipboardPasted`   | Clipboard paste                                           |
+| `EventIMEComposition`    | IME composition update (preedit, commit)                  |
+| `EventScrollBegan`       | Trackpad scroll phase began (zero-delta)                  |
+| `EventSoftKeyboard`      | Soft keyboard shown/hidden; height in `SoftKeyboardInset` |
+| `EventVisibilityChanged` | Window stopped being shown, or is shown again             |
 
 ---
 
@@ -239,6 +240,35 @@ w.OnEvent = func(e *gui.Event, w *gui.Window) {
     }
 }
 ```
+
+### When nobody sees the window
+
+`EventVisibilityChanged` tells the app that the window stopped being shown or is
+shown again: it was minimized, the app called `Hide`, or the app went to the
+background on Android, iOS or the web. A media player stops decoding and pauses
+its audio there. The event carries no state; two getters do:
+
+```go
+w.OnEvent = func(e *gui.Event, w *gui.Window) {
+    if e.Type == gui.EventVisibilityChanged {
+        shown := w.IsVisible() && !w.IsOccluded()
+        player.SetPaused(!shown)
+    }
+}
+```
+
+- `IsVisible` is false after the app's own `Hide`, until `Show`.
+- `IsOccluded` is true while the OS shows the window nowhere.
+- There is one event per change, also while the window has no focus. The handler
+  runs at once, not with the next frame: on Android, iOS and the web no frame is
+  drawn while the app is hidden.
+- On Android, iOS and the web, animations stop while the app is hidden and go on
+  at the right phase when it returns. On the desktop they keep running.
+
+What counts as occluded differs by platform; see the
+[Native Platform Matrix](Native-Platform-Matrix#window-visibility). An Android
+app's host must report the change itself; `examples/android_demo` shows how. See
+`examples/visibility/` for a runnable example.
 
 ---
 

@@ -137,6 +137,29 @@ concept.
 ² Linux: StatusNotifierItem D-Bus (`sni` package). Windows: `Shell_NotifyIconW`
 (`sni` package).
 
+## Window Visibility
+
+| Feature                  | macOS (Metal) | Linux (GL) | Windows (GL) | Web (WASM) | Android | iOS |
+| ------------------------ | :-----------: | :--------: | :----------: | :--------: | :-----: | :-: |
+| `Hide` / `Show`          |       ✓       |     ✓¹     |      ✓       |     ✗      |    ✗    |  ✗  |
+| `IsOccluded`: minimized  |       ✓       |     ✓      |      ✓       |     ✓²     |    —    |  —  |
+| `IsOccluded`: covered    |       ✓       |     ✗³     |      ✗       |     ✗⁴     |    —    |  —  |
+| `IsOccluded`: background |       —       |     —      |      —       |     ✓²     |   ✓⁵    | ✓⁶  |
+| `EventVisibilityChanged` |       ✓       |     ✓      |      ✓       |     ✓      |   ✓⁵    |  ✓  |
+
+Where `Hide` is ✗ it does nothing and `IsVisible` stays true.
+
+¹ X11 only. Native Wayland cannot hide a window yet. ² Web: the page is hidden,
+by another tab or a minimized browser. ³ Wayland reports a fully covered window
+about a second late, and a window on another workspace or behind a locked
+screen. X11 reports minimize only. Under GNOME on Wayland, opening the
+Activities overview right after minimizing counts as showing the window for a
+moment. ⁴ Web: depends on browser and OS. ⁵ Android: the activity is stopped.
+The app's host must call `VisibilityChanged` from `onStart` / `onStop`; see
+`examples/android_demo`. A paused activity in multi-window mode is still on
+screen and does not count. ⁶ iOS: Control Center, the notification pull-down and
+a system alert do not count.
+
 ## Spell Check
 
 | Feature       | macOS (Metal) | Linux (GL)¹ | Windows (GL) | Web (WASM) | Android | iOS |
