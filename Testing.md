@@ -39,6 +39,7 @@ before settling (repeating to quiet, up to 8 passes) — flows that queue
 | `TestTab(dir)`           | Tab / Shift-Tab; returns the newly focused `ID`     |
 | `TestScroll(id, dx, dy)` | Scrolls over the widget                             |
 | `TestScrollOffset(id)`   | Reads a scroll container's current offset           |
+| `TestStep(dt)`           | Moves the window clock by `dt`; runs one frame      |
 
 Each method synthesizes a real `Event` and pushes it through the same dispatch
 the backend uses, then settles a frame. That is deliberate: it means a test sees
@@ -62,6 +63,30 @@ Two behaviors worth knowing before writing assertions:
   discrete-wheel path eases the offset over later frames via the animation
   goroutine, which a headless test does not run. The precise path writes the
   offset synchronously, which is the only thing a test can assert on.
+
+## Animation time
+
+The `Test*` actions do not move animation time. To play animations, call
+`w.TestStep(dt)`. The first call switches the window to a manual clock and stops
+the animation goroutine. Each call adds `dt` to the clock, ticks every animation
+once and runs one frame. Tweens, springs, `Animate` delays, the caret blink,
+tooltip delays and SVG animations all read this clock, so a test needs no sleep.
+
+```go
+w.TestStep(0) // switch to the manual clock
+w.AnimationAdd(tween)
+for range 20 {
+    w.TestStep(time.Second / 60)
+}
+```
+
+A caret blinks only in a window the OS has focused: send
+`w.EventFn(&gui.Event{Type: gui.EventFocused})` first. The switch is one-way;
+never call `TestStep` on a window a backend runs.
+
+`tools/soak` uses `TestStep` to act as a user on a whole app for simulated
+minutes and to measure allocations per frame and heap growth. See
+`tools/soak/README.md` in the repo.
 
 Injected interfaces (`TextMeasurer`, `SvgParser`, `NativePlatform`) stay nil, so
 text extents are approximations. Assert on structure, state and focus — not on
