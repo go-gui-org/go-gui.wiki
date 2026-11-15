@@ -713,8 +713,9 @@ destroying it, `w.Show()` brings it back raised and active, `w.IsVisible()`
 reports the state. Hide keeps the window registered, so with `ExitOnTrayRemoved`
 the app stays alive with no window showing — pair it with an `OnCloseRequest`
 hook that hides instead of closing. The system-tray example hides on close and
-re-shows from its menu item. On the web, iOS, Android and native Wayland no
-window can be hidden: `Hide` does nothing there and `IsVisible` stays true.
+re-shows from its menu item. Call `Hide` before `backend.Run` to start with no
+window on screen. On the web, iOS, Android and native Wayland no window can be
+hidden: `Hide` does nothing there and `IsVisible` stays true.
 
 `IsVisible` only knows the app's own `Hide`. `w.IsOccluded()` reports what the
 OS does, such as a minimized window or an app in the background, and
