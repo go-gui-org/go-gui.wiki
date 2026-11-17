@@ -52,10 +52,10 @@ soft keyboard ship since v0.81: tapped fields open the `Keyboard` kind asked
 for, hardware keyboards type (arrows, Tab, Escape, ⌘ shortcuts). Autocorrect
 off, marked text (CJK conversion) not yet supported, clipboard not wired. ²¹
 Windows: UI Automation provider for Narrator and NVDA, amd64 and arm64 only.
-Announce needs Windows 10 1709 or later. ²² Linux: needs the desktop's
-ScreenSaver D-Bus service (GNOME, KDE, Xfce); not on sway or Hyprland. ²³ Web:
-HTTPS or localhost only. ²⁴ Android: the app's host applies it; see
-`examples/android_demo`. Details under
+Announce needs Windows 10 1709 or later. ²² Linux: Wayland idle-inhibit protocol
+(KWin, sway, Hyprland, GNOME 45+); X11, weston and GNOME before 45 use the
+desktop's ScreenSaver D-Bus service. ²³ Web: HTTPS or localhost only. ²⁴
+Android: the app's host applies it; see `examples/android_demo`. Details under
 [Keep Display Awake](#keep-display-awake).
 
 ## Dialogs
@@ -181,14 +181,17 @@ a request is on screen.
 | Platform | Request                                                           | Where to see it                 |
 | -------- | ----------------------------------------------------------------- | ------------------------------- |
 | macOS    | `NSProcessInfo` activity, `NSActivityIdleDisplaySleepDisabled`    | `pmset -g assertions`           |
-| Linux    | `org.freedesktop.ScreenSaver.Inhibit` over D-Bus, X11 and Wayland | `gnome-session-inhibit --list`  |
+| Linux    | Wayland: an idle inhibitor per window, X11: ScreenSaver via D-Bus | `gnome-session-inhibit --list`  |
 | Windows  | power request for the display and the system                      | `powercfg /requests` (as admin) |
 | Web      | Screen Wake Lock                                                  | the browser's developer tools   |
 | Android  | `FLAG_KEEP_SCREEN_ON`, set by the app's host                      |                                 |
 | iOS      | `UIApplication.idleTimerDisabled`                                 |                                 |
 
-- Linux: sway and Hyprland have no ScreenSaver service, so the request does
-  nothing there; `gui.Debug` says so once.
+- Linux: on Wayland every window carries an idle inhibitor; sway shows it as
+  `inhibit_idle` in `swaymsg -t get_tree`, and GNOME lists it under "mutter". A
+  compositor without the protocol (weston, GNOME before 45) gets the D-Bus
+  request, and an X11 desktop without the ScreenSaver service ignores it;
+  `gui.Debug` says so once.
 - Windows: on a Modern Standby PC running on battery, Windows ends the system
   part five minutes after the sleep timeout.
 - Web: the page must be HTTPS or localhost. The browser may refuse, for example

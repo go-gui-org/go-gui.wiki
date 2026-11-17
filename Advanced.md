@@ -776,10 +776,11 @@ release()
 - While the display stays on, the computer does not go to sleep either. Audio
   that plays on with no window on screen is not covered.
 
-Where the platform refuses (a Linux desktop without the ScreenSaver service, an
-`http://` page in a browser), `gui.Debug` (category `DebugWindowDegraded`) says
-so once; in a browser the refusal goes to the browser console. An Android app's
-host must apply the request; `examples/android_demo` shows how. Per platform:
+Where the platform refuses (a Linux desktop with neither the Wayland
+idle-inhibit protocol nor the ScreenSaver service, an `http://` page in a
+browser), `gui.Debug` (category `DebugWindowDegraded`) says so once; in a
+browser the refusal goes to the browser console. An Android app's host must
+apply the request; `examples/android_demo` shows how. Per platform:
 [Native Platform Matrix](Native-Platform-Matrix#keep-display-awake). See
 `examples/keep_awake/` for a runnable example.
 
