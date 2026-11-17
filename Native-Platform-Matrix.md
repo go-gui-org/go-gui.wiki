@@ -15,7 +15,7 @@ stub/unavailable.
 | Save/discard   |       ✓       |     ✓      |      ✓       |     ✗      |    ✗    |  ✗  |
 | Print dialog   |       ✓       |     ✓⁴     |      ✓⁵      |     ✓⁶     |    ✗    |  ✗  |
 | Notifications  |      ✓⁷       |     ✓⁸     |      ✓⁹      |    ✓¹⁰     |    ✓    |  ✗  |
-| A11y tree sync |      ✓¹¹      |    ✓¹²     |      ✗       |    ✓¹³     |    ✓    |  ✗  |
+| A11y tree sync |      ✓¹¹      |    ✓¹²     |     ✓²¹      |    ✓¹³     |    ✓    |  ✗  |
 | IME input      |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    | ✓²⁰ |
 | Native menubar |      ✓¹⁴      |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
 | System tray    |      ✓¹⁵      |    ✓¹⁶     |     ✓¹⁶      |     ✗      |    ✗    |  ✗  |
@@ -23,7 +23,7 @@ stub/unavailable.
 | Open URI       |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    | ✗¹⁹ |
 | Dark titlebar  |       ✗       |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
 | Bookmarks      |       ✗       |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
-| Keep awake     |       ✓       |    ✓²¹     |      ✓       |    ✓²²     |   ✓²³   |  ✓  |
+| Keep awake     |       ✓       |    ✓²²     |      ✓       |    ✓²³     |   ✓²⁴   |  ✓  |
 
 ¹ Web save uses File System Access API (`showSaveFilePicker`); falls back to
 suggested filename.  
@@ -39,8 +39,7 @@ PowerShell, no temp tray icons); registration reuses developer identities across
 ¹⁰ Web: `Notification` API with permission request.  
 ¹¹ macOS: NSAccessibility protocol via C bridge (VoiceOver).  
 ¹² Linux: AT-SPI D-Bus via `atspi` bridge.  
-¹³ Web: DOM ARIA attributes on canvas-adjacent elements. Windows lacks both UIA
-and AT-SPI bridges.  
+¹³ Web: DOM ARIA attributes on canvas-adjacent elements.  
 ¹⁴ macOS: `NSMenu`/`NSMenuItem` via C bridge. Native menubar is an AppKit-only
 concept.  
 ¹⁵ macOS: `NSStatusBar` via C bridge.  
@@ -52,9 +51,11 @@ concept.
 soft keyboard ship since v0.81: tapped fields open the `Keyboard` kind asked
 for, hardware keyboards type (arrows, Tab, Escape, ⌘ shortcuts). Autocorrect
 off, marked text (CJK conversion) not yet supported, clipboard not wired. ²¹
-Linux: needs the desktop's ScreenSaver D-Bus service (GNOME, KDE, Xfce); not on
-sway or Hyprland. ²² Web: HTTPS or localhost only. ²³ Android: the app's host
-applies it; see `examples/android_demo`. Details under
+Windows: UI Automation provider for Narrator and NVDA, amd64 and arm64 only.
+Announce needs Windows 10 1709 or later. ²² Linux: needs the desktop's
+ScreenSaver D-Bus service (GNOME, KDE, Xfce); not on sway or Hyprland. ²³ Web:
+HTTPS or localhost only. ²⁴ Android: the app's host applies it; see
+`examples/android_demo`. Details under
 [Keep Display Awake](#keep-display-awake).
 
 ## Dialogs
@@ -97,14 +98,16 @@ suggested filename.
 
 | Feature        | macOS (Metal) | Linux (GL) | Windows (GL) | Web (WASM) | Android | iOS |
 | -------------- | :-----------: | :--------: | :----------: | :--------: | :-----: | :-: |
-| Init/Sync      |      ✓¹       |     ✓²     |      ✗       |     ✓³     |    ✓    |  ✗  |
-| Announce       |       ✓       |     ✓      |      ✗       |     ✓      |    ✓    |  ✗  |
-| Full tree sync |       ✓       |     ✓      |      ✗       |     ✓      |    ✓    |  ✗  |
+| Init/Sync      |      ✓¹       |     ✓²     |      ✓⁴      |     ✓³     |    ✓    |  ✗  |
+| Announce       |       ✓       |     ✓      |      ✓⁵      |     ✓      |    ✓    |  ✗  |
+| Full tree sync |       ✓       |     ✓      |      ✓⁴      |     ✓      |    ✓    |  ✗  |
 
 ¹ macOS: NSAccessibility protocol via C bridge (VoiceOver).  
 ² Linux: AT-SPI D-Bus via `atspi` bridge.  
 ³ Web: DOM ARIA attributes on canvas-adjacent elements.  
-Windows lacks both UIA and AT-SPI bridges — a11y is not functional there.
+⁴ Windows: UI Automation provider (Narrator, NVDA). amd64 and arm64 only; other
+Windows architectures get no accessibility.  
+⁵ Windows: `UiaRaiseNotificationEvent`, Windows 10 1709 or later.
 
 ## IME / Text Input
 
