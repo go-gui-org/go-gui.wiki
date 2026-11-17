@@ -23,6 +23,7 @@ stub/unavailable.
 | Open URI       |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    | ✗¹⁹ |
 | Dark titlebar  |       ✗       |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
 | Bookmarks      |       ✗       |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
+| Keep awake     |       ✓       |    ✓²¹     |      ✓       |    ✓²²     |   ✓²³   |  ✓  |
 
 ¹ Web save uses File System Access API (`showSaveFilePicker`); falls back to
 suggested filename.  
@@ -50,7 +51,11 @@ concept.
 ¹⁹ iOS validates URI scheme but returns "not implemented". ²⁰ iOS text input and
 soft keyboard ship since v0.81: tapped fields open the `Keyboard` kind asked
 for, hardware keyboards type (arrows, Tab, Escape, ⌘ shortcuts). Autocorrect
-off, marked text (CJK conversion) not yet supported, clipboard not wired.
+off, marked text (CJK conversion) not yet supported, clipboard not wired. ²¹
+Linux: needs the desktop's ScreenSaver D-Bus service (GNOME, KDE, Xfce); not on
+sway or Hyprland. ²² Web: HTTPS or localhost only. ²³ Android: the app's host
+applies it; see `examples/android_demo`. Details under
+[Keep Display Awake](#keep-display-awake).
 
 ## Dialogs
 
@@ -137,6 +142,11 @@ concept.
 ² Linux: StatusNotifierItem D-Bus (`sni` package). Windows: `Shell_NotifyIconW`
 (`sni` package).
 
+On Linux the desktop must show StatusNotifierItem icons. Stock GNOME does not:
+it needs the "AppIndicator and KStatusNotifierItem Support" extension. Without a
+tray host `SetSystemTray` returns an error, so check it and do not hide a window
+that only the tray could bring back.
+
 ## Window Visibility
 
 | Feature                  | macOS (Metal) | Linux (GL) | Windows (GL) | Web (WASM) | Android | iOS |
@@ -159,6 +169,31 @@ The app's host must call `VisibilityChanged` from `onStart` / `onStop`; see
 `examples/android_demo`. A paused activity in multi-window mode is still on
 screen and does not count. ⁶ iOS: Control Center, the notification pull-down and
 a system alert do not count.
+
+## Keep Display Awake
+
+`Window.KeepAwake` holds one OS request for the whole app while some window with
+a request is on screen.
+
+| Platform | Request                                                           | Where to see it                 |
+| -------- | ----------------------------------------------------------------- | ------------------------------- |
+| macOS    | `NSProcessInfo` activity, `NSActivityIdleDisplaySleepDisabled`    | `pmset -g assertions`           |
+| Linux    | `org.freedesktop.ScreenSaver.Inhibit` over D-Bus, X11 and Wayland | `gnome-session-inhibit --list`  |
+| Windows  | power request for the display and the system                      | `powercfg /requests` (as admin) |
+| Web      | Screen Wake Lock                                                  | the browser's developer tools   |
+| Android  | `FLAG_KEEP_SCREEN_ON`, set by the app's host                      |                                 |
+| iOS      | `UIApplication.idleTimerDisabled`                                 |                                 |
+
+- Linux: sway and Hyprland have no ScreenSaver service, so the request does
+  nothing there; `gui.Debug` says so once.
+- Windows: on a Modern Standby PC running on battery, Windows ends the system
+  part five minutes after the sleep timeout.
+- Web: the page must be HTTPS or localhost. The browser may refuse, for example
+  in power saver mode; the reason goes to the browser console. A lock the
+  browser drops while the page stays visible is asked for again.
+- Android: the host polls `PendingKeepAwake()` each frame and sets the flag on
+  the activity's window; `examples/android_demo` shows it.
+- iOS: works under a Swift host too.
 
 ## Spell Check
 

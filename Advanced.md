@@ -619,6 +619,7 @@ app := gui.NewApp()
 app.ExitMode = gui.ExitOnTrayRemoved   // stay alive after last window closes
 
 // In WindowCfg.OnInit, after the first window exists:
+var handle *gui.SystemTrayHandle // declared first: OnAction uses it
 handle, err := app.SetSystemTray(gui.SystemTrayCfg{
     IconPNG: trayIconBytes,
     Tooltip: "My App",
@@ -633,7 +634,10 @@ handle, err := app.SetSystemTray(gui.SystemTrayCfg{
         case "show":
             gui.State[App](w).Status = "Shown from tray"
         case "quit":
-            gui.DispatchQuitRequest(app)
+            app.RemoveSystemTray(handle)
+            for _, win := range app.Windows() {
+                win.Close()
+            }
         }
     },
 })
@@ -649,7 +653,10 @@ app.RemoveSystemTray(handle)
 `NativeMenuItemCfg` supports `ID`, `Text`, `Submenu` (nested items), `Shortcut`,
 and `Separator`. `OnAction` callbacks fire on the main window's render
 goroutine. With `ExitOnTrayRemoved` the app keeps running after its windows
-close. To quit from the tray, call `gui.DispatchQuitRequest(app)`. Support
+close. To quit from the tray, remove the tray and close every window with
+`Close`: the app exits when no window and no tray remain. Do not send a quit
+request there. It asks each window's `OnCloseRequest`, and a hook that hides the
+window keeps the app running. Support
 varies by platform: full menu support on Linux (StatusNotifierItem), basic
 icon + menu on Windows, and limited support on macOS.
 
@@ -712,8 +719,10 @@ Three APIs added in v0.80–v0.82 cover the app shell around the view:
 destroying it, `w.Show()` brings it back raised and active, `w.IsVisible()`
 reports the state. Hide keeps the window registered, so with `ExitOnTrayRemoved`
 the app stays alive with no window showing — pair it with an `OnCloseRequest`
-hook that hides instead of closing. The system-tray example hides on close and
-re-shows from its menu item. Call `Hide` before `backend.Run` to start with no
+hook that hides instead of closing. Let that hook close the window where hiding
+cannot work, or the close button does nothing: when the tray could not be
+created, and when `IsVisible` is still true after `Hide`. The system-tray
+example hides on close and re-shows from its menu item. Call `Hide` before `backend.Run` to start with no
 window on screen. On the web, iOS, Android and native Wayland no window can be
 hidden: `Hide` does nothing there and `IsVisible` stays true.
 
@@ -737,6 +746,42 @@ need no migration. Desktop and iOS write
 `os.UserConfigDir()/<app ID>/settings.json`, web uses `localStorage`, Android
 uses the app files directory, and `NewTestWindow` uses an in-memory store so
 tests never touch disk. See `examples/settings`.
+
+---
+
+## Keep the display awake
+
+A video player keeps the display from going dark while it plays:
+
+```go
+release := w.KeepAwake("Playing a video")
+// ... playback ...
+release()
+```
+
+- Each call is its own request, and `release` ends only that one. Two players in
+  one app never end each other's request: the display may sleep once every
+  request is released. Calling `release` a second time does nothing.
+- The OS gets one request for the whole app. It is held while some window with a
+  request is on screen (`IsVisible() && !IsOccluded()`). A minimized or hidden
+  window, or an app in the background, lets the display sleep, and showing the
+  window asks again. Closing a window ends its requests. The app does not have
+  to release on `EventVisibilityChanged` itself.
+- `KeepAwake` and `release` are safe from any goroutine, such as a playback
+  loop, and from `AmendLayout`.
+- The reason is a label for people. The OS shows it where it lists what keeps
+  the computer awake, such as `powercfg /requests` on Windows. It gets the
+  reason of the oldest request at the moment the display starts being kept on.
+  An empty reason reads "Keeping the display awake".
+- While the display stays on, the computer does not go to sleep either. Audio
+  that plays on with no window on screen is not covered.
+
+Where the platform refuses (a Linux desktop without the ScreenSaver service, an
+`http://` page in a browser), `gui.Debug` (category `DebugWindowDegraded`) says
+so once; in a browser the refusal goes to the browser console. An Android app's
+host must apply the request; `examples/android_demo` shows how. Per platform:
+[Native Platform Matrix](Native-Platform-Matrix#keep-display-awake). See
+`examples/keep_awake/` for a runnable example.
 
 ---
 

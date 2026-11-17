@@ -264,6 +264,9 @@ w.OnEvent = func(e *gui.Event, w *gui.Window) {
   drawn while the app is hidden.
 - On Android, iOS and the web, animations stop while the app is hidden and go on
   at the right phase when it returns. On the desktop they keep running.
+- A request from `w.KeepAwake` follows the same state by itself: the display may
+  sleep while the window is not shown, with no code here. See
+  [Advanced](Advanced#keep-the-display-awake).
 
 What counts as occluded differs by platform; see the
 [Native Platform Matrix](Native-Platform-Matrix#window-visibility). An Android
