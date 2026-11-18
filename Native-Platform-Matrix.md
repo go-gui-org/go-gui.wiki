@@ -120,8 +120,10 @@ Windows architectures get no accessibility.
 macOS: native IME via AppKit. Linux/Windows: native IME via platform input APIs.
 Android: native Kotlin bridge. Web: hidden `<input>` element. iOS: UIKit soft
 keyboard; hardware keyboards type. Desktop backends ignore the soft-keyboard
-API. The framework moves no layout for the keyboard — read
-`Window.SoftKeyboardInset` (`EventSoftKeyboard`) and adjust your own layout.
+API. The framework lays the view out above the keyboard: a `FillFill` root and
+dialogs fit the area above it, and the focused field scrolls into view (#1109).
+`Window.SoftKeyboardInset` (`EventSoftKeyboard`) still reports the height. Set
+`WindowCfg.SoftKeyboardOverlays` to place content yourself.
 
 ¹ iOS: autocorrect off, no marked-text (CJK) conversion yet, clipboard not
 wired.
