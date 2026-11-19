@@ -92,13 +92,13 @@ gui.Image(gui.ImageCfg{
 })
 ```
 
-| Pixels from                  | Set                                                                                                                                    |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| A file (native backends)     | `Src` to its path                                                                                                                      |
-| A web server                 | `Src` to an `https://` URL; it downloads in the background                                                                             |
-| Bytes in memory (`go:embed`) | `Src` to the result of `gui.RegisterEncodedImage(key, data)`, once. It stays until `gui.DropImage(key)`, which also frees the GPU copy |
-| Pixels your code generates   | `Src` to the result of `gui.UseImage(key, w, h, pix)`, called while building each frame                                                |
-| Pixels that change (video)   | `Surface` to a `*gui.PixelSurface` instead of `Src`                                                                                    |
+| Pixels from                  | Set                                                                                                                                                                          |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A file (native backends)     | `Src` to its path                                                                                                                                                            |
+| A web server                 | `Src` to an `https://` URL; it downloads in the background                                                                                                                   |
+| Bytes in memory (`go:embed`) | `Src` to the key returned by `gui.RegisterEncodedImage(key, data)` (which also returns an `error`), once. It stays until `gui.DropImage(key)`, which also frees the GPU copy |
+| Pixels your code generates   | `Src` to the result of `gui.UseImage(key, w, h, pix)`, called while building each frame                                                                                      |
+| Pixels that change (video)   | `Surface` to a `*gui.PixelSurface` instead of `Src`                                                                                                                          |
 
 The showcase Image guide (`examples/showcase/docs/widget_image.md`) explains
 what each source asks of the app.
@@ -133,8 +133,7 @@ theme's typography. Headings, emphasis, code spans, and lists are all supported.
 
 ```go
 w.Markdown(gui.MarkdownCfg{
-    Text:   readmeContent,
-    Sizing: gui.FillFit,
+    Source: readmeContent,
 })
 ```
 
@@ -154,13 +153,12 @@ calls, `QueueCommand` for those. Hook writers own their IDs: compose with
 
 ## RTF
 
-`gui.RTF(gui.RtfCfg{...})` renders Rich Text Format content, useful when
+`gui.RTF(gui.RTFCfg{...})` renders Rich Text Format content, useful when
 displaying content from external sources that produce RTF.
 
 ```go
-gui.RTF(gui.RtfCfg{
-    Text:   rtfString,
-    Sizing: gui.FillFit,
+gui.RTF(gui.RTFCfg{
+    RichText: app.RichDoc,
 })
 ```
 
@@ -206,7 +204,7 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
     Width:    400,
     Height:   300,
     Sizing:   gui.FixedFixed,
-    Draw: func(dc *gui.DrawContext) {
+    OnDraw: func(dc *gui.DrawContext) {
         dc.Polyline([]float32{10, 10, 100, 80, 200, 30},
             gui.RGBA(100, 180, 255, 255), 2)
     },
@@ -214,7 +212,9 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
 ```
 
 For a deeper treatment of canvas drawing, gradients, shaders, and visual effects
-see [Graphics](Graphics).
+see [Graphics](Graphics). `OnAnyClick` replaces `OnClick` when the canvas is its
+own input surface: it fires on a press of any mouse button (read
+`ctx.Event.MouseButton` to tell them apart), while `OnClick` is left-press only.
 
 ---
 

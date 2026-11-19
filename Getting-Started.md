@@ -74,9 +74,8 @@ gui.SetTheme(gui.ThemeDark.WithBorders(true))
 ```
 
 Themes are global and set before any window is created. The exported presets are
-`ThemeDark`, `ThemeLight`, and `ThemeBlue`. `WithBorders(true)` /
-`WithPadding(false)` derive the bordered and no-padding variants. See
-[Theming](Theming) for custom themes.
+`ThemeDark` and `ThemeLight`. `WithBorders(true)` / `WithPadding(false)` derive
+the bordered and no-padding variants. See [Theming](Theming) for custom themes.
 
 ### Creating a window
 
@@ -103,8 +102,9 @@ backend.Run(w)
 ```
 
 This starts the event loop and blocks until the window is closed. `backend.Run`
-selects the appropriate renderer automatically (Metal on macOS, OpenGL
-elsewhere). The call never returns under normal operation.
+selects the appropriate backend automatically (Metal on macOS, GL on
+Linux/Windows, Canvas2D/WebGL on web, native on iOS/Android). The call never
+returns under normal operation.
 
 ### The view function
 
@@ -227,7 +227,7 @@ tree each time.
 
 ## Next steps
 
-The `examples/` directory contains 69 runnable applications. A good sequence:
+The `examples/` directory contains 88 runnable applications. A good sequence:
 
 | Example                 | What to look at                                           |
 | ----------------------- | --------------------------------------------------------- |

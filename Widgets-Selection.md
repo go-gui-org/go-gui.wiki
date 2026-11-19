@@ -69,31 +69,27 @@ gui.Switch(gui.SwitchCfg{
 
 ## Radio and RadioButtonGroup
 
-`gui.Radio(gui.RadioCfg{...})` is a single radio button. Typically you use
-several in a column with a shared `GroupID` so only one can be selected at a
-time.
+`gui.Radio(gui.RadioCfg{...})` is a single radio button, selected via the
+`Selected` field and reporting clicks through `OnClick`. For a coordinated
+group, use `gui.RadioButtonGroupColumn` (vertical) or `gui.RadioButtonGroupRow`
+(horizontal button-style) with `gui.RadioButtonGroupCfg{...}`:
 
 ```go
-for _, opt := range []struct{ label, value string }{
-    {"Small", "sm"},
-    {"Medium", "md"},
-    {"Large", "lg"},
-} {
-    gui.Radio(gui.RadioCfg{
-        ID:       "size-" + opt.value,
-            GroupID:  "size-group",
-        Label:    opt.label,
-        Selected: app.Size == opt.value,
-        Value:    opt.value,
-        OnSelect: func(value string, ctx gui.EventCtx) {
-            gui.State[App](ctx.Window).Size = value
-        },
-    })
-}
+gui.RadioButtonGroupColumn(gui.RadioButtonGroupCfg{
+    ID:    "size-group",
+    Items: []string{"Small", "Medium", "Large"},
+    Value: app.Size,
+    OnSelect: func(value string, ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Size = value
+        ctx.Consume()
+    },
+})
 ```
 
-`gui.RadioButtonGroup(gui.RadioButtonGroupCfg{...})` wraps this pattern into a
-single widget when you want horizontal button-style radio controls.
+`Items` is the shorthand where each string becomes both label and value; use
+`Options []gui.RadioOption` (`gui.NewRadioOption(label, value)`) when they
+differ. A lone `gui.Radio` is not grouped by any `GroupID` — grouping only comes
+from the group widgets.
 
 ---
 
@@ -208,6 +204,8 @@ gui.ListBox(gui.ListBoxCfg{
     Sizing:      gui.FillFit,
     MaxHeight:   300,
     Data:        app.Files,    // []ListBoxOption
+    SelectedIDs: app.SelectedFiles,
+    Multiple:    true,
     Reorderable: true,
     OnSelect: func(selected []string, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).SelectedFiles = selected

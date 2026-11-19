@@ -71,11 +71,12 @@ sm.Set(widgetID, newOffset)
 ```
 
 `StateMap[K, V](w, namespace, capacity)` returns a bounded map scoped to a
-string namespace. The capacity is a hard ceiling. When the map is full, it
-evicts the oldest entry that was not used (`Get`, `GetOr` or `Set`) in the
-current frame. State that a widget on screen reads every frame stays. If every
-entry was used in this frame, the oldest entry goes. This prevents unbounded
-memory growth in long-running applications with dynamically-created widget IDs.
+string namespace. The capacity is a hard ceiling (a non-positive capacity leaves
+the map unbounded). When the map is full, it evicts the oldest entry that was
+not used (`Get`, `GetOr` or `Set`) in the current frame. State that a widget on
+screen reads every frame stays. If every entry was used in this frame, the
+oldest entry goes. This prevents unbounded memory growth in long-running
+applications with dynamically-created widget IDs.
 
 Framework namespaces are internal and unexported. You can use `StateMap` in your
 own code with your own namespace strings:

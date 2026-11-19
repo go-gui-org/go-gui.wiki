@@ -74,8 +74,8 @@ gui.TabControl(gui.TabControlCfg{
 
 ## Menubar
 
-`gui.Menubar(w, gui.MenubarCfg{...})` renders an application menu bar. Each
-entry is a `Menu` with nested `MenuItem` values.
+`gui.Menubar(w, gui.MenubarCfg{...})` renders an application menu bar from a
+flat `Items []gui.MenuItemCfg` list. Submenus nest via the `Submenu` field.
 
 Menu items bind to the window's command registry: set `CommandID` to the
 registered command's ID and the item inherits its label, shortcut hint, and
@@ -84,16 +84,14 @@ directly on the item:
 
 ```go
 gui.Menubar(w, gui.MenubarCfg{
-    Menus: []gui.MenuCfg{
-        {
-            Label: "File",
-            Items: []gui.MenuItemCfg{
-                {ID: "file.new",  Text: "New",  CommandID: "file.new"},
-                {ID: "file.open", Text: "Open", CommandID: "file.open"},
-                gui.MenuSeparator(),
-                {ID: "file.quit", Text: "Quit", CommandID: "app.quit"},
-            },
-        },
+    ID: "main-menu",
+    Items: []gui.MenuItemCfg{
+        {ID: "file", Text: "File", Submenu: []gui.MenuItemCfg{
+            {ID: "file.new", Text: "New", CommandID: "file.new"},
+            {ID: "file.open", Text: "Open", CommandID: "file.open"},
+            gui.MenuSeparator(),
+            {ID: "file.quit", Text: "Quit", CommandID: "app.quit"},
+        }},
     },
 })
 ```
@@ -111,14 +109,22 @@ right-click menu to it.
 gui.ContextMenu(w, gui.ContextMenuCfg{
     ID: "row-ctx",
     Items: []gui.MenuItemCfg{
-        {Label: "Edit",   OnClick: onEdit},
-        {Label: "Delete", OnClick: onDelete},
+        {ID: "row.edit", Text: "Edit", Action: func(item *gui.MenuItemCfg, ctx gui.EventCtx) {
+            onEdit(ctx)
+        }},
+        {ID: "row.delete", Text: "Delete", Action: func(item *gui.MenuItemCfg, ctx gui.EventCtx) {
+            onDelete(ctx)
+        }},
     },
     Content: []gui.View{
         rowView,
     },
 })
 ```
+
+Menu items take `Action func(*gui.MenuItemCfg, gui.EventCtx)` for standalone
+behavior, or `CommandID` to bind to the window's command registry (inheriting
+label, shortcut hint, and enable/disable state).
 
 ---
 
@@ -172,24 +178,25 @@ gui.CommandPalette(gui.CommandPaletteCfg{
 })
 ```
 
-Control it with `gui.CommandPaletteToggle(id, w)`, `gui.CommandPaletteShow(id, w)`,
-`gui.CommandPaletteDismiss(id, w)` and `gui.CommandPaletteIsVisible(id, w)`. A
-menu item or shortcut that opens the palette calls `Show`; `Toggle` flips
-whatever state it finds.
+Control it with `gui.CommandPaletteToggle(id, w)`,
+`gui.CommandPaletteShow(id, w)`, `gui.CommandPaletteDismiss(id, w)` and
+`gui.CommandPaletteIsVisible(id, w)`. A menu item or shortcut that opens the
+palette calls `Show`; `Toggle` flips whatever state it finds.
 
 ---
 
 ## Menu
 
-`gui.Menu(gui.MenuCfg{...})` renders a standalone popup menu. It contains
-`MenuItem` children and can be shown programmatically or attached to a
-right-click trigger via `ContextMenu`.
+There is no standalone `gui.Menu` factory — the columnar menu is built
+internally by `Menubar` and `ContextMenu` from their `Items`. To show a popup
+menu, use `ContextMenu` (right-click trigger) or a `Menubar` with `Items`
+directly:
 
 ```go
-gui.Menu(gui.MenuCfg{
+gui.Menubar(w, gui.MenubarCfg{
     ID: "file-menu",
     Items: []gui.MenuItemCfg{
-        {ID: "file.new",  Text: "New",  CommandID: "file.new"},
+        {ID: "file.new", Text: "New", CommandID: "file.new"},
         {ID: "file.open", Text: "Open", CommandID: "file.open"},
         gui.MenuSeparator(),
         {ID: "file.exit", Text: "Exit", CommandID: "file.exit"},
@@ -197,8 +204,8 @@ gui.Menu(gui.MenuCfg{
 })
 ```
 
-`MenuItem` binds to commands via `CommandID` (inheriting label, shortcut hint,
-and enable/disable state) or takes a custom
+`MenuItemCfg` binds to commands via `CommandID` (inheriting label, shortcut
+hint, and enable/disable state) or takes a custom
 `Action func(*MenuItemCfg, gui.EventCtx)`. `gui.MenuSeparator()` inserts a
 separator line between groups of items. Submenus are built with the `Submenu`
 field.

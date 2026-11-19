@@ -21,7 +21,7 @@ stub/unavailable.
 | System tray    |      ✓¹⁵      |    ✓¹⁶     |     ✓¹⁶      |     ✗      |    ✗    |  ✗  |
 | Spell check    |      ✓¹⁷      |    ✓¹⁸     |      ✗       |     ✗      |    ✗    |  ✗  |
 | Open URI       |       ✓       |     ✓      |      ✓       |     ✓      |    ✓    | ✗¹⁹ |
-| Dark titlebar  |       ✗       |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
+| Dark titlebar  |      ✓²⁵      |    ✓²⁶     |     ✓²⁷      |     ✗      |    ✗    |  ✗  |
 | Bookmarks      |       ✗       |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
 | Keep awake     |       ✓       |    ✓²²     |      ✓       |    ✓²³     |   ✓²⁴   |  ✓  |
 
@@ -56,7 +56,14 @@ Announce needs Windows 10 1709 or later. ²² Linux: Wayland idle-inhibit protoc
 (KWin, sway, Hyprland, GNOME 45+); X11, weston and GNOME before 45 use the
 desktop's ScreenSaver D-Bus service. ²³ Web: HTTPS or localhost only. ²⁴
 Android: the app's host applies it; see `examples/android_demo`. Details under
-[Keep Display Awake](#keep-display-awake).
+[Keep Display Awake](#keep-display-awake).  
+²⁵ macOS: `w.TitlebarDark` pins the window appearance (frame, title, buttons,
+vibrancy backdrop); dialogs and the menu bar keep the system's.  
+²⁶ Wayland only: switches a frame drawn by libdecor's GTK plugin (GNOME).
+Per-process — the last call sets it for every window's frame. X11: no-op.  
+²⁷ Windows 10 version 1809 or later: sets the window caption. A call before
+`Run` applies before the window shows; a call while shown animates from the old
+variant.
 
 ## Dialogs
 
@@ -226,12 +233,13 @@ from `NSOpenPanel`, but the Go side does not consume it.
 
 ## Titlebar Dark
 
-| Feature       | All platforms |
-| ------------- | :-----------: |
-| Dark titlebar |       ✗       |
+| Feature       | macOS (Metal) | Linux | Windows (GL) | Web (WASM) | Android | iOS |
+| ------------- | :-----------: | :---: | :----------: | :--------: | :-----: | :-: |
+| Dark titlebar |      ✓²⁵      |  ✓²⁶  |     ✓²⁷      |     ✗      |    ✗    |  ✗  |
 
-No-op on all backends. Requires platform-specific window manager calls (macOS
-`NSWindow.appearance`, Windows `DwmSetWindowAttribute`, Linux `GTK_CSD`).
+²⁵ macOS: `w.TitlebarDark` pins the window appearance.  
+²⁶ Wayland only (libdecor GTK frame); X11 is a no-op.  
+²⁷ Windows 10 version 1809 or later.
 
 ## URI Opening
 
@@ -246,15 +254,18 @@ No-op on all backends. Requires platform-specific window manager calls (macOS
 
 ## Backend Selection Summary
 
-| OS      | Default Backend | Alt Backend |              Build Tag              |
-| ------- | :-------------: | :---------: | :---------------------------------: |
-| macOS   |      Metal      |      —      |          `darwin && !ios`           |
-| Linux   |       GL        |      —      |  `linux && !js && !android && !gl`  |
-| Windows |       GL        |      —      | `windows && !js && !android && !gl` |
-| Web     |   Web (WASM)    |      —      |            `js && wasm`             |
-| Android |     Android     |      —      |              `android`              |
-| iOS     |       iOS       |      —      |                `ios`                |
+| OS      |          Default Backend          | Build constraint             |
+| ------- | :-------------------------------: | ---------------------------- |
+| macOS   |               Metal               | `darwin && cgo && !ios`      |
+| Linux   | GL (Wayland-first¹, X11 fallback) | `linux && !js && !android`   |
+| Windows |                GL                 | `windows && !js && !android` |
+| Web     |            Web (WASM)             | `js && wasm`                 |
+| Android |              Android              | `android`                    |
+| iOS     |                iOS                | `ios`                        |
 
-The GL backend can be forced on non-Apple desktop platforms with `-tags gl`
-(build tag `!darwin && !js && !android && gl`). macOS always uses Metal —
-`run_darwin.go` matches `darwin && !ios` unconditionally.
+¹ On Linux the backend tries native Wayland first (`GOGUI_WAYLAND=0` keeps X11,
+`GOGUI_WAYLAND=1` forces Wayland). Renderer selection is a runtime choice, not a
+build tag: `GOGUI_RENDERER=soft` asks for the CPU renderer (no EGL),
+`GOGUI_RENDERER=gl` pins OpenGL, unset auto-picks (software rasterizer gets the
+CPU renderer). macOS without cgo panics (`macOSRequiresCgo`) — macOS always uses
+Metal and needs the Xcode Command Line Tools.

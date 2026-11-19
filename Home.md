@@ -54,13 +54,13 @@ A few specific points:
 | **Widgets**         | 50+ built-in: inputs, selectors, tables, trees, tabs, menus, dialogs, toasts, breadcrumbs, date pickers, color pickers, spinners, segmented controls, ThinkingOrb AI loaders, input groups, and more |
 | **Layouts**         | Row, Column, Wrap, Canvas, Splitter, DockLayout, ExpandPanel, OverflowPanel, RotatedBox                                                                                                              |
 | **Data**            | DataGrid with virtual rows, multi-column sort, per-column filters, inline editing, CSV/TSV/XLSX/PDF export                                                                                           |
-| **Rendering**       | Metal (macOS/iOS); cgo-free native X11 + EGL / Win32 + WGL OpenGL (Linux/Windows); Web/WASM (Canvas2D/WebGL); Android; custom GPU shaders; 4x MSAA edge antialiasing                                 |
+| **Rendering**       | Metal (macOS/iOS); native Wayland + X11/EGL (Linux, `GOGUI_RENDERER=soft` CPU fallback) / Win32 + WGL (Windows); Web/WASM (Canvas2D/WebGL); Android; custom GPU shaders; 4x MSAA edge antialiasing   |
 | **Text**            | Professional-grade shaping via go-glyph: bidi/RTL, emoji, grapheme clusters, Markdown, RTF, syntax highlighting                                                                                      |
 | **Animation**       | Keyframe, spring, tween, hero transitions, layout (FLIP-style)                                                                                                                                       |
 | **Effects**         | Box shadows, Gaussian blur, color filters (grayscale, sepia, contrast, brightness), SVG                                                                                                              |
 | **Input**           | Touch gestures: tap, double-tap, long-press, pan, swipe, pinch, rotate                                                                                                                               |
 | **Platform**        | Native file/print dialogs, OS notifications, system tray, native menus, spell check, IME, multi-window                                                                                               |
-| **Accessibility**   | AT-SPI (Linux), NSAccessibility (macOS), full ARIA role tree                                                                                                                                         |
+| **Accessibility**   | AT-SPI (Linux), NSAccessibility (macOS), UI Automation (Windows), full ARIA role tree                                                                                                                |
 | **Developer tools** | Time-travel debugger, headless testing (no display server), layout inspector                                                                                                                         |
 
 ---
@@ -91,8 +91,11 @@ A few specific points:
 | [Focus and Scrolling](Focus-and-Scrolling)       | The ID system — auto-generated IDs, focus, scroll API                     |
 | [State Management](State-Management)             | Per-window typed state, StateMap                                          |
 | [Theming](Theming)                               | Built-in themes, role types, ColorSets, custom themes, system appearance  |
+| [Custom Shaders](Custom-Shaders)                 | Writing custom GPU shaders                                                |
 | [Animations](Animations)                         | Tween, spring, keyframe, hero, layout transitions                         |
 | [Graphics](Graphics)                             | DrawCanvas, SVG, gradients, shaders, visual effects                       |
+| [Debugging](Debugging)                           | Time-travel debugger, layout inspector                                    |
+| [Testing](Testing)                               | Headless testing, TestStep soak harness                                   |
 | [Advanced](Advanced)                             | Multi-window, keyboard commands, gestures, native integration, audio      |
 | [Locales](Locales)                               | Locale system — number, date, currency formatting; built-in presets; i18n |
 | [Native Platform Matrix](Native-Platform-Matrix) | Per-backend feature support (dialogs, IME, tray, a11y, soft keyboard)     |

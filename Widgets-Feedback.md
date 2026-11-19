@@ -69,7 +69,8 @@ gui.Button(gui.ButtonCfg{
     OnClick: func(ctx gui.EventCtx) {
         saveData(ctx.Window)
         ctx.Window.Toast(gui.ToastCfg{
-            Message:  "Saved successfully",
+            Title:    "Saved",
+            Body:     "Your changes were saved successfully.",
             Duration: 3 * time.Second,
         })
         ctx.Consume()
@@ -226,16 +227,16 @@ gui.MathSpinner(gui.MathSpinnerCfg{
 }, w)
 ```
 
-Note the `w` argument — MathSpinner needs access to the animation subsystem.
-`CurveType` selects one of 21 built-in curves: `CurveOriginalThinking`,
-`CurveThinkingFive`, `CurveThinkingNine`, `CurveRoseOrbit`, `CurveRose` through
-`CurveRoseFour`, `CurveLissajous`, `CurveLemniscate`, `CurveHypotrochoid`,
-`CurveThreePetalSpiral` through `CurveSixPetalSpiral`, `CurveButterfly`,
-`CurveCardioid`, `CurveCardioidHeart`, `CurveHeartWave`, `CurveSpiral`, and
-`CurveFourier`. Override `ParamA`, `ParamB`, and `ParamD` to customize the
-generating curve parameters; `Speed`, `Size`, `TrailLength`, `Particles`, and
-`Rotate` tune the animation. Parameters are sampled once on first render — use a
-different widget ID to change them.
+Note the `w` argument — the signature keeps it so callers keep compiling; the
+window is otherwise unused. `CurveType` selects one of 21 built-in curves:
+`CurveOriginalThinking`, `CurveThinkingFive`, `CurveThinkingNine`,
+`CurveRoseOrbit`, `CurveRose` through `CurveRoseFour`, `CurveLissajous`,
+`CurveLemniscate`, `CurveHypotrochoid`, `CurveThreePetalSpiral` through
+`CurveSixPetalSpiral`, `CurveButterfly`, `CurveCardioid`, `CurveCardioidHeart`,
+`CurveHeartWave`, `CurveSpiral`, and `CurveFourier`. Override `ParamA`,
+`ParamB`, and `ParamD` to customize the generating curve parameters; `Speed`,
+`Size`, `TrailLength`, `Particles`, and `Rotate` tune the animation. Parameters
+are sampled once on first render — use a different widget ID to change them.
 
 ---
 

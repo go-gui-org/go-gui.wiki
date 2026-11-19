@@ -62,8 +62,8 @@ Feature summary:
 The grid takes focus by default like every other input control;
 `FocusDisabled: true` opts out. `DataGridCfg.ID` is required. Selected rows fill
 from `ColorsRow.Selected` (hover derives one lightness step from it); sort and
-filter values construct with the `GridSortAsc`, `GridSortDir`, and `GridFilter`
-aliases.
+filter values construct with the `GridSortAsc` constant, the `GridSortDir` type,
+and `GridFilter`.
 
 ```go
 datagrid.New(w, datagrid.DataGridCfg{
@@ -503,7 +503,7 @@ page visible. Read it back via `GetSourceStats()`:
 
 ```go
 stats := datagrid.GetSourceStats(w, "my-grid")
-if stats.LoadError != "" {
+if stats.LoadError() != "" {
     // Show a toast or banner.
 }
 ```

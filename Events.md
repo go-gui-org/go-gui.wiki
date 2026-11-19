@@ -43,8 +43,8 @@ type Event struct {
     FrameCount   uint64
     KeyRepeat    bool     // key auto-repeat
     ScrollPrecise bool    // high-resolution scroll device
-    WindowWidth  float32  // EventResized
-    WindowHeight float32  // EventResized
+    WindowWidth  int      // EventResized
+    WindowHeight int      // EventResized
     SoftKeyboardInset float32 // EventSoftKeyboard: keyboard height in px
 
     // Propagation

@@ -20,10 +20,11 @@ and so on.
 ## Focus
 
 Input Cfgs are focusable by default — a widget with an empty `ID` takes an
-auto-generated one (such as `~input3`: nearest ID-bearing ancestor + widget
-kind + count) and still joins the tab order. Opt out with `FocusDisabled: true`,
-never `Focusable: false`. Everything else opts in with `Focusable: true`. Tab
-order follows layout order (depth-first), subject to `FocusSkip` opt-out.
+auto-generated one (such as `~input3`: nearest explicit-ID-bearing ancestor +
+widget kind + count — auto leaves do not open a scope) and still joins the tab
+order. Opt out with `FocusDisabled: true`, never `Focusable: false`. Everything
+else opts in with `Focusable: true`. Tab order follows layout order
+(depth-first), subject to `FocusSkip` opt-out.
 
 ```go
 gui.Input(gui.InputCfg{

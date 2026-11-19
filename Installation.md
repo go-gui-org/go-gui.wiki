@@ -3,12 +3,12 @@
 ## Requirements
 
 - **Go 1.26 or later**
-- **CGo-free everywhere except macOS** — the Metal backend is Objective-C, so
-  macOS needs a C compiler. The Xcode Command Line Tools provide one (`clang`,
-  see below). Linux and Windows build fully cgo-free
-  (`CGO_ENABLED=0 go build ./...`). The desktop backends are native: Metal on
-  macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text shaping and
-  rasterization are pure Go via
+- **CGo-free on Linux and Windows** — the Metal backend is Objective-C, so macOS
+  needs a C compiler (the Xcode Command Line Tools provide `clang`, see below),
+  and the iOS/Android backends need cgo toolchains. Linux and Windows build
+  fully cgo-free (`CGO_ENABLED=0 go build ./...`). The desktop backends are
+  native: Metal on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text
+  shaping and rasterization are pure Go via
   [go-glyph](https://github.com/go-gui-org/go-glyph) — no FreeType, HarfBuzz,
   Pango, CoreText, or DirectWrite libraries are required.
 
@@ -35,9 +35,11 @@ sudo apt-get update
 sudo apt-get install -y golang
 ```
 
-No C toolchain or development headers are needed — X11 and the OpenGL context
-come from pure-Go X11 and a dlopen'd `libEGL.so.1` (Mesa, usually already
-installed by the graphics drivers). If it is missing, install `libegl1`.
+No C toolchain or development headers are needed — the backend tries native
+Wayland first and falls back to pure-Go X11, with the OpenGL context from a
+dlopen'd `libEGL.so.1` (Mesa, usually already installed by the graphics
+drivers). If it is missing, install `libegl1`. `GOGUI_RENDERER=soft` runs the
+CPU renderer with no EGL at all.
 
 Optional features pull in extra libraries (these are the cgo exceptions):
 
@@ -119,8 +121,16 @@ go run ./examples/showcase/
 ## Backend selection
 
 `backend.Run(w)` automatically selects the native backend per platform — Metal
-on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. To force the portable
-OpenGL path on Linux/Windows, use the `gl` build tag (macOS always uses Metal).
+on macOS, GL on Linux (native Wayland first, X11 fallback), GL on Windows.
+Renderer selection on Linux is a runtime choice, not a build tag:
+
+- `GOGUI_RENDERER` unset: auto-pick (a software rasterizer gets the CPU
+  renderer).
+- `GOGUI_RENDERER=soft`: CPU renderer, no EGL at all.
+- `GOGUI_RENDERER=gl`: pin OpenGL; an EGL failure is an error instead of falling
+  back.
+- `GOGUI_WAYLAND=0` keeps X11, `GOGUI_WAYLAND=1` forces a Wayland attempt.
+
 To target a specific backend explicitly:
 
 ```go

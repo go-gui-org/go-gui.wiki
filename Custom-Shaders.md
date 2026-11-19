@@ -16,14 +16,14 @@ widget's `Radius`.
 
 ### Backend support
 
-| Backend                | Support | Notes                                                                                                                       |
-| ---------------------- | :-----: | --------------------------------------------------------------------------------------------------------------------------- |
-| Metal (macOS)          |    ✓    | MSL via CGo. Full support.                                                                                                  |
-| Metal (iOS)            |    ✓    | Same MSL pipeline as macOS.                                                                                                 |
-| OpenGL (Linux/Windows) |    ✓    | GLSL 3.30. Up to 32 cached programs.                                                                                        |
-| OpenGL ES (Android)    |    ✓    | GLSL ES 3.00 via JNI/CGo.                                                                                                   |
-| Web (WASM)             |    ✓    | WebGL2 offscreen canvas composited into Canvas2D. Up to 32 cached programs. Falls back to solid fill if WebGL2 unavailable. |
-| -                      |    -    | No desktop GL backend without shader support.                                                                               |
+| Backend                                       | Support | Notes                                                                                                                                                   |
+| --------------------------------------------- | :-----: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metal (macOS)                                 |    ✓    | MSL via CGo. Full support.                                                                                                                              |
+| Metal (iOS)                                   |    ✓    | Same MSL pipeline as macOS.                                                                                                                             |
+| OpenGL (Linux/Windows)                        |    ✓    | GLSL 3.30. Up to 32 cached programs.                                                                                                                    |
+| OpenGL ES (Android)                           |    ✓    | GLSL ES 3.00 via JNI/CGo.                                                                                                                               |
+| Web (WASM)                                    |    ✓    | WebGL2 offscreen canvas composited into Canvas2D. Up to 32 cached programs. Falls back to solid fill if WebGL2 unavailable.                             |
+| Soft CPU (`GOGUI_RENDERER=soft`) / PDF export |    ✗    | Run no shaders: nothing is drawn in place of the shader fill (shadow, border, children still draw). `Window.RendersShaders` reports which case applies. |
 
 ## 2. The Shader type
 
@@ -34,14 +34,23 @@ type Shader struct {
     Metal  string    // MSL fragment body
     GLSL   string    // GLSL fragment body (desktop GL 3.3 and WebGL2 GLSL ES 3.00)
     Params []float32 // up to 16 custom floats, accessible as p0–p3 in the shader
+    // MetalDecls / GLSLDecls hold program-scope declarations (helpers,
+    // structs, constants) spliced before main, after the wrapper's own.
+    MetalDecls string
+    GLSLDecls  string
+    // Animate keeps frames coming while a container with this shader is
+    // drawn, so iTime advances without app code.
+    Animate bool
+    // Surface feeds texture planes as iChannel0… (nil = no textures).
+    Surface *PixelSurface
 }
 ```
 
 ### ShaderHash
 
-`ShaderHash(s *Shader) uint64` computes an FNV-1a cache key from the shader
-source. Uses `s.Metal` on macOS, `s.GLSL` otherwise. The backends use this to
-cache compiled shader programs — no recompilation on every frame.
+`ShaderHash(s *Shader) uint64` computes an FNV-1a cache key from both shader
+bodies plus both decls and a surface salt. The backends use this to cache
+compiled shader programs — no recompilation on every frame.
 
 ### BuildGLSLFragment
 
@@ -56,13 +65,17 @@ epilogue. The built-in shaders use this; for custom shaders set via
 
 The fragment shader receives these inputs from the vertex stage:
 
-| GLSL name | Metal name      | Type              | Description                                                                                                                 |
-| --------- | --------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `uv`      | `in.uv`         | `vec2` / `float2` | Normalized texture coordinates (-1..1 across the quad).                                                                     |
-| `color`   | `in.color`      | `vec4` / `float4` | Vertex color (pre-multiplied alpha).                                                                                        |
-| `params`  | `in.params`     | `float`           | Packed radius/thickness. Use SDF alpha from the preamble instead.                                                           |
-| `p0`–`p3` | `in.p0`–`in.p3` | `vec4` / `float4` | Your custom `Params`, packed 4 floats per vector. `Params[0]` → `p0.x`, `Params[1]` → `p0.y`, …, `Params[4]` → `p1.x`, etc. |
-| `tex`     | (sampler)       | `sampler2D`       | A white 1×1 dummy texture. Use for `texture()` lookups if needed.                                                           |
+| GLSL name                                | Metal name                      | Type                             | Description                                                                                                                         |
+| ---------------------------------------- | ------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `uv`                                     | `in.uv`                         | `vec2` / `float2`                | Normalized texture coordinates (-1..1 across the quad).                                                                             |
+| `color`                                  | `in.color`                      | `vec4` / `float4`                | Vertex color (pre-multiplied alpha).                                                                                                |
+| `params`                                 | `in.params`                     | `float`                          | Packed radius/thickness. Use SDF alpha from the preamble instead.                                                                   |
+| `p0`–`p3`                                | `in.p0`–`in.p3`                 | `vec4` / `float4`                | Your custom `Params`, packed 4 floats per vector. `Params[0]` → `p0.x`, `Params[1]` → `p0.y`, …, `Params[4]` → `p1.x`, etc.         |
+| `tex`                                    | (sampler)                       | `sampler2D`                      | A white 1×1 dummy texture. Use for `texture()` lookups if needed.                                                                   |
+| `iTime`, `iTimeDelta`, `iFrame`          | (same)                          | `float`, `float`, `int`          | Elapsed seconds, last-frame delta, frame count. Zero under reduced motion / headless capture.                                       |
+| `iResolution`                            | (same)                          | `vec3`                           | Surface size in pixels.                                                                                                             |
+| `iMouse`                                 | (same)                          | `vec4`                           | Pointer position/click state.                                                                                                       |
+| `iChannel0…` (+ `iChannelResolution[i]`) | `iChannel0.sample(…)` + sampler | `sampler2D` / `texture2d<float>` | `Surface` texture planes; absent planes read as 1×1 transparent. Read GLSL with `texture(iChannel0, p)` where `p = uv * 0.5 + 0.5`. |
 
 ### GLSL body
 
@@ -153,14 +166,37 @@ gui.Rectangle(gui.RectangleCfg{
 })
 ```
 
-## 5. Animation with Params
+## 5. Animation with `Animate` + `iTime`
 
-Update `Params` each frame for time-based effects. Two approaches:
+Set `Animate: true` and read the `iTime` built-in — the first-class path used by
+`examples/custom_shader/`. Frames keep coming while the shader is drawn (render
+commands only; no view rebuild, no re-arrange), so `iTime` advances without app
+code. Under reduced motion (or headless capture) the shader holds still instead:
+`iTime`/`iTimeDelta`/`iFrame` read zero and no frames start.
 
-### Animation callback (recommended)
+```go
+gui.Column(gui.ContainerCfg{
+    Shader: &gui.Shader{
+        Metal: `
+            float2 st = in.uv * 0.5 + 0.5;
+            float3 c = 0.5 + 0.5 * cos(iTime + st.xyx + float3(0,2,4));
+            float4 frag_color = float4(c, 1.0);
+        `,
+        GLSL: `
+            vec2 st = uv * 0.5 + 0.5;
+            vec3 c = 0.5 + 0.5 * cos(iTime + st.xyx + vec3(0,2,4));
+            vec4 frag_color = vec4(c, 1.0);
+        `,
+        Animate: true,
+    },
+})
+```
 
-Use a repeating `Animate` to keep the frame loop hot, then compute the elapsed
-time in the view function:
+### Manual `Params` clock (alternative)
+
+Update `Params` each frame for time-based effects driven by app state. Use a
+repeating `Animate` to keep the frame loop hot, then compute the elapsed time in
+the view function:
 
 ```go
 type App struct {
@@ -247,7 +283,8 @@ app.ShaderParams[0] = float32(app.Frame) / 60.0 // approximate seconds at 60fps
 - `BuildGLSLFragment(s.GLSL)` wraps the user body with the standard preamble.
 - Vertex shader: `shader.VsCustomGLSL`.
 - Compiled program cached up to `maxCustomPipelines = 32`.
-- `Params` uploaded as `glUniform4fv` for `p0`–`p3`.
+- `Params` uploaded as a single `mat4 tm` uniform, unpacked in `VsCustomGLSL` to
+  `p0`–`p3`.
 
 ### Web (WASM)
 
@@ -280,14 +317,15 @@ built-in shader. Useful as reference or as a base for custom shaders:
 | `FsFilterColorGLSL`                      | Color matrix filter.                       |
 | `FsImageClipGLSL`                        | Image with clip region.                    |
 
-All have corresponding Metal constants (`VsMetal`, `FsMetal`, etc. in
-`gui/shader/metal.go`).
+All have corresponding Metal constants built by the `gui/backend/internal/msl`
+package (`BuildCustom*`); there is no `gui/shader/metal.go` and no
+`VsMetal`/`FsMetal` symbols.
 
 ## 8. Reference example
 
 Full working example: `examples/custom_shader/main.go` — two animated shader
-squares (Rainbow and Plasma) with time-based `Params`, repeating animation tick,
-and both Metal + GLSL shader bodies.
+squares (Rainbow and Plasma) driven by `Animate: true` + `iTime`, with both
+Metal + GLSL shader bodies.
 
 ## Checklist
 
@@ -298,9 +336,10 @@ and both Metal + GLSL shader bodies.
 - [ ] Declare `vec4 frag_color;` / `float4 frag_color;` in your shader body —
       the preamble reads it to produce the final output.
 - [ ] `Params` length ≤ 16. The vertex shader packs 4 floats per vector (p0–p3).
-- [ ] Set up a repeating `Animate` callback to keep the frame loop hot for
-      time-based effects.
+- [ ] Set up `Animate: true` for time-based effects (or a repeating `Animate`
+      callback driving a manual `Params` clock).
 - [ ] Test on all target backends. The GL backend supports custom shaders on
-      desktop; provide a solid fill fallback on all backends.
-- [ ] Shader compilation failures are silent (logged to stderr). Test with a
-      known-good shader first.
+      desktop; the soft CPU backend and PDF export draw nothing in place of the
+      shader fill, so provide for that case.
+- [ ] Shader compilation failures log via `log.Printf` (once per program). Test
+      with a known-good shader first.

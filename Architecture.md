@@ -140,7 +140,8 @@ properties:
 - **Text** — `TC *ShapeTextConfig` for text and rich content
 - **Events** — `Events *EventHandlers` for callback wiring (`OnClick`,
   `OnMouseDown`, `OnAnyClick`, `OnMouseScroll`, `OnScroll`, …)
-- **Effects** — `FX *ShapeEffects` for shadows, blur, filters
+- **Effects** — internal effect state for shadows, blur, filters (resolved from
+  the `Cfg` side; not a public config field)
 - **Accessibility** — `A11Y*` role, value, and state fields
 
 ### View

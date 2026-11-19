@@ -20,9 +20,11 @@ type Animation interface {
 }
 ```
 
-`Update` returns `false` when the animation finishes. The loop retires it. The
-`AnimationCommands` batch (`ac`) collects `OnValue` and `OnDone` callbacks that
-fire after `Update` returns, preventing re-entrancy into the animation loop.
+`Update` returns `false` once the animation is stopped and retired; a
+duration-based transition returns `true` on the finishing tick (firing `OnDone`)
+and `false` thereafter. The `AnimationCommands` batch (`ac`) collects
+`AppendOnValue`/`AppendOnDone` callbacks that fire after `Update` returns,
+preventing re-entrancy into the animation loop.
 
 **RefreshKind** controls how expensive the next frame is:
 
@@ -46,7 +48,7 @@ w.AnimationAdd(a)
 ```
 
 If an animation with the same `ID` is already running, `AnimationAdd` replaces
-it.
+it (spring replacement carries motion; an empty ID panics).
 
 ---
 
@@ -130,8 +132,10 @@ a.Repeat   = true   // loop indefinitely
 w.AnimationAdd(a)
 ```
 
-`At` is a normalized time position (0.0–1.0). Each keyframe's `Easing` controls
-the curve _into_ that waypoint from the previous one.
+`At` is a normalized time position (0.0–1.0) and must be sorted ascending — the
+lookup is a binary search, so out-of-order keyframes silently produce wrong
+output. Each keyframe's `Easing` controls the curve _into_ that waypoint from
+the previous one.
 
 Default duration: 500 ms.
 
@@ -164,9 +168,11 @@ without writing per-element animation logic.
 ## HeroTransition
 
 `HeroTransition` morphs a shared element between two different views. Mark the
-element in both views with the same `HeroID` string. When you trigger the
-transition, the framework animates the element from its position in the outgoing
-view to its position in the incoming view.
+element in both views with `Hero: true` and the same widget `ID` — matching is
+by effective `ID` among shapes with `Hero` set, so the ID-bearing ancestors must
+match on both sides too. When you trigger the transition, the framework animates
+the element from its position in the outgoing view to its position in the
+incoming view.
 
 ```go
 // Trigger before switching views:

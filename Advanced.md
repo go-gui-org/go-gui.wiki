@@ -464,6 +464,7 @@ from the layout after each frame and hands it to the platform backend:
 
 - **macOS** — NSAccessibility (VoiceOver)
 - **Linux** — AT-SPI2 (Orca, Accerciser)
+- **Windows** — UI Automation provider (Narrator, NVDA; amd64 and arm64 only)
 - **Web** — ARIA attributes
 
 For custom `DrawCanvas` widgets, set `A11YLabel` and `A11YDescription` on the
@@ -656,9 +657,9 @@ goroutine. With `ExitOnTrayRemoved` the app keeps running after its windows
 close. To quit from the tray, remove the tray and close every window with
 `Close`: the app exits when no window and no tray remain. Do not send a quit
 request there. It asks each window's `OnCloseRequest`, and a hook that hides the
-window keeps the app running. Support
-varies by platform: full menu support on Linux (StatusNotifierItem), basic
-icon + menu on Windows, and limited support on macOS.
+window keeps the app running. Support varies by platform: full menu support on
+Linux (StatusNotifierItem), basic icon + menu on Windows, and limited support on
+macOS.
 
 ---
 
@@ -667,12 +668,13 @@ icon + menu on Windows, and limited support on macOS.
 Set the window titlebar to dark or light mode independently of the app theme:
 
 ```go
-w.TitlebarDark(true)  // dark titlebar (Windows DWM API, macOS NSAppearance)
+w.TitlebarDark(true)  // dark titlebar (macOS NSAppearance, Windows DWM, Wayland libdecor)
 w.TitlebarDark(false) // light / system default
 ```
 
-The change takes effect immediately. No-op on platforms without titlebar color
-support.
+The change takes effect immediately. Works on macOS, Windows 10 1809+, and
+Wayland (libdecor GTK frame, per-process); a no-op elsewhere — the frame keeps
+the variant the system gives it.
 
 ---
 
@@ -722,9 +724,10 @@ the app stays alive with no window showing — pair it with an `OnCloseRequest`
 hook that hides instead of closing. Let that hook close the window where hiding
 cannot work, or the close button does nothing: when the tray could not be
 created, and when `IsVisible` is still true after `Hide`. The system-tray
-example hides on close and re-shows from its menu item. Call `Hide` before `backend.Run` to start with no
-window on screen. On the web, iOS, Android and native Wayland no window can be
-hidden: `Hide` does nothing there and `IsVisible` stays true.
+example hides on close and re-shows from its menu item. Call `Hide` before
+`backend.Run` to start with no window on screen. On the web, iOS, Android and
+native Wayland no window can be hidden: `Hide` does nothing there and
+`IsVisible` stays true.
 
 `IsVisible` only knows the app's own `Hide`. `w.IsOccluded()` reports what the
 OS does, such as a minimized window or an app in the background, and
@@ -855,11 +858,10 @@ rt := gui.RichText{Runs: []gui.RichTextRun{
     gui.RichFootnote("1", "A footnote", t.TextStyleBody),
 }}
 
-gui.RTF(gui.RtfCfg{
+gui.RTF(gui.RTFCfg{
     RichText:      rt,
     Mode:          gui.TextModeWrap,
     BaseTextStyle: &t.TextStyleBody,
-    Sizing:        gui.FillFit,
 })
 ```
 

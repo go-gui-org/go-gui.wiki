@@ -8,7 +8,7 @@ not classes — you can build, swap, and generate them at runtime.
 
 ## Built-in themes
 
-Three preset themes are exported. Border/padding variants are derived with
+Two preset themes are exported. Border/padding variants are derived with
 `WithBorders` and `WithPadding`:
 
 | Variable         | Description                           |
@@ -21,12 +21,13 @@ gui.SetTheme(gui.ThemeDark.WithBorders(true))  // dark bordered
 gui.SetTheme(gui.ThemeLight.WithPadding(false)) // light, no padding
 ```
 
-All variants — `dark`, `dark-bordered`, `dark-no-padding`, `light`,
-`light-bordered`, `light-no-padding`, `blue`, `blue-dark-bordered` — are also
-registered by name in the theme registry:
+Eight presets are registered by name in the theme registry — `dark`, `light`,
+`macos`, `macos-dark`, `gnome`, `gnome-dark`, `windows`, `windows-dark`.
+(`WithBorders`/`WithPadding` derive variants in memory; they do not register new
+names.)
 
 ```go
-if theme, ok := gui.ThemeGet("dark-bordered"); ok {
+if theme, ok := gui.ThemeGet("macos-dark"); ok {
     gui.SetTheme(theme)
 }
 ```
@@ -158,13 +159,13 @@ Two rules worth knowing:
   it was set, so `gui.ColorTransparent` is a real choice and `Color{}` means
   "unspecified".
 
-`ColorSet` is on every widget that carries interaction-state colors — `Button`,
-`Switch`, `Toggle`, `Radio`, `Input`, `Select`, `Combobox`, `ListBox`, `Table`,
-`Tree`, `VirtualList`, `Menubar`, `ContextMenu`, `ExpandPanel`, `Slider`, and
-the secondary sets (`ColorsTab`, `ColorsCrumb`, `ColorsRow`, `ColorsHeader`, …).
-`Color` sets the resting color and leaves hover, click and focus to the theme —
-it does **not** pin them. Only `Flat(c)` does that, which is the point of having
-it.
+`ColorSet` is on eighteen widgets — `Button`, `Switch`, `Toggle`, `Radio`,
+`DatePicker`, `InputDate`, `Input`, `NumericInput`, `Select`, `Combobox`,
+`ListBox`, `VirtualList`, `Tree`, `Slider`, `ContextMenu`, `Menubar`, `Table`,
+`ExpandPanel` — plus the secondary sets (`ColorsTab`, `ColorsCrumb`,
+`ColorsRow`, `ColorsHeader`, …). `Color` sets the resting color and leaves
+hover, click and focus to the theme — it does **not** pin them. Only `Flat(c)`
+does that, which is the point of having it.
 
 ---
 
@@ -192,7 +193,7 @@ config struct. Every sizing, color, and typography decision is derived from a
 small set of seed values:
 
 ```go
-cfg := gui.ThemeDarkCfg          // start from a known baseline
+cfg := gui.ThemeDark.Cfg             // start from a known baseline
 cfg.ColorSelect = gui.Color{...} // accent colour
 cfg.SizeBorder  = 1.5
 cfg.RadiusMedium = 6
@@ -238,22 +239,24 @@ background, and text colors:
 
 | Strategy     | Palette rule                   |
 | ------------ | ------------------------------ |
-| `mono`       | Variations of the seed hue     |
 | `complement` | Seed + complementary hue       |
-| `analogous`  | Seed + two adjacent hues       |
+| `analogous`  | Seed + one adjacent hue (+30°) |
 | `triadic`    | Three evenly-spaced hues       |
 | `warm`       | Seed shifted toward warm tones |
 | `cool`       | Seed shifted toward cool tones |
 
+(`mono` — variations of the seed hue — is the showcase's default when no other
+strategy is picked.)
+
 ```go
+// Showcase helper (examples/showcase/demo_theme.go), not part of gui:
 cfg := generateThemeCfg(
-    seedColor,      // gui.Color — the starting hue
-    "complement",   // strategy string
-    true,           // isDark
-    0,              // tint factor (0–100)
-    textColor,      // override text colour (or zero)
-    6,              // corner radius
-    1.5,            // border width
+    seedColor, // gui.Color — the starting hue
+    "complement",
+    true,      // isDark
+    0,         // tint factor (0–100)
+    textColor, // override text colour (or zero gui.Color)
+    sizes,     // themeGenSizes — corner radius, border width, …
 )
 w.SetTheme(gui.ThemeMaker(cfg))
 ```
@@ -269,11 +272,14 @@ you construct.
 `gui.Color` is an RGBA struct. Useful constructors:
 
 ```go
-gui.ColorFromHex("#3a86ff")
+if c, ok := gui.ColorFromHex("#3a86ff"); ok {
+    // use c
+}
 gui.ColorFromHSV(h, s, v)
 gui.White
 gui.Black
 ```
 
-Colors can be blended, lightened, darkened, and converted to/from HSV — useful
-when deriving palette variants programmatically.
+Colors combine with `Add`/`Sub`/`Over`, fade with `WithOpacity`, and convert
+to/from HSV with `ToHSV`/`FromHSV` — useful when deriving palette variants
+programmatically.

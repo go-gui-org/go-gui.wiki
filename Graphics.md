@@ -11,14 +11,19 @@ but it renders full vector assets through a built-in pipeline.
 ## DrawCanvas
 
 `gui.DrawCanvas` is a fixed-size drawing surface with a `func(*DrawContext)`
-callback that fires every frame the canvas is visible. The framework tessellates
-geometry on the CPU and uploads batched vertex buffers to the GPU.
+callback. `OnDraw` runs when the cached vertex buffer is stale — a cache hit
+skips it entirely. Redraw happens on `Version`/`VersionFn` change,
+`AlwaysRedraw`, or a size/scale change — not unconditionally every frame. The
+framework tessellates geometry on the CPU and uploads batched vertex buffers to
+the GPU.
 
 ```go
 type DrawCanvasCfg struct {
     ID        string
     Focusable bool
     Version   uint64              // increment to force a redraw
+    VersionFn func() uint64      // or: recomputed key (render-only refresh path)
+    AlwaysRedraw bool            // skip the version test (animated canvases)
     Width     float32
     Height    float32
     Color     gui.Color           // background fill
@@ -26,6 +31,7 @@ type DrawCanvasCfg struct {
     Clip      bool                // clip children to rounded rect
     Sizing    gui.Sizing
     OnDraw    func(dc *gui.DrawContext)
+    OnAnyClick func(ctx gui.EventCtx) // any mouse button (replaces OnClick)
     // ... event callbacks (OnClick, OnKeyDown, OnGesture, …)
 }
 ```
@@ -66,30 +72,37 @@ dimensions after padding — so drawing code does not need to hard-code sizes.
 All coordinates are in canvas-local pixels (origin = top-left of the padded
 area).
 
-| Method                                                      | Description                                                   |
-| ----------------------------------------------------------- | ------------------------------------------------------------- |
-| `FilledRect(x, y, w, h, color)`                             | Solid filled rectangle                                        |
-| `Line(x0, y0, x1, y1, color, width)`                        | Single stroked line segment                                   |
-| `Polyline(points, color, width)`                            | Stroked open path; `points` is `[]float32{x0,y0,x1,y1,...}`   |
-| `FilledPolygon(points, color)`                              | Filled closed polygon                                         |
-| `Circle(cx, cy, r, color, width)`                           | Stroked circle                                                |
-| `FilledCircle(cx, cy, r, color)`                            | Solid filled circle                                           |
-| `Arc(cx, cy, rx, ry, start, sweep, color, width)`           | Stroked elliptic arc; angles in radians                       |
-| `FilledArc(cx, cy, rx, ry, start, sweep, color)`            | Filled arc sector                                             |
-| `CubicBezier(x0,y0, c1x,c1y, c2x,c2y, x1,y1, color, width)` | Stroked cubic Bézier                                          |
-| `DashedLine(x0, y0, x1, y1, color, width, dashLen, gapLen)` | Dashed line segment                                           |
-| `Text(x, y, text, style)`                                   | Text at top-left `(x, y)` using `gui.TextStyle`               |
-| `TextWidth(text, style) float32`                            | Measured text width                                           |
-| `FontHeight(style) float32`                                 | Line height for the style                                     |
-| `Image(x, y, w, h, src, bgOpacity, bgColor)`                | Stretch image to rect; `src` is a file path                   |
-| `Translate(dx, dy)`                                         | Shift subsequent drawing by (`dx`, `dy`)                      |
-| `ScaleBy(sx, sy)`                                           | Scale subsequent drawing (named `ScaleBy` — `Scale` is taken) |
-| `Save()` / `Restore()`                                      | Push/pop the transform stack                                  |
+| Method                                                            | Description                                                                                                                                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FilledRect(x, y, w, h, color)`                                   | Solid filled rectangle                                                                                                                                |
+| `Line(x0, y0, x1, y1, color, width)`                              | Single stroked line segment                                                                                                                           |
+| `Polyline(points, color, width)`                                  | Stroked open path; `points` is `[]float32{x0,y0,x1,y1,...}`                                                                                           |
+| `FilledPolygon(points, color)`                                    | Filled closed polygon                                                                                                                                 |
+| `Circle(cx, cy, r, color, width)`                                 | Stroked circle                                                                                                                                        |
+| `FilledCircle(cx, cy, r, color)`                                  | Solid filled circle                                                                                                                                   |
+| `Arc(cx, cy, rx, ry, start, sweep, color, width)`                 | Stroked elliptic arc; angles in radians                                                                                                               |
+| `FilledArc(cx, cy, rx, ry, start, sweep, color)`                  | Filled arc sector                                                                                                                                     |
+| `CubicBezier(x0,y0, c1x,c1y, c2x,c2y, x1,y1, color, width)`       | Stroked cubic Bézier                                                                                                                                  |
+| `QuadBezier(...)`                                                 | Stroked quadratic Bézier                                                                                                                              |
+| `DashedLine(x0, y0, x1, y1, color, width, dashLen, gapLen)`       | Dashed line segment                                                                                                                                   |
+| `DashedPolyline(points, color, width, dashLen, gapLen)`           | Dashed open path                                                                                                                                      |
+| `Text(x, y, text, style)`                                         | Text at top-left `(x, y)` using `gui.TextStyle`                                                                                                       |
+| `TextWidth(text, style) float32`                                  | Measured text width                                                                                                                                   |
+| `FontHeight(style) float32`                                       | Line height for the style                                                                                                                             |
+| `Image(x, y, w, h, src, bgOpacity, bgColor)`                      | Stretch image to rect; `src` is a file path, `http(s)` URL, or data URL (per-call fetcher override available; see `ImageWithFetcher`, `ImageClipped`) |
+| `Rotate(angle)` / `Rect` / `FilledRoundedRect` / `RoundedRect`    | Rotation transform; rect helpers (stroked/filled, rounded variants)                                                                                   |
+| `PolylineJoined` / `FillPath` / `StrokePath` / `FillPathGradient` | Joined polylines; path fills/strokes incl. gradient fills                                                                                             |
+| `FillTrianglesGradient(colors)` / `FillTrianglesColors`           | Per-vertex-color triangle fills                                                                                                                       |
+| `SetImageFilter`                                                  | Image filtering for subsequent `Image` draws                                                                                                          |
+| `Translate(dx, dy)`                                               | Shift subsequent drawing by (`dx`, `dy`)                                                                                                              |
+| `ScaleBy(sx, sy)`                                                 | Scale subsequent drawing (named `ScaleBy` — `Scale` is taken)                                                                                         |
+| `Save()` / `Restore()`                                            | Push/pop the transform stack                                                                                                                          |
 
 The transform stack is batch-stamped, so a transform between two fills does not
 merge them. Gradient fills and per-vertex-color fills are supported on
-`DrawContext`; a fill with more stops than the GPU shader limit is silently
-resampled (reported by `gui.Debug`).
+`DrawContext`; `NormalizeGradientStops` keeps every stop (the silent-resample
+limit reported by `gui.Debug` applies to container gradients, not `DrawContext`
+fills).
 
 ---
 
@@ -118,8 +131,10 @@ Authoring tips:
   assets at render time.
 - Omit `width`/`height` from the root element and rely on `viewBox` — the layout
   decides the display size.
-- CSS `@keyframes` animations, `var()` custom properties, and `calc()` are all
-  supported.
+- CSS `@keyframes` animations, `var()` custom properties, and `calc()` are
+  broadly supported, with carve-outs: keyframes targeting
+  stroke-dasharray/dashoffset/width, 3D rotate, `calc()` in transform-origin,
+  and `:is()`/`:where()` render as a static first frame.
 
 The SVG pipeline is documented in the source at `gui/svg/`. The widget is also
 used by `gui.SvgSpinner` for the 106 built-in spinner animations.
@@ -260,48 +275,52 @@ inner contrast filter, for instance.
 
 `Shader *Shader` on `ContainerCfg` replaces the backend's default fragment
 shader for that container. Provide both `Metal` (macOS/iOS) and `GLSL` (other
-backends) source strings. Pass uniform values via `Params []float32`.
+backends) fragment bodies as **raw bodies** — each backend wraps the raw body
+itself, so passing a body already wrapped with `gui.BuildGLSLFragment` nests a
+full shader inside `main` and fails to compile.
 
 The shader receives these built-in inputs:
 
-- `uv` — normalized texture coordinates (0,0 to 1,1)
+- `uv` — interpolated coordinates spanning **-1..1** across the quad; derive
+  0..1 via `uv * 0.5 + 0.5`
 - `p0`–`p3` — `Params[0..15]` packed as four vec4s
-- `tex` — the container's rendered content before the shader
+- `tex` — a bound white 1×1 dummy, sampled only when the output alpha is
+  negative (it is not the container's rendered content)
+- `iTime`, `iTimeDelta`, `iFrame`, `iResolution`, `iMouse`, `iChannel*` — see
+  [Custom Shaders](Custom-Shaders) for the full list
 
-Use `gui.BuildGLSLFragment(body string) string` to wrap a GLSL body with the
-standard preamble (version, uniforms, coordinate unpacking):
+Animate with `Shader.Animate = true` plus the `iTime` built-in — no manual
+clock, no `QueueCommand` (see `examples/custom_shader/`):
 
 ```go
-shader := &gui.Shader{
-    GLSL: gui.BuildGLSLFragment(`
-        float t = p0.x;
-        vec2 st = uv * 0.5 + 0.5;
-        vec3 c = 0.5 + 0.5 * cos(t + st.xyx + vec3(0, 2, 4));
-        frag_color = vec4(c, 1.0);
-    `),
-    Metal: `
-        float t = in.p0.x;
-        float2 st = in.uv * 0.5 + 0.5;
-        float3 c = 0.5 + 0.5 * cos(t + st.xyx + float3(0, 2, 4));
-        frag_color = float4(c, 1.0);
-    `,
-    Params: []float32{elapsed},
-}
-
-elapsed := float32(time.Since(startTime).Milliseconds()) / 1000.0
-
 gui.Column(gui.ContainerCfg{
     Width:  200,
     Height: 200,
     Sizing: gui.FixedFixed,
     Radius: gui.RadiusLarge,
-    Shader:  shader,
+    Shader: &gui.Shader{
+        GLSL: `
+            vec2 st = uv * 0.5 + 0.5;
+            vec3 c = 0.5 + 0.5 * cos(iTime + st.xyx + vec3(0, 2, 4));
+            frag_color = vec4(c, 1.0);
+        `,
+        Metal: `
+            float2 st = in.uv * 0.5 + 0.5;
+            float3 c = 0.5 + 0.5 * cos(iTime + st.xyx + float3(0, 2, 4));
+            float4 frag_color = float4(c, 1.0);
+        `,
+        Animate: true,
+    },
 })
 ```
 
-To keep `elapsed` updating every frame, drive it from a repeating `Animate`
-added via `w.QueueCommand` (see the `custom_shader` example at
-`examples/custom_shader/`).
+`Animate` keeps frames coming while the shader is drawn (render commands only —
+no view rebuild, no re-arrange). Leave it false for a shader that does not
+change. Extra declarations go in `MetalDecls`/`GLSLDecls`; texture inputs via
+`Surface` (`iChannel*`). The soft CPU backend and PDF export draw nothing in
+place of the shader fill — check `Window.RendersShaders`. For manual `Params`
+clocks, `MetalDecls`/`GLSLDecls`, and the preamble reference, see
+[Custom Shaders](Custom-Shaders).
 
 ---
 
@@ -318,9 +337,8 @@ commands prevent server-side command execution.
 
 ```go
 w.Markdown(gui.MarkdownCfg{
-    Text: "# Heat equation\n\n$$\\frac{\\partial u}{\\partial t} "
+    Source: "# Heat equation\n\n$$\\frac{\\partial u}{\\partial t} "
         + "= \\alpha \\nabla^2 u$$",
-    MathEnabled: true,
 })
 ```
 
@@ -333,10 +351,10 @@ placeholder displays while it loads.
 
 ````go
 w.Markdown(gui.MarkdownCfg{
-    Text: "```mermaid\ngraph TD;\n    A-->B;\n    B-->C;\n```",
-    MermaidEnabled: true,
+    Source: "```mermaid\ngraph TD;\n    A-->B;\n    B-->C;\n```",
 })
 ````
 
-Enable both for full extended Markdown support with `MathEnabled` and
-`MermaidEnabled` on `MarkdownCfg`.
+Remote fetches are controlled per-widget: `DisableExternalAPIs` blocks math
+(CodeCogs) and diagram (Kroki) fetches; custom endpoints go through
+`MathFetcher` / `MermaidFetcher`.

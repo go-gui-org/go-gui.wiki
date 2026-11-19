@@ -10,6 +10,33 @@ input entry from the sidebar.
 
 ---
 
+## Button
+
+`gui.Button(gui.ButtonCfg{...})` is a clickable container — it holds arbitrary
+child views (text, icons, rows). Thin wrappers `gui.TextButton` /
+`gui.TextButtonVariant` cover the common label-button case.
+
+```go
+gui.Button(gui.ButtonCfg{
+    Content: []gui.View{
+        gui.Text(gui.TextCfg{Text: "Save"}),
+    },
+    Loading: app.Saving, // spinner while the work runs; clicks suppressed
+    OnClick: func(ctx gui.EventCtx) {
+        gui.State[App](ctx.Window).Saving = true
+        ctx.Consume()
+    },
+})
+```
+
+**Loading** — when `Loading` is true the button draws a spinner in the label's
+color in place of its content (the content is still laid out, so the button
+keeps its size). `OnClick` does not fire and the click sound does not play.
+Unlike `Disabled`, the button keeps its normal colors and stays focusable, so
+focus does not jump while the work runs.
+
+---
+
 ## Input (text field)
 
 `gui.Input(gui.InputCfg{...})` is the single-line text field. It handles plain
@@ -81,7 +108,7 @@ Key fields:
 
 | Field           | Description                                                  |
 | --------------- | ------------------------------------------------------------ |
-| `Mode`          | `NumericDefault`, `NumericCurrency`, `NumericPercent`        |
+| `Mode`          | `NumericNumber`, `NumericCurrency`, `NumericPercent`         |
 | `Decimals`      | Number of decimal places                                     |
 | `Min` / `Max`   | Optional bounds (`gui.Some(v)` to set)                       |
 | `Locale`        | Override `DecimalSep` and `GroupSep` for non-default locales |
@@ -190,13 +217,13 @@ gui.DatePickerRoller(gui.DatePickerRollerCfg{
 ## ColorPicker
 
 `gui.ColorPicker(gui.ColorPickerCfg{...})` provides RGBA color selection. An
-optional HSV view can be toggled at runtime.
+optional HSL view can be toggled at runtime.
 
 ```go
 gui.ColorPicker(gui.ColorPickerCfg{
     ID:      "fill-color",
     Color:   app.SelectedColor,
-    ShowHSV: app.ShowHSV,
+    ShowHSL: app.ShowHSL,
     OnColorChange: func(color gui.Color, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).SelectedColor = color
     },
@@ -256,7 +283,7 @@ carry through to the embedded DatePicker.
 
 `gui.InputGroup(gui.InputGroupCfg{...})` joins form controls into one shape — an
 `Input`, `Select`, `Button`, or text addon side by side with a single rounded
-border and a 1px divider at each seam (v0.82 unreleased):
+border and a 1px divider at each seam:
 
 ```go
 gui.InputGroup(gui.InputGroupCfg{

@@ -151,6 +151,7 @@ Go-gui ships preset locale data for:
 | `pt-BR`   | Portuguese (Brazil)                   |
 | `zh-CN`   | Chinese (Simplified)                  |
 | `ar-SA`   | Arabic (Saudi Arabia)                 |
+| `sk-SK`   | Slovak (Slovakia)                     |
 
 ---
 
