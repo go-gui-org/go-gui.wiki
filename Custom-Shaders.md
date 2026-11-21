@@ -18,7 +18,7 @@ widget's `Radius`.
 
 | Backend                                       | Support | Notes                                                                                                                                                   |
 | --------------------------------------------- | :-----: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Metal (macOS)                                 |    ✓    | MSL via CGo. Full support.                                                                                                                              |
+| Metal (macOS)                                 |    ✓    | MSL through purego. Full support.                                                                                                                       |
 | Metal (iOS)                                   |    ✓    | Same MSL pipeline as macOS.                                                                                                                             |
 | OpenGL (Linux/Windows)                        |    ✓    | GLSL 3.30. Up to 32 cached programs.                                                                                                                    |
 | OpenGL ES (Android)                           |    ✓    | GLSL ES 3.00 via JNI/CGo.                                                                                                                               |
@@ -273,7 +273,8 @@ app.ShaderParams[0] = float32(app.Frame) / 60.0 // approximate seconds at 60fps
 
 ### Metal (macOS/iOS)
 
-- MSL source is compiled via CGo (`MTLCompileOptions`, `newLibraryWithSource`).
+- MSL source is compiled at run time (`newLibraryWithSource`): through purego on
+  macOS, through cgo on iOS.
 - Pipeline state objects cached by `ShaderHash`.
 - `Params` uploaded as a 4×4 float matrix to the vertex shader, which passes
   them through to the fragment stage.

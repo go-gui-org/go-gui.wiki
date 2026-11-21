@@ -3,11 +3,11 @@
 ## Requirements
 
 - **Go 1.26 or later**
-- **CGo-free on Linux and Windows** — the Metal backend is Objective-C, so macOS
-  needs a C compiler (the Xcode Command Line Tools provide `clang`, see below),
-  and the iOS/Android backends need cgo toolchains. Linux and Windows build
-  fully cgo-free (`CGO_ENABLED=0 go build ./...`). The desktop backends are
-  native: Metal on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text
+- **CGo-free on macOS, Linux and Windows** — the desktop builds need no C
+  toolchain (`CGO_ENABLED=0 go build ./...`). Only the iOS and Android backends
+  need cgo toolchains. macOS needs an Apple silicon Mac (darwin/arm64); Intel
+  Macs are not supported, and an Intel build stops at link. The desktop backends
+  are native: Metal on macOS, X11 + EGL on Linux, Win32 + WGL on Windows. Text
   shaping and rasterization are pure Go via
   [go-glyph](https://github.com/go-gui-org/go-glyph) — no FreeType, HarfBuzz,
   Pango, CoreText, or DirectWrite libraries are required.
@@ -16,15 +16,15 @@
 
 ## macOS
 
-Install the Xcode Command Line Tools (provides clang for CGo) and Go:
+Install Go:
 
 ```bash
-xcode-select --install
 brew install go
 ```
 
-Metal, QuartzCore, AppKit, and Cocoa are system frameworks — nothing else to
-install.
+The backend calls Metal, QuartzCore and AppKit through purego, with no cgo, so
+no C compiler is needed. These are system frameworks, so there is nothing else
+to install. Apple silicon only: Intel Macs are not supported.
 
 ---
 
