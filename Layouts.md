@@ -255,6 +255,47 @@ framework tracks its offset. `ContainerCfg.DragScroll` pans on content drag
 (requires `Scrollable`); `OnMouseScroll` takes the wheel with no `Scrollable`
 needed; `A11YValue` reports a custom range value to screen readers. See
 [Focus and Scrolling](Focus-and-Scrolling) for programmatic scroll control.
+
+`ContainerCfg.ScrollLinkX` makes a container that does not scroll follow the
+sideways scroll of one that does. It names the scrolling container by its
+effective ID. The linking container's children move sideways with that
+container's content: a frozen header above a grid's rows uses it, so each header
+stays above its column. Set `Clip` on the linking container, and give it the
+same axis and side padding as the scrolling one. Keep both in the same layer,
+for example both in the main tree or both in one dialog: a floating layer is
+laid out after the main tree, so a main-tree container cannot follow a container
+inside a popup. A wheel or trackpad scroll over it scrolls the linked
+container. The offset is read after it was corrected for
+the frame, so the two never drift apart, not even during a window resize.
+
+```go
+// linkedGrid puts a header above rows that scroll sideways. The build is
+// deferred with ViewFunc, so EffID resolves "grid" in the scope the grid
+// really sits in; resolved while the parent builds its content, it would
+// miss the parent's ID.
+func linkedGrid(header gui.View, rows []gui.View) gui.View {
+    return gui.ViewFunc(func(w *gui.Window) gui.View {
+        return gui.Column(gui.ContainerCfg{
+            ID:     "grid",
+            Sizing: gui.FillFill,
+            Content: []gui.View{
+                gui.Column(gui.ContainerCfg{
+                    Sizing:      gui.FillFit,
+                    Clip:        true,
+                    ScrollLinkX: gui.ScopeID(w.EffID("grid"), "rows"),
+                    Content:     []gui.View{header},
+                }),
+                gui.Column(gui.ContainerCfg{
+                    ID:         "rows",
+                    Scrollable: true,
+                    Sizing:     gui.FillFill,
+                    Content:    rows,
+                }),
+            },
+        })
+    })
+}
+```
 (`OverflowPanel` is a different widget — a row that hides overflowing items
 behind a dropdown menu — not the scroll container.)
 

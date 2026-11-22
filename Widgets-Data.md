@@ -40,6 +40,15 @@ Column widths are measured from the content. `ColumnWidthDefault` and
 sorting. `TableCfg.SizeBorder` is a plain `float32` applied as-is (`0` = no
 borders), unlike other widgets where it is a `gui.Border`.
 
+A table takes the width its `Sizing` gives it; the default is `FillFit`, the
+width of its parent. When the columns are wider, the table scrolls sideways on
+its own and shows a horizontal scrollbar. With `FreezeHeader: true` the header
+stays at the top but moves sideways with the rows, so each header stays above
+its column, and the vertical scrollbar stays at the table's right edge. A wheel
+or trackpad scroll over the header scrolls the rows. A `Fit` width grows the
+table to its columns instead, so it never scrolls sideways. `Scrollbar` applies
+to both scrollbars.
+
 ---
 
 ## DataGrid
@@ -100,6 +109,11 @@ datagrid.New(w, datagrid.DataGridCfg{
 
 The factory is `datagrid.New(w, ...)` from the `gui/datagrid` package. It takes
 the window because the grid needs window services for async operations.
+
+Like a table, a grid takes the width its `Sizing` gives it (default `FillFill`)
+and scrolls sideways when its columns are wider. With `FreezeHeader: true` the
+header, the quick filter and the frozen top rows stay at the top and move
+sideways with the rows. A `Fit` width grows the grid to its columns instead.
 
 ### Async data sources
 
