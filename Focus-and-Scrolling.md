@@ -118,12 +118,17 @@ ignored.
 
 | Method                                   | Effect                                         |
 | ---------------------------------------- | ---------------------------------------------- |
-| `w.ScrollHorizontalTo(id, offset)`       | Scroll to `offset` (negative, 0 = left)        |
+| `w.ScrollHorizontalTo(id, offset)`       | Scroll to `offset` (negative, 0 = start)       |
 | `w.ScrollHorizontalToSmooth(id, offset)` | Smoothly animated scroll to `offset`           |
-| `w.ScrollHorizontalToPct(id, pct)`       | Scroll to percentage; 0.0 = left, 1.0 = right  |
+| `w.ScrollHorizontalToPct(id, pct)`       | Scroll to percentage; 0.0 = start, 1.0 = end   |
 | `w.ScrollHorizontalBy(id, delta)`        | Scroll by `delta` pixels from where it is      |
 | `w.ScrollHorizontalOffset(id)`           | Read current horizontal offset in pixels       |
 | `w.ScrollHorizontalPct(id)`              | Read current horizontal position as percentage |
+
+The start is the left edge, or the right edge under a right-to-left locale.
+There a wider child starts at the container's right edge, and a more negative
+offset shows more of what is off the left, as on a web page with `dir="rtl"`. A
+`Canvas` and a multiline `Input` count from the left edge in either direction.
 
 ```go
 w.ScrollVerticalBy("log-panel", -50)
