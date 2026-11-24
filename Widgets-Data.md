@@ -49,6 +49,15 @@ or trackpad scroll over the header scrolls the rows. A `Fit` width grows the
 table to its columns instead, so it never scrolls sideways. `Scrollbar` applies
 to both scrollbars.
 
+`FreezeColumns: n` keeps the first n columns in place while the others scroll
+sideways: the left-most ones, or the right-most under RTL. It counts data
+columns, and the row header (`RowHeader: true`) stays with them.
+`FreezeRowHeader: true` keeps the row header in place on its own. Both are off
+by default and work with or without `FreezeHeader`. Without cell borders a thin
+line marks the edge of the frozen part. A count that covers every column
+freezes none. A table too narrow for its frozen columns scrolls them away first,
+so every column can be reached.
+
 ---
 
 ## DataGrid
