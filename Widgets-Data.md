@@ -121,8 +121,17 @@ the window because the grid needs window services for async operations.
 
 Like a table, a grid takes the width its `Sizing` gives it (default `FillFill`)
 and scrolls sideways when its columns are wider. With `FreezeHeader: true` the
-header, the quick filter and the frozen top rows stay at the top and move
-sideways with the rows. A `Fit` width grows the grid to its columns instead.
+header and the frozen top rows stay at the top and move sideways with the rows.
+The quick filter does not move. A `Fit` width grows the grid to its columns
+instead.
+
+A column with `Pin: datagrid.GridColumnPinLeft` stays at the start of the grid
+while the others scroll sideways, and one with `GridColumnPinRight` stays at its
+end. Under RTL the start is the right edge. The header, the filter row, the
+frozen top rows and the data rows keep their pinned cells, and a group header
+stays in view. Set `OnColumnPinChange` to show a pin button in the header of a
+hovered column; the app stores the new value and sets it as `Pin`. A grid too
+narrow for its pinned columns scrolls them away first.
 
 ### Async data sources
 

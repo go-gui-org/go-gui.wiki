@@ -296,6 +296,50 @@ func linkedGrid(header gui.View, rows []gui.View) gui.View {
     })
 }
 ```
+
+`Window.ScrollWindow` keeps the first or last cells of a row in place while the
+others scroll sideways. `Table` (`FreezeColumns`) and `DataGrid` (`Pin`) are
+built with it. The scroll container states how wide a row is with
+`ScrollExtentX`, and how narrow one can be with `ScrollExtentMin`. It then keeps
+its rows in place, and each window moves its own content. Set `Border` when the
+cells of a row overlap by a border.
+
+```go
+// frozenRows shows rows whose first cell stays in place. Each row is a
+// 100px cell and 800px of cells that scroll.
+func frozenRows(first []gui.View, rest [][]gui.View) gui.View {
+    return gui.ViewFunc(func(w *gui.Window) gui.View {
+        rows := make([]gui.View, 0, len(first))
+        for i := range first {
+            rows = append(rows, gui.Row(gui.ContainerCfg{
+                Sizing:     gui.FillFit,
+                MaxWidth:   900,
+                Padding:    gui.NoPadding,
+                Spacing:    gui.NoSpacing,
+                SizeBorder: gui.NoBorder,
+                Content: []gui.View{
+                    first[i],
+                    w.ScrollWindow(gui.ScrollWindowCfg{
+                        ScrollID: w.EffID("rows"),
+                        Content:  rest[i],
+                        MinWidth: 80,
+                        MaxWidth: 800,
+                    }),
+                },
+            }))
+        }
+        return gui.Column(gui.ContainerCfg{
+            ID:              "rows",
+            Scrollable:      true,
+            Sizing:          gui.FillFill,
+            ScrollExtentX:   900,
+            ScrollExtentMin: 180,
+            Content:         rows,
+        })
+    })
+}
+```
+
 (`OverflowPanel` is a different widget — a row that hides overflowing items
 behind a dropdown menu — not the scroll container.)
 
