@@ -274,7 +274,7 @@ app.ShaderParams[0] = float32(app.Frame) / 60.0 // approximate seconds at 60fps
 ### Metal (macOS/iOS)
 
 - MSL source is compiled at run time (`newLibraryWithSource`): through purego on
-  macOS, through cgo on iOS.
+  macOS and iOS.
 - Pipeline state objects cached by `ShaderHash`.
 - `Params` uploaded as a 4×4 float matrix to the vertex shader, which passes
   them through to the fragment stage.
