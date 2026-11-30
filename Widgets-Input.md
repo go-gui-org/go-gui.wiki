@@ -35,6 +35,13 @@ keeps its size). `OnClick` does not fire and the click sound does not play.
 Unlike `Disabled`, the button keeps its normal colors and stays focusable, so
 focus does not jump while the work runs.
 
+**HoldDuration** — a positive `HoldDuration` makes a hold-to-action button.
+`OnClick` fires only after the user presses and holds for that long. The fill
+sweeps from left to right while it is held. Releasing early, moving off the
+button or losing focus cancels it, and the fill drains back in about 150 ms.
+Holding Space on a focused button works the same way; Enter does nothing. A
+screen reader's press fires `OnClick` at once. See `examples/hold_button`.
+
 ---
 
 ## Input (text field)
