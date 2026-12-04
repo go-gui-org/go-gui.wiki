@@ -142,6 +142,10 @@ Related helpers: `ScrollOverflowX/Y` (whether an axis overflows),
 (virtualized lists), and `ScrollAnchor` / `ScrollAnchorReveal` (hold content
 still across inserts).
 
+On a DataGrid, `datagrid.ScrollRowIntoView` and `datagrid.ScrollToRowAt` take a
+data row index. `datagrid.ScrollID(gridID)` gives the ID for the `Window`
+helpers.
+
 ### Scroll to a widget
 
 Setting focus auto-scrolls the widget into view — no separate call needed:
