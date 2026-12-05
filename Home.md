@@ -67,14 +67,15 @@ A few specific points:
 
 ## Sibling projects
 
-| Project                                              | Description                  |
-| ---------------------------------------------------- | ---------------------------- |
-| [go-charts](https://github.com/go-gui-org/go-charts) | Interactive chart widgets    |
-| [go-edit](https://github.com/go-gui-org/go-edit)     | Code editor widget           |
-| [go-kite](https://github.com/go-gui-org/go-kite)     | Desktop Bluesky client       |
-| [go-map](https://github.com/go-gui-org/go-map)       | SMIL map widgets             |
-| [go-term](https://github.com/go-gui-org/go-term)     | Embeddable terminal emulator |
-| [go-glyph](https://github.com/go-gui-org/go-glyph)   | Text rendering engine        |
+| Project                                                | Description                                         |
+| ------------------------------------------------------ | --------------------------------------------------- |
+| [go-charts](https://github.com/go-gui-org/go-charts)   | Interactive chart widgets                           |
+| [go-edit](https://github.com/go-gui-org/go-edit)       | Code editor widget                                  |
+| [go-kite](https://github.com/go-gui-org/go-kite)       | Desktop Bluesky client                              |
+| [go-map](https://github.com/go-gui-org/go-map)         | SMIL map widgets                                    |
+| [go-term](https://github.com/go-gui-org/go-term)       | Embeddable terminal emulator                        |
+| [go-webview](https://github.com/go-gui-org/go-webview) | Web pages in a native window beside a go-gui window |
+| [go-glyph](https://github.com/go-gui-org/go-glyph)     | Text rendering engine                               |
 
 ---
 
