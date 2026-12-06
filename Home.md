@@ -75,6 +75,7 @@ A few specific points:
 | [go-map](https://github.com/go-gui-org/go-map)         | SMIL map widgets                                    |
 | [go-term](https://github.com/go-gui-org/go-term)       | Embeddable terminal emulator                        |
 | [go-webview](https://github.com/go-gui-org/go-webview) | Web pages in a native window beside a go-gui window |
+| [go-video](https://github.com/go-gui-org/go-video)     | Video playback for Go-Gui apps                      |
 | [go-glyph](https://github.com/go-gui-org/go-glyph)     | Text rendering engine                               |
 
 ---
