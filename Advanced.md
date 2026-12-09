@@ -177,6 +177,11 @@ gui.CommandPalette(gui.CommandPaletteCfg{
 })
 ```
 
+The card opens at the place the palette has in the layout, over a backdrop that
+covers the whole window. A left click on the backdrop closes the palette and
+does not reach the widgets under it. To open the card under a trigger button,
+put the palette right after the button in a column with no spacing.
+
 Register a command to toggle it:
 
 ```go
