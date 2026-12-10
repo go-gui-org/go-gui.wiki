@@ -284,6 +284,12 @@ gui.InputDate(gui.InputDateCfg{
 Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`)
 carry through to the embedded DatePicker.
 
+Keyboard: the field is one tab stop. Down or Alt+Down in the text field opens
+the calendar on the field's date (today when empty) and moves focus to its days.
+Arrows and Home/End move, Enter or Space picks, and Escape closes. A keyboard
+pick or Escape gives focus back to the text field. A multi-date field has no text
+field, so Tab stops on its calendar icon, and Enter or Space opens it.
+
 ---
 
 ## InputGroup
