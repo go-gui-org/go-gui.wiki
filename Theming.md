@@ -202,16 +202,18 @@ gui.SetTheme(myTheme)
 ```
 
 Per-widget geometry patches apply one override to a whole widget class
-(`ButtonPatch`, `InputPatch`, `SelectPatch`, `DialogPatch`, `ContainerPatch`):
+(`ButtonPatch`, `InputPatch`, `SelectPatch`, `DialogPatch`, `ContainerPatch`,
+and `MenuPatch` for every menu surface):
 
 ```go
 gui.SetTheme(gui.ThemeDark.With(gui.ButtonPatch{Radius: gui.RadiusPx(2)}))
 ```
 
-Patches hold padding, border, and radius; colors stay with `WithColors`. An
-unknown patch type panics. Sibling packages store their own style values with
-`gui.WithExt` / `gui.Ext`, and custom themes register by name with
-`gui.ThemeRegister` so `ThemePicker` lists them.
+Patches hold padding, border, and radius (`MenuPatch` also item padding, item
+radius and item spacing); colors stay with `WithColors`. An unknown patch type
+panics. Sibling packages store their own style values with `gui.WithExt` /
+`gui.Ext`, and custom themes register by name with `gui.ThemeRegister` so
+`ThemePicker` lists them.
 
 ---
 

@@ -123,7 +123,10 @@ everything else opts in with `Focusable: true`. See
 
 **Scroll events** route to the innermost `Scrollable` container whose bounds
 contain the cursor. A handler that does not consume the event lets it cascade to
-the enclosing scroll container.
+the enclosing scroll container. A wheel or trackpad stream stays with the
+container that took its first event, even when that container reaches its end; a
+new gesture after a 150 ms pause cascades. A `Float` scrollable, such as a
+dropdown, keeps the wheel at its end for every gesture.
 
 ---
 
@@ -146,7 +149,8 @@ OnClick: func(ctx gui.EventCtx) {
 
 Letting the event travel on is intentional for a scrollable list inside a
 scrollable panel. The inner list handles vertical scroll. Horizontal scroll
-travels to the outer container.
+travels to the outer container. At the end of the inner list, a new wheel
+gesture travels on too; the rest of the current stream does not.
 
 ---
 
