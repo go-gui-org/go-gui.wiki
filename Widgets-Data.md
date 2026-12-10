@@ -120,10 +120,19 @@ The factory is `datagrid.New(w, ...)` from the `gui/datagrid` package. It takes
 the window because the grid needs window services for async operations.
 
 Like a table, a grid takes the width its `Sizing` gives it (default `FillFill`)
-and scrolls sideways when its columns are wider. With `FreezeHeader: true` the
-header and the frozen top rows stay at the top and move sideways with the rows.
-The quick filter does not move. A `Fit` width grows the grid to its columns
+and scrolls sideways when its columns are wider. The header, the filter row and
+the frozen top rows stay at the top and move sideways with the rows;
+`FreezeHeader: new(false)` lets the header and the filter row scroll away
+instead. The toolbar does not move. A `Fit` width grows the grid to its columns
 instead.
+
+`ShowQuickFilter`, `ShowColumnChooser` and `ShowCRUDToolbar` share one toolbar
+line above the header; when they do not fit, the CRUD buttons move to a second
+line. The Columns button opens a popup with one switch per column, in the
+theme's popover look; it scrolls past `ColumnChooserMaxHeight` (default 320).
+`SizeBorderFilter` sets the border of the filter row's inputs; `gui.NoBorder`
+shows plain cells. An app can build its own toolbar from the controlled `Query`
+and `HiddenColumnIDs` instead (`examples/data_grid_toolbar/`).
 
 A column with `Pin: datagrid.GridColumnPinLeft` stays at the start of the grid
 while the others scroll sideways, and one with `GridColumnPinRight` stays at its
