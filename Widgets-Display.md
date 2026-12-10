@@ -32,6 +32,19 @@ gui.Text(gui.TextCfg{
 })
 ```
 
+### Line breaks
+
+A `Text` shows one line by default (`TextModeSingleLine`). A line break (`\n` or
+`\r`) in it shows as a space. To start a new line at each break, set
+`Mode: gui.TextModeMultiline`. `TextModeWrap` keeps them too.
+
+```go
+gui.Text(gui.TextCfg{
+    Text: "First line\nSecond line",
+    Mode: gui.TextModeMultiline,
+})
+```
+
 ### Gradient text
 
 ```go
