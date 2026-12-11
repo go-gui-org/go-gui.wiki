@@ -31,8 +31,8 @@ gui.Breadcrumb(gui.BreadcrumbCfg{
 ## TabBar
 
 `gui.TabBar(gui.TabBarCfg{...})` renders a row of tabs. It draws no content: the
-app builds the view for the selected tab. The bar is one tab stop, and can be
-made reorderable by drag-and-drop.
+app builds the view for the selected tab. The tab strip is one tab stop, and can
+be made reorderable by drag-and-drop.
 
 ```go
 gui.TabBar(gui.TabBarCfg{
