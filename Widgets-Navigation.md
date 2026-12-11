@@ -28,24 +28,18 @@ gui.Breadcrumb(gui.BreadcrumbCfg{
 
 ---
 
-## TabControl
+## TabBar
 
-`gui.TabControl(gui.TabControlCfg{...})` renders a row of tabs above a content
-panel. Tabs are keyboard-accessible and can be made reorderable by
-drag-and-drop.
+`gui.TabBar(gui.TabBarCfg{...})` renders a row of tabs. It draws no content: the
+app builds the view for the selected tab. The bar is one tab stop, and can be
+made reorderable by drag-and-drop.
 
 ```go
-gui.TabControl(gui.TabControlCfg{
-    ID:       "main-tabs",
-    Focusable:  true,
-    Sizing:   gui.FillFit,
-    Items: []gui.TabItemCfg{
-        gui.NewTabItem("overview", "Overview", []gui.View{
-            gui.Label("Overview content", gui.TextStyle{}),
-        }),
-        gui.NewTabItem("settings", "Settings", []gui.View{
-            gui.Label("Settings content", gui.TextStyle{}),
-        }),
+gui.TabBar(gui.TabBarCfg{
+    ID: "main-tabs",
+    Items: []gui.TabBarItem{
+        {ID: "overview", Label: "Overview"},
+        {ID: "settings", Label: "Settings"},
     },
     Selected: app.ActiveTab,
     OnSelect: func(id string, ctx gui.EventCtx) {
@@ -54,10 +48,22 @@ gui.TabControl(gui.TabControlCfg{
 })
 ```
 
+`Variant` selects the look: `TabUnderline` (the default), `TabLifted` (folder
+tabs that open into the content below) or `TabBoxed` (filled boxes).
+`TabWidth` sets the tab widths: `TabWidthContent` (the default),
+`TabWidthEqual` (all as wide as the widest) or `TabWidthStretch` (the tabs
+share the strip).
+`Overflow` sets what happens when the tabs do not fit: `TabScroll` (the
+default), `TabMenu` (a menu of the rest; the selected tab stays) or `TabShrink`
+(narrower tabs, down to `MinTabWidth`).
+
+`TabControl` was an earlier design and is not recommended. It is kept for
+compatibility. Use `TabBar` instead.
+
 To allow drag-to-reorder:
 
 ```go
-gui.TabControl(gui.TabControlCfg{
+gui.TabBar(gui.TabBarCfg{
     // ...
     Reorderable: true,
     OnReorder: func(movedID, beforeID string, ctx gui.EventCtx) {

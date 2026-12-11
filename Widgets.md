@@ -106,7 +106,7 @@ Structural navigation controls.
 
 | Widget         | Factory                             | Description                              |
 | -------------- | ----------------------------------- | ---------------------------------------- |
-| TabControl     | `TabControl(TabControlCfg)`         | Tabbed panel switching; reorderable tabs |
+| TabBar         | `TabBar(TabBarCfg)`                 | Strip of tabs; reorderable               |
 | Breadcrumb     | `Breadcrumb(BreadcrumbCfg)`         | Navigational breadcrumb trail            |
 | Menubar        | `Menubar(w, MenubarCfg)`            | Application menu bar                     |
 | ContextMenu    | `ContextMenu(w, ContextMenuCfg)`    | Right-click context menu                 |
