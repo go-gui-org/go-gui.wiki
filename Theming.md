@@ -184,6 +184,11 @@ gui.ThemePicker(gui.ThemePickerCfg{
 
 ThemePicker automatically lists every theme registered with the framework.
 
+`ThemePickerCfg.Icon` (`gui.IconCfg`) replaces the palette glyph, for example
+`Icon: gui.IconCfg{Glyph: gui.IconMoon}`. A plain `Combobox` also makes a theme
+switcher: set `Items` to `gui.ThemeRegisteredNames()` and, in `OnSelect`, call
+`gui.ThemeGet` and `ctx.Window.SetTheme`.
+
 ---
 
 ## Custom themes with `ThemeMaker`

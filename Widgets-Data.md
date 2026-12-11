@@ -651,6 +651,18 @@ gui.Tree(gui.TreeCfg{
 })
 ```
 
+`DisclosureOpen` and `DisclosureClosed` (`gui.IconCfg`) replace the expand
+arrows, and `DisclosureHidden` drops the arrow column:
+
+```go
+gui.Tree(gui.TreeCfg{
+    ID:               "files",
+    DisclosureOpen:   gui.IconCfg{Glyph: gui.IconMinus},
+    DisclosureClosed: gui.IconCfg{Glyph: gui.IconPlus},
+    Nodes:            nodes,
+})
+```
+
 ---
 
 ## DatePicker and DatePickerRoller

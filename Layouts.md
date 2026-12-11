@@ -168,7 +168,12 @@ gui.ExpandPanel(gui.ExpandPanelCfg{
 })
 ```
 
-Stack multiple `ExpandPanel` widgets in a `Column` to build a full accordion.
+Stack multiple `ExpandPanel` widgets in a `Column` to build a full accordion. To
+keep one panel open at a time, hold the open panel's ID in app state, set each
+`Open` to `app.Open == id`, and set `app.Open` in `OnToggle`.
+
+`DisclosureOpen` and `DisclosureClosed` (`gui.IconCfg`) replace the triangle at
+the header's trailing edge, for example with `gui.IconMinus` and `gui.IconPlus`.
 
 ---
 

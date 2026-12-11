@@ -186,6 +186,8 @@ gui.Combobox(gui.ComboboxCfg{
 
 Like `Select`, a Combobox takes `Items` for plain strings or `Options` for
 `Label`/`Value` pairs (`gui.NewSelectOption`). A Combobox has no subheadings.
+`SelectOption.Icon` (`gui.IconCfg`) draws an icon before the label in the
+dropdown rows of a Select or a Combobox.
 
 The label clips so the dropdown arrow stays inside the field, and the dropdown
 scrolls unconditionally.
