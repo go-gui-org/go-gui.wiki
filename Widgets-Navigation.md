@@ -55,7 +55,8 @@ tabs that open into the content below) or `TabBoxed` (filled boxes).
 share the strip).
 `Overflow` sets what happens when the tabs do not fit: `TabScroll` (the
 default), `TabMenu` (a menu of the rest; the selected tab stays) or `TabShrink`
-(narrower tabs, down to `MinTabWidth`).
+(narrower tabs, down to `MinTabWidth`). With `TabMenu`, Alt+Down opens the menu
+and Escape closes it.
 
 `TabControl` was an earlier design and is not recommended. It is kept for
 compatibility. Use `TabBar` instead.
