@@ -98,6 +98,7 @@ datagrid.New(w, datagrid.DataGridCfg{
             ID:         "customer",
             Title:      "Customer",
             Width:      gui.SomeF(200),
+            Flex:       1,
             Sortable:   true,
             Filterable: true,
         },
@@ -125,6 +126,16 @@ the frozen top rows stay at the top and move sideways with the rows;
 `FreezeHeader: new(false)` lets the header and the filter row scroll away
 instead. The toolbar does not move. A `Fit` width grows the grid to its columns
 instead.
+
+A column with `Flex` above 0 grows into the width the columns leave free, so a
+wide grid shows no empty space after its last column. Flex columns share that
+width in proportion to their `Flex`. `Width` is the narrowest a flex column
+gets: the grid scrolls sideways only when the widths do not fit. A flex column
+has no upper limit unless `MaxWidth` sets one; a double-click auto-fit still
+stops at 600, as for other columns. When the user resizes a flex column by
+hand, it keeps that width and stops growing. A `Fit` grid, or a grid inside a
+container of `Fit` width, shares the width its toolbar, a pager, `MinWidth` or a
+wider neighbour give it past its columns; the shares do not make it any wider.
 
 `ShowQuickFilter`, `ShowColumnChooser` and `ShowCRUDToolbar` share one toolbar
 line above the header; when they do not fit, the CRUD buttons move to a second

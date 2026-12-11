@@ -340,6 +340,15 @@ func frozenRows(first []gui.View, rest [][]gui.View) gui.View {
 }
 ```
 
+A container whose content grows with the width it gets, such as rows that fill
+it, would hold a parent of `Fit` width at that width: the parent measures the
+grown content and stays wide. `FitWidth` sets the width the container counts as
+when its parent measures it, so a `Fit` parent sizes to it. The container itself
+still takes the width its `Sizing` gives it and shares a row with its `Fill`
+siblings as before. Use it on a container that scrolls or clips, since content
+wider than `FitWidth` otherwise spills over its neighbours. `DataGrid` sets it
+on its body, so its flex columns do not widen a `Fit` parent.
+
 (`OverflowPanel` is a different widget — a row that hides overflowing items
 behind a dropdown menu — not the scroll container.)
 
