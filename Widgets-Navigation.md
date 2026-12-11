@@ -49,14 +49,14 @@ gui.TabBar(gui.TabBarCfg{
 ```
 
 `Variant` selects the look: `TabUnderline` (the default), `TabLifted` (folder
-tabs that open into the content below) or `TabBoxed` (filled boxes).
-`TabWidth` sets the tab widths: `TabWidthContent` (the default),
-`TabWidthEqual` (all as wide as the widest) or `TabWidthStretch` (the tabs
-share the strip).
-`Overflow` sets what happens when the tabs do not fit: `TabScroll` (the
-default), `TabMenu` (a menu of the rest; the selected tab stays) or `TabShrink`
-(narrower tabs, down to `MinTabWidth`). With `TabMenu`, Alt+Down opens the menu
-and Escape closes it.
+tabs that open into the content below) or `TabBoxed` (filled boxes). `TabWidth`
+sets the tab widths: `TabWidthContent` (the default), `TabWidthEqual` (all as
+wide as the widest) or `TabWidthStretch` (the tabs share the strip). `Overflow`
+sets what happens when the tabs do not fit: `TabScroll` (the default), `TabMenu`
+(a menu of the rest; the selected tab stays) or `TabShrink` (narrower tabs, down
+to `MinTabWidth`). With `TabMenu`, Alt+Down opens the menu and Escape closes it.
+`Leading` and `Trailing` put your views at the two ends of the bar, such as a
+"new tab" button. They stay in place when the tabs scroll or overflow.
 
 `TabControl` was an earlier design and is not recommended. It is kept for
 compatibility. Use `TabBar` instead.
