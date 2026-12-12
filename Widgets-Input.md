@@ -209,6 +209,24 @@ months internally. `HideTodayIndicator` opts out of the today ring;
 `ShowAdjacentMonths` opts into filling the edge cells with the previous/next
 month's days.
 
+To limit the days that can be picked, set `MinDate` and `MaxDate`. Both are
+inclusive and compare the calendar day only. A zero value leaves that side open.
+The prev/next arrows disable at a bound, and the month/year roller and the arrow
+keys stop there. `DateDisabled` disables each day for which it returns true, for
+holidays or booked days. It runs once per visible day each frame, so keep it
+cheap. A day is disabled when any rule disables it: the `Allowed*` lists, the
+bounds or the predicate.
+
+```go
+gui.DatePicker(gui.DatePickerCfg{
+    ID:      "booking",
+    MinDate: time.Now(), // no past days
+    DateDisabled: func(d time.Time) bool {
+        return app.Booked[d.Format(time.DateOnly)]
+    },
+})
+```
+
 For a compact inline entry use **InputDate** instead:
 
 ```go
@@ -296,8 +314,9 @@ gui.InputDate(gui.InputDateCfg{
 })
 ```
 
-Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`)
-carry through to the embedded DatePicker.
+Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`,
+`MinDate`, `MaxDate`, `DateDisabled`) carry through to the embedded DatePicker.
+Typed text that names a disabled day is refused, as a malformed date is.
 
 Keyboard: the field is one tab stop. Down or Alt+Down in the text field opens
 the calendar on the field's date (today when empty) and moves focus to its days.
