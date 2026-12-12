@@ -157,7 +157,7 @@ gui.ExpandPanel(gui.ExpandPanelCfg{
     Head: gui.Label("Advanced options", t.TextStyleTitleSmall),
     Content: gui.Column(gui.ContainerCfg{
         Sizing:  gui.FillFit,
-        Padding: gui.PadVH(8, 0),
+        Padding: gui.NoPadding, // the panel's PaddingContent insets the body
         Content: []gui.View{
             optionRows...,
         },
