@@ -42,6 +42,21 @@ button or losing focus cancels it, and the fill drains back in about 150 ms.
 Holding Space on a focused button works the same way; Enter does nothing. A
 screen reader's press fires `OnClick` at once. See `examples/hold_button`.
 
+**Icon** — `Icon` (an `IconCfg`) draws an icon before the label. By default it
+takes the label's size and color; `IconCfg.Size` and `IconCfg.Color` override
+them. The icon is hidden from assistive technology. With no `Label` and no
+`Content` the button is icon-only; set `A11YLabel` on it, because an icon font
+glyph gives a screen reader no name.
+
+```go
+gui.Button(gui.ButtonCfg{
+    Label:   "Apply",
+    Icon:    gui.IconCfg{Glyph: gui.IconCheck},
+    Variant: gui.ButtonPrimary,
+    OnClick: apply,
+})
+```
+
 ---
 
 ## Input (text field)
@@ -287,8 +302,8 @@ carry through to the embedded DatePicker.
 Keyboard: the field is one tab stop. Down or Alt+Down in the text field opens
 the calendar on the field's date (today when empty) and moves focus to its days.
 Arrows and Home/End move, Enter or Space picks, and Escape closes. A keyboard
-pick or Escape gives focus back to the text field. A multi-date field has no text
-field, so Tab stops on its calendar icon, and Enter or Space opens it.
+pick or Escape gives focus back to the text field. A multi-date field has no
+text field, so Tab stops on its calendar icon, and Enter or Space opens it.
 
 ---
 

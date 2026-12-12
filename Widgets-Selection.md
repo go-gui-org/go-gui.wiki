@@ -11,32 +11,14 @@ out). List widgets always scroll — give them a bounded height, not a
 
 ---
 
-## Toggle
-
-`gui.Toggle(gui.ToggleCfg{...})` is a latching button — it stays visually
-pressed when `Selected` is true.
-
-```go
-gui.Toggle(gui.ToggleCfg{
-    ID:       "bold",
-    Label:    "Bold",
-    Selected: app.Bold,
-    OnClick: func(ctx gui.EventCtx) {
-        gui.State[App](ctx.Window).Bold = !gui.State[App](ctx.Window).Bold
-        ctx.Consume()
-    },
-})
-```
-
----
-
 ## Checkbox
 
-`gui.Checkbox(gui.ToggleCfg{...})` uses the same config struct as Toggle but
-renders as a traditional labelled checkbox.
+`gui.Checkbox(gui.CheckboxCfg{...})` draws a labelled checkbox. Before #1483 it
+was called `Toggle` / `ToggleCfg`; those names still compile as deprecated
+aliases for one release.
 
 ```go
-gui.Checkbox(gui.ToggleCfg{
+gui.Checkbox(gui.CheckboxCfg{
     ID:       "agree",
     Label:    "I agree to the terms",
     Selected: app.Agreed,
@@ -67,6 +49,35 @@ gui.Switch(gui.SwitchCfg{
 
 ---
 
+## ToggleButton
+
+`gui.ToggleButton(gui.ToggleButtonCfg{...})` is a button that stays pressed
+while `Selected` is true. Use it where each button keeps its own on/off state,
+such as Bold and Italic on a toolbar. For one choice out of several, use
+SegmentedControl or a radio group.
+
+```go
+gui.ToggleButton(gui.ToggleButtonCfg{
+    ID:       "bold",
+    Icon:     gui.IconCfg{Glyph: gui.IconBold},
+    Variant:  gui.ButtonGhost,
+    Selected: app.Bold,
+    A11YCfg:  gui.A11YCfg{A11YLabel: "Bold"},
+    OnClick: func(ctx gui.EventCtx) {
+        s := gui.State[App](ctx.Window)
+        s.Bold = !s.Bold
+        ctx.Consume()
+    },
+})
+```
+
+A selected toggle button paints `Colors.Selected` (unset takes the theme's
+subtle accent), reports `AccessRoleToggleButton` with `AccessStateChecked` while
+pressed, and plays the theme's `ToggleOn` / `ToggleOff` cue. See
+`examples/toggle_button`.
+
+---
+
 ## Radio and RadioButtonGroup
 
 `gui.Radio(gui.RadioCfg{...})` is a single radio button, selected via the
@@ -90,6 +101,45 @@ gui.RadioButtonGroupColumn(gui.RadioButtonGroupCfg{
 `Options []gui.RadioOption` (`gui.NewRadioOption(label, value)`) when they
 differ. A lone `gui.Radio` is not grouped by any `GroupID` — grouping only comes
 from the group widgets.
+
+---
+
+## ToggleGroup
+
+`gui.ToggleGroupColumn` and `gui.ToggleGroupRow` give a set of options one
+selection state. `Kind` picks the control each option draws:
+`gui.ToggleGroupRadio` (the zero value), `gui.ToggleGroupCheckbox`,
+`gui.ToggleGroupSwitch` or `gui.ToggleGroupButton`. The group owns the option
+IDs (`gui.ScopeIDN(groupID, "opt", i)` from the resolved group ID), the a11y
+group role and each option's selected state.
+
+```go
+gui.ToggleGroupColumn(gui.ToggleGroupCfg{
+    ID:       "notify",
+    Title:    "Notifications",
+    Kind:     gui.ToggleGroupSwitch,
+    Multiple: true,
+    Values:   app.Notify,
+    Items:    []string{"Email", "Push", "SMS"},
+    OnSelect: func(v string, ctx gui.EventCtx) {
+        s := gui.State[App](ctx.Window)
+        if i := slices.Index(s.Notify, v); i >= 0 {
+            s.Notify = slices.Delete(s.Notify, i, i+1)
+        } else {
+            s.Notify = append(s.Notify, v)
+        }
+        ctx.Consume()
+    },
+})
+```
+
+`OnSelect` reports the clicked value. Single selection reads `Value`; with
+`Multiple` the group reads `Values` and the app adds or removes the value. A
+radio group is always single-select. `gui.ToggleOption` adds an `Icon` (Button
+kind), an `A11YCfg` and a per-option `Disabled`.
+`Layout func([]gui.View) gui.View` arranges the option views inside the group
+box, for a grid or a wrapping row. `RadioButtonGroup` is a `ToggleGroup` of kind
+`ToggleGroupRadio`. See `examples/toggle_group`.
 
 ---
 

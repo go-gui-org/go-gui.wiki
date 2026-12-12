@@ -45,7 +45,7 @@ required. The `DebugAutoIDs` category (in `DebugAll`) reports a focused widget
 whose generated key moved to another widget.
 
 Default-on controls include `Button`, `Input`, `InputDate`, `NumericInput`,
-`Select`, `Slider`, `Toggle`, `Switch`, `Radio`, `RadioButtonGroup`,
+`Select`, `Slider`, `Checkbox`, `Switch`, `Radio`, `RadioButtonGroup`,
 `SegmentedControl`, `Combobox`, `DatePicker`, `ListBox`, `Tree`, `Table`,
 `VirtualList`, `ColorPicker`, `ColorChannelSlider`, `ColorPlane`, `ColorWheel`,
 `ExpandPanel`, `Menubar`, `ContextMenu`, `CommandPalette`, `OverflowPanel`, and

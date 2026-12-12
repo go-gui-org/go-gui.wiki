@@ -796,12 +796,12 @@ apply the request; `examples/android_demo` shows how. Per platform:
 
 ## Widget sound feedback
 
-`Button` and `Toggle` (and keyboard/drag paths across widgets) emit audio cues
+`Button` and `Checkbox` (and keyboard/drag paths across widgets) emit audio cues
 resolved from the theme's `SoundSet` — silent until the app installs a
 `SoundPlayer` via the `gui/audio` package. Override per instance with `Sound`,
 or suppress with `SoundDisabled`. Passing sound config into a nested
-`ButtonCfg`/`ToggleCfg` means passing `SoundDisabled` too — those resolve their
-own precedence, and a resolved `SoundNone` reads there as "unset".
+`ButtonCfg`/`CheckboxCfg` means passing `SoundDisabled` too — those resolve
+their own precedence, and a resolved `SoundNone` reads there as "unset".
 
 ---
 

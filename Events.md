@@ -110,10 +110,10 @@ Mouse click at (x, y)
 
 `OnMouseDown` fires on press; a mouse press dispatches to `OnClick` when the
 button is released inside the shape. Left-click-only widgets (`Button`,
-`Toggle`, `Radio`, `Switch`, `Select`/`Combobox` triggers, and plain containers
-without `OnAnyClick`) ignore right and middle clicks. Space presses a focused
-`ClickOnSpace` widget on key down and clicks it on key up (Enter clicks on key
-down); `OnAnyClick` fires for any button.
+`Checkbox`, `Radio`, `Switch`, `Select`/`Combobox` triggers, and plain
+containers without `OnAnyClick`) ignore right and middle clicks. Space presses a
+focused `ClickOnSpace` widget on key down and clicks it on key up (Enter clicks
+on key down); `OnAnyClick` fires for any button.
 
 **Keyboard events** (EventKeyDown, EventChar) route to the currently focused
 element. Focus is tracked by widget `ID`s — input Cfgs are focusable by default

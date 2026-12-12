@@ -159,7 +159,7 @@ Two rules worth knowing:
   it was set, so `gui.ColorTransparent` is a real choice and `Color{}` means
   "unspecified".
 
-`ColorSet` is on eighteen widgets — `Button`, `Switch`, `Toggle`, `Radio`,
+`ColorSet` is on eighteen widgets — `Button`, `Switch`, `Checkbox`, `Radio`,
 `DatePicker`, `InputDate`, `Input`, `NumericInput`, `Select`, `Combobox`,
 `ListBox`, `VirtualList`, `Tree`, `Slider`, `ContextMenu`, `Menubar`, `Table`,
 `ExpandPanel` — plus the secondary sets (`ColorsTab`, `ColorsCrumb`,
