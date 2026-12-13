@@ -153,6 +153,15 @@ stays in view. Set `OnColumnPinChange` to show a pin button in the header of a
 hovered column; the app stores the new value and sets it as `Pin`. A grid too
 narrow for its pinned columns scrolls them away first.
 
+A row with an `Editable` column goes into edit mode on a double-click on an
+editable cell, or on F2 for the selected row. Each change is written as it is
+made, to `OnCellEdit` or to the CRUD working copy. Enter keeps what was entered
+and ends the edit; a select keeps Enter for its list. Escape puts back the value
+the cell had when the edit started and ends the edit; an open list or calendar
+closes first. The edit also ends when the focus leaves the row's editors. Escape
+takes back only the cell it is pressed in: the CRUD Cancel button drops every
+unsaved change.
+
 ### Async data sources
 
 Back a `DataGrid` with an asynchronous data source — paged server results, a

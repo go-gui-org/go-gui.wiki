@@ -15,7 +15,8 @@ out). List widgets always scroll — give them a bounded height, not a
 
 `gui.Checkbox(gui.CheckboxCfg{...})` draws a labelled checkbox. Before #1483 it
 was called `Toggle` / `ToggleCfg`; those names still compile as deprecated
-aliases for one release.
+aliases for one release. `OnKeyDown` gets every key but Space, which toggles the
+checkbox.
 
 ```go
 gui.Checkbox(gui.CheckboxCfg{
@@ -170,7 +171,9 @@ disabled segments. It is as high as an `Input`, so the two share a row.
 ## Select
 
 `gui.Select(gui.SelectCfg{...})` is a dropdown that supports single and
-multi-selection. It has built-in typeahead filtering.
+multi-selection. It has built-in typeahead filtering. `OnKeyDown` gets the keys
+the select does not use: Space and Enter open the list and pick from it, and the
+first Escape closes an open list.
 
 ```go
 // Single select
