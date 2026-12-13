@@ -227,6 +227,24 @@ gui.DatePicker(gui.DatePickerCfg{
 })
 ```
 
+Saturdays and Sundays draw in the theme's weekend text color. To restyle single
+days, set `DayStyle`. It gets each day of the view month and its state (`Today`,
+`Selected`, `Weekend`, `Disabled`) and returns `Fill`, `Text` and `Border`
+colors. An unset color keeps the default. A disabled day still dims, and the
+focus ring still wins over `Border`.
+
+```go
+gui.DatePicker(gui.DatePickerCfg{
+    ID: "holidays",
+    DayStyle: func(d time.Time, st gui.DatePickerDayState) gui.DatePickerDayStyle {
+        if app.Holidays[d.Format(time.DateOnly)] {
+            return gui.DatePickerDayStyle{Text: gui.Red}
+        }
+        return gui.DatePickerDayStyle{}
+    },
+})
+```
+
 For a compact inline entry use **InputDate** instead:
 
 ```go
@@ -315,8 +333,9 @@ gui.InputDate(gui.InputDateCfg{
 ```
 
 Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`,
-`MinDate`, `MaxDate`, `DateDisabled`) carry through to the embedded DatePicker.
-Typed text that names a disabled day is refused, as a malformed date is.
+`MinDate`, `MaxDate`, `DateDisabled`) and `DayStyle` carry through to the
+embedded DatePicker. Typed text that names a disabled day is refused, as a
+malformed date is.
 
 Keyboard: the field is one tab stop. Down or Alt+Down in the text field opens
 the calendar on the field's date (today when empty) and moves focus to its days.
