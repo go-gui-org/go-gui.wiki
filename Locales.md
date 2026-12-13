@@ -66,6 +66,18 @@ Translation lookups go through `gui.LocaleT(key)` (returns the key itself when
 untranslated). Formatted strings for common UI patterns use `LocaleRowsFmt`,
 `LocalePageFmt`, and `LocaleMatchesFmt`.
 
+### Direction for one part of the window
+
+The locale's `TextDir` is the direction of the whole window. To change it for
+one part, set `TextDir` on a container (`Row`, `Column`, `Stack`, `Wrap`). The
+direction applies to the container's whole subtree, as the HTML `dir` attribute
+does. A container with no `TextDir` uses the nearest ancestor's, else the
+locale's.
+
+```go
+gui.Row(gui.ContainerCfg{TextDir: gui.TextDirRTL, Content: arabicPanel})
+```
+
 ---
 
 ## Number formatting
