@@ -1,7 +1,7 @@
 # Layouts
 
 The layout system is go-gui's flex model. Every container is a `Row` or `Column`
-at its core. The specialized containers (Splitter, DockLayout, and more) layer
+at its core. The specialized containers (Splitter, DockPanel, and more) layer
 behavior on top. Understanding sizing modes is the key to productive layout
 work.
 
@@ -213,10 +213,10 @@ own them. Home/End collapse the focused pane when `ShowCollapseButtons` is true.
 
 ---
 
-## Sidebar
+## SidePanel
 
-`w.Sidebar(gui.SidebarCfg{...})` is an animated slide-out side panel. It is
-typically placed as the first child of a `Row`, beside the main content area.
+`gui.SidePanel(gui.SidePanelCfg{...})` is an animated slide-out side panel. It
+is typically placed as the first child of a `Row`, beside the main content area.
 
 ```go
 gui.Row(gui.ContainerCfg{
@@ -224,7 +224,7 @@ gui.Row(gui.ContainerCfg{
     Height:  500,
     Padding: gui.NoPadding,
     Content: []gui.View{
-        w.Sidebar(gui.SidebarCfg{
+        gui.SidePanel(gui.SidePanelCfg{
             ID:    "nav",
             Open:  app.NavOpen,
             Width: 220,
@@ -269,9 +269,9 @@ stays above its column. Set `Clip` on the linking container, and give it the
 same axis and side padding as the scrolling one. Keep both in the same layer,
 for example both in the main tree or both in one dialog: a floating layer is
 laid out after the main tree, so a main-tree container cannot follow a container
-inside a popup. A wheel or trackpad scroll over it scrolls the linked
-container. The offset is read after it was corrected for
-the frame, so the two never drift apart, not even during a window resize.
+inside a popup. A wheel or trackpad scroll over it scrolls the linked container.
+The offset is read after it was corrected for the frame, so the two never drift
+apart, not even during a window resize.
 
 ```go
 // linkedGrid puts a header above rows that scroll sideways. The build is
@@ -364,10 +364,10 @@ reported, as is a `Fixed` axis that discards a stated `Min`/`Max`.
 
 ---
 
-## DockLayout
+## DockPanel
 
-`gui.DockLayout(gui.DockLayoutCfg{...})` provides IDE-style dockable panels:
-areas that can be split, merged, and rearranged by dragging tabs between them at
+`gui.DockPanel(gui.DockPanelCfg{...})` provides IDE-style dockable panels: areas
+that can be split, merged, and rearranged by dragging tabs between them at
 runtime.
 
 The layout tree is a `*gui.DockNode` stored in your state. The framework calls
@@ -387,7 +387,7 @@ func initialLayout() *gui.DockNode {
 }
 
 // in the view function
-gui.DockLayout(gui.DockLayoutCfg{
+gui.DockPanel(gui.DockPanelCfg{
     ID:     "main-dock",
     Root:   app.DockRoot,
     Panels: dockPanels(),
@@ -412,13 +412,13 @@ The tree is plain data: `DockTreeAddTab`, `DockTreeRemovePanel`,
 
 ---
 
-## RotatedBox
+## RotatePanel
 
-`gui.RotatedBox(gui.RotatedBoxCfg{...})` rotates its single child by a multiple
-of 90°. `QuarterTurns: 1` is 90° clockwise, `2` is 180°, `3` is 270°.
+`gui.RotatePanel(gui.RotatePanelCfg{...})` rotates its single child by a
+multiple of 90°. `QuarterTurns: 1` is 90° clockwise, `2` is 180°, `3` is 270°.
 
 ```go
-gui.RotatedBox(gui.RotatedBoxCfg{
+gui.RotatePanel(gui.RotatePanelCfg{
     QuarterTurns: 1,
     Content: gui.Label("Rotated label", gui.CurrentTheme().TextStyleBody),
 })

@@ -329,6 +329,6 @@ stacking duplicate dialogs.
 ## Coordinate system
 
 Mouse coordinates in callbacks are relative to the receiving shape's top-left
-corner after the framework applies any rotation (via `RotatedBox`). If you need
+corner after the framework applies any rotation (via `RotatePanel`). If you need
 window-absolute coordinates, read `ctx.Layout.Shape.X` and `ctx.Layout.Shape.Y`
 and add the relative offset.

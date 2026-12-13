@@ -111,7 +111,7 @@ Structural navigation controls.
 | Breadcrumb     | `Breadcrumb(BreadcrumbCfg)`         | Navigational breadcrumb trail |
 | Menubar        | `Menubar(w, MenubarCfg)`            | Application menu bar          |
 | ContextMenu    | `ContextMenu(w, ContextMenuCfg)`    | Right-click context menu      |
-| Sidebar        | `w.Sidebar(SidebarCfg)`             | Animated slide-out panel      |
+| SidePanel      | `SidePanel(SidePanelCfg)`           | Animated slide-out panel      |
 | CommandPalette | `CommandPalette(CommandPaletteCfg)` | Fuzzy-search command palette  |
 
 → [Navigation widgets in depth](Widgets-Navigation)
@@ -142,18 +142,18 @@ Status indicators, notifications, and overlays.
 
 See [Layouts](Layouts) for the full layout system documentation.
 
-| Container     | Factory                              | Description                      |
-| ------------- | ------------------------------------ | -------------------------------- |
-| Row           | `Row(ContainerCfg)`                  | Horizontal flex container        |
-| Column        | `Column(ContainerCfg)`               | Vertical flex container          |
-| Wrap          | `Wrap(ContainerCfg)`                 | Flow-wrap container              |
-| Canvas        | `Canvas(ContainerCfg)`               | Absolute-position canvas         |
-| Circle        | `Circle(ContainerCfg)`               | Circular clipping container      |
-| Rectangle     | `Rectangle(RectangleCfg)`            | Styled rectangle                 |
-| ExpandPanel   | `ExpandPanel(ExpandPanelCfg)`        | Collapsible accordion section    |
-| Splitter      | `Splitter(SplitterCfg)`              | Resizable two-pane split         |
-| DockLayout    | `DockLayout(DockLayoutCfg)`          | Drag-and-drop dock areas         |
-| OverflowPanel | `OverflowPanel(w, OverflowPanelCfg)` | Overflowing children with scroll |
-| RotatedBox    | `RotatedBox(RotatedBoxCfg)`          | Quarter-turn rotation            |
+| Container     | Factory                           | Description                      |
+| ------------- | --------------------------------- | -------------------------------- |
+| Row           | `Row(ContainerCfg)`               | Horizontal flex container        |
+| Column        | `Column(ContainerCfg)`            | Vertical flex container          |
+| Wrap          | `Wrap(ContainerCfg)`              | Flow-wrap container              |
+| Canvas        | `Canvas(ContainerCfg)`            | Absolute-position canvas         |
+| Circle        | `Circle(ContainerCfg)`            | Circular clipping container      |
+| Rectangle     | `Rectangle(RectangleCfg)`         | Styled rectangle                 |
+| ExpandPanel   | `ExpandPanel(ExpandPanelCfg)`     | Collapsible accordion section    |
+| Splitter      | `Splitter(SplitterCfg)`           | Resizable two-pane split         |
+| DockPanel     | `DockPanel(DockPanelCfg)`         | Drag-and-drop dock areas         |
+| OverflowPanel | `OverflowPanel(OverflowPanelCfg)` | Overflowing children with scroll |
+| RotatePanel   | `RotatePanel(RotatePanelCfg)`     | Quarter-turn rotation            |
 
 → [Layouts in depth](Layouts)

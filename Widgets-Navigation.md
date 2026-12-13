@@ -135,10 +135,11 @@ label, shortcut hint, and enable/disable state).
 
 ---
 
-## Sidebar
+## SidePanel
 
-`w.Sidebar(gui.SidebarCfg{...})` is an animated slide-out panel — the equivalent
-of a navigation drawer. It is controlled by an `Open bool` field in your state.
+`gui.SidePanel(gui.SidePanelCfg{...})` is an animated slide-out panel — the
+equivalent of a navigation drawer. It is controlled by an `Open bool` field in
+your state.
 
 ```go
 gui.Row(gui.ContainerCfg{
@@ -146,9 +147,9 @@ gui.Row(gui.ContainerCfg{
     Height:  400,
     Padding: gui.NoPadding,
     Content: []gui.View{
-        w.Sidebar(gui.SidebarCfg{
+        gui.SidePanel(gui.SidePanelCfg{
             ID:    "nav-sidebar",
-            Open:  app.SidebarOpen,
+            Open:  app.SidePanelOpen,
             Width: 220,
             Content: []gui.View{
                 gui.Label("Navigation", gui.TextStyle{}),
@@ -163,7 +164,7 @@ gui.Row(gui.ContainerCfg{
 })
 ```
 
-Toggle the sidebar by flipping `app.SidebarOpen` in an `OnClick` callback. The
+Toggle the sidebar by flipping `app.SidePanelOpen` in an `OnClick` callback. The
 animation runs automatically.
 
 ---
