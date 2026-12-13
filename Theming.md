@@ -161,7 +161,7 @@ Two rules worth knowing:
 
 `ColorSet` is on eighteen widgets — `Button`, `Switch`, `Checkbox`, `Radio`,
 `DatePicker`, `InputDate`, `Input`, `NumericInput`, `Select`, `Combobox`,
-`ListBox`, `VirtualList`, `Tree`, `Slider`, `ContextMenu`, `Menubar`, `Table`,
+`Listbox`, `VirtualList`, `Tree`, `Slider`, `ContextMenu`, `Menubar`, `Table`,
 `ExpandPanel` — plus the secondary sets (`ColorsTab`, `ColorsCrumb`,
 `ColorsRow`, `ColorsHeader`, …). `Color` sets the resting color and leaves
 hover, click and focus to the theme — it does **not** pin them. Only `Flat(c)`

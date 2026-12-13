@@ -46,7 +46,7 @@ whose generated key moved to another widget.
 
 Default-on controls include `Button`, `Input`, `InputDate`, `NumericInput`,
 `Select`, `Slider`, `Checkbox`, `Switch`, `Radio`, `RadioButtonGroup`,
-`SegmentedControl`, `Combobox`, `DatePicker`, `ListBox`, `Tree`, `Table`,
+`SegmentedControl`, `Combobox`, `DatePicker`, `Listbox`, `Tree`, `Table`,
 `VirtualList`, `ColorPicker`, `ColorChannelSlider`, `ColorPlane`, `ColorWheel`,
 `ExpandPanel`, `Menubar`, `ContextMenu`, `CommandPalette`, `OverflowPanel`, and
 scrolling/overflowing containers. Only `ThemePicker` (and non-input opt-ins)
@@ -86,7 +86,7 @@ gui.Column(gui.ContainerCfg{
 })
 ```
 
-List widgets (`ListBox`, `Tree`, `Combobox` dropdown, `Select`, `Table`,
+List widgets (`Listbox`, `Tree`, `Combobox` dropdown, `Select`, `Table`,
 `CommandPalette`, `VirtualList`) always scroll — the `Scrollable` opt-in was
 removed. They need only a bounded height (`Height`/`MaxHeight`, or a `Fill`
 sizing that resolves one).

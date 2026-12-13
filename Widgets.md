@@ -60,7 +60,7 @@ Controls for choosing one or more values from a set.
 | SegmentedControl | `SegmentedControl(SegmentedControlCfg)`           | Compact 2–6 option track, one tab stop                                        |
 | Select           | `Select(SelectCfg)`                               | Single or multi-select dropdown (`Items` or label/value `Options`)            |
 | Combobox         | `Combobox(ComboboxCfg)`                           | Editable dropdown with typeahead                                              |
-| ListBox          | `ListBox(ListBoxCfg)`                             | Virtualized list, reorderable                                                 |
+| Listbox          | `Listbox(ListboxCfg)`                             | Virtualized list, reorderable                                                 |
 
 → [Selection widgets in depth](Widgets-Selection)
 

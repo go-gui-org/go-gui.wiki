@@ -247,18 +247,18 @@ scrolls unconditionally.
 
 ---
 
-## ListBox
+## Listbox
 
-`gui.ListBox(gui.ListBoxCfg{...})` renders a scrollable list with optional
-multi-select and drag-to-reorder. Rows are `ListBoxOption` values (`ID`, `Name`,
+`gui.Listbox(gui.ListboxCfg{...})` renders a scrollable list with optional
+multi-select and drag-to-reorder. Rows are `ListboxOption` values (`ID`, `Name`,
 `Value`); `Items []string` is the shorthand where each string becomes all three.
 
 ```go
-gui.ListBox(gui.ListBoxCfg{
+gui.Listbox(gui.ListboxCfg{
     ID:          "files",
     Sizing:      gui.FillFit,
     MaxHeight:   300,
-    Data:        app.Files,    // []ListBoxOption
+    Data:        app.Files,    // []ListboxOption
     SelectedIDs: app.SelectedFiles,
     Multiple:    true,
     Reorderable: true,
