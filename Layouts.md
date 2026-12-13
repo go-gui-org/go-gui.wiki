@@ -237,6 +237,11 @@ gui.Row(gui.ContainerCfg{
 
 Flip `app.NavOpen` in any `OnClick` to animate open/close.
 
+For a panel on the right, put it last in the `Row` and set
+`Side: gui.PanelSideEnd`. Its content then stays at the outer edge while it
+slides, so the panel slides in from the window edge. The side is logical: under
+right-to-left text the end is the left side.
+
 ---
 
 ## Scrollable containers
