@@ -155,7 +155,10 @@ narrow for its pinned columns scrolls them away first.
 
 A row with an `Editable` column goes into edit mode on a double-click on an
 editable cell, or on F2 for the selected row. Each change is written as it is
-made, to `OnCellEdit` or to the CRUD working copy. Enter keeps what was entered
+made, to `OnCellEdit` or to the CRUD working copy. An editor looks like the cell
+it replaces: it uses the font and size of the cell's text and its padding, and
+fits the column. A right-aligned column is edited from the left. Enter keeps
+what was entered
 and ends the edit; a select keeps Enter for its list. Escape puts back the value
 the cell had when the edit started and ends the edit; an open list or calendar
 closes first. The edit also ends when the focus leaves the row's editors. Escape
