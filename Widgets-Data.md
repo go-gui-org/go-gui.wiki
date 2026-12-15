@@ -211,9 +211,9 @@ filter and sort treat the column as dates:
 The grid never changes the stored value: `CellFormat`, copy and export see it as
 stored, such as `2023-03-04`. An edit sends `OnCellEdit` the editor's
 `M/D/YYYY`. A grid given plain `Rows` leaves filtering and sorting to the
-app. To match what the cells show, format a date with
-`gui.LocaleFormatDate(t, gui.CurrentLocale().Date.ShortDate)`. The ORM data
-source filters and sorts as the database stores the dates.
+app. To match what the cells show, take `loc := gui.CurrentLocale()` and format
+a date with `loc.FormatDate(t, loc.Date.ShortDate)`. The ORM data source filters
+and sorts as the database stores the dates.
 
 ### Async data sources
 

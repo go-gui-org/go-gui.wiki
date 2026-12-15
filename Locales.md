@@ -60,9 +60,9 @@ lc := gui.CurrentLocale()
 gui.LocaleAutoDetect()
 ```
 
-`gui.LocaleT(key)` looks up one of the app's own texts in the active locale, and
-returns the key itself when there is none. The texts come from the
-`translations` block of a JSON locale, or from code:
+`gui.CurrentLocale().T(key)` looks up one of the app's own texts, and returns
+the key itself when there is none. The texts come from the `translations` block
+of a JSON locale, or from code:
 
 ```go
 de := gui.LocaleDeDE.WithTranslations(map[string]string{"Cart": "Warenkorb"})
@@ -70,8 +70,7 @@ gui.SetLocale(de)
 label := de.T("Cart") // "Warenkorb"; T works on any locale
 ```
 
-`WithTranslations` adds the texts to those the locale has. Formatted strings for
-common UI patterns use `LocaleRowsFmt`, `LocalePageFmt`, and `LocaleMatchesFmt`.
+`WithTranslations` adds the texts to those the locale has.
 
 ### Direction for one part of the window
 
@@ -103,6 +102,16 @@ type NumberFormat struct {
 
 `GroupSizes` holds the number of digits in the rightmost group and in every
 group left of it. `{3}` gives 12,345,678, and `{3, 2}` gives 1,23,45,678.
+
+A locale formats numbers for text that the app shows:
+
+```go
+loc := gui.CurrentLocale()
+loc.FormatInt(1234567)            // 1,234,567 in en-US, 1.234.567 in de-DE
+loc.FormatNumber(1234.5, 2, 2)    // 1,234.50: always two decimals
+loc.FormatNumber(1234.5, 0, 4)    // 1,234.5: up to four decimals
+gui.LocaleDeDE.FormatInt(1234567) // 1.234.567, whatever the app's locale is
+```
 
 `NumericInput` does not read the active locale. It uses `.` and `,` unless you
 set its `Locale` field:
@@ -137,11 +146,11 @@ type DateFormat struct {
 }
 ```
 
-Format a date with `gui.LocaleFormatDate(t, format)`:
+Format a date with the locale's `FormatDate(t, pattern)`:
 
 ```go
 lc, _ := gui.LocaleGet("de-DE")
-s := gui.LocaleFormatDate(time.Now(), lc.Date.ShortDate)
+s := lc.FormatDate(time.Now(), lc.Date.ShortDate)
 // "14.06.2026"
 ```
 
@@ -164,7 +173,7 @@ type CurrencyFormat struct {
 }
 ```
 
-Used by `gui.LocaleFormatCurrency(v)`. `NumericInput` in `NumericCurrency` mode
+Used by the locale's `FormatCurrency(v)`. `NumericInput` in `NumericCurrency` mode
 does not use it: the symbol there comes from the field's own `CurrencyCfg`.
 
 ---
