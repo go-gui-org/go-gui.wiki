@@ -144,7 +144,7 @@ Key fields:
 | `Mode`          | `NumericNumber`, `NumericCurrency`, `NumericPercent`         |
 | `Decimals`      | Number of decimal places                                     |
 | `Min` / `Max`   | Optional bounds (`gui.Some(v)` to set)                       |
-| `Locale`        | Override `DecimalSep` and `GroupSep` for non-default locales |
+| `Number`        | Fixed number format; unset follows the locale                |
 | `OnTextChanged` | Called on every keystroke (raw text)                         |
 | `OnValueCommit` | Called on Enter or blur; receives parsed `Opt[float64]`      |
 
@@ -152,6 +152,13 @@ Two callbacks serve different purposes: `OnTextChanged` keeps the display text
 in sync while the user is typing. `OnValueCommit` fires only when the user
 finalizes the value and gives you the parsed number. `Min > Max` panics — pass
 bounds in order (NaN counts as unset on its side).
+
+The field reads and writes numbers as the app's locale does: `1,234.50` in
+English, `1.234,50` in German. To put a stored number into the field, write it
+when you show the field:
+`app.PriceText = gui.CurrentLocale().FormatNumber(price, 2, 2)`. When the locale
+changes, a field that has been shown converts its text, and the number stays.
+The currency symbol does not follow the locale.
 
 **Stepping** — `StepCfg.Step` enables Up/Down stepping by default
 (`KeyboardDisabled: true` opts out); the mouse wheel steps only when

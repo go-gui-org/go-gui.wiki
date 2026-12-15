@@ -113,20 +113,13 @@ loc.FormatNumber(1234.5, 0, 4)    // 1,234.5: up to four decimals
 gui.LocaleDeDE.FormatInt(1234567) // 1.234.567, whatever the app's locale is
 ```
 
-`NumericInput` does not read the active locale. It uses `.` and `,` unless you
-set its `Locale` field:
+`NumericInput` reads and writes numbers in this format too. To fix the format of
+one field, set its `Number`:
 
 ```go
-n := gui.CurrentLocale().Number
 gui.NumericInput(gui.NumericInputCfg{
-    ID: "price",
-    Locale: gui.NumericLocaleCfg{
-        DecimalSep: n.DecimalSep,
-        GroupSep:   n.GroupSep,
-        GroupSizes: n.GroupSizes[:],
-        MinusSign:  n.MinusSign,
-        PlusSign:   n.PlusSign,
-    },
+    ID:     "version",
+    Number: gui.LocaleEnUS.Number,
 })
 ```
 
@@ -141,7 +134,7 @@ type DateFormat struct {
     ShortDate      string // "M/D/YYYY" or "DD.MM.YYYY"
     LongDate       string // "MMMM D, YYYY" or "D. MMMM YYYY"
     MonthYear      string // "MMMM YYYY"
-    FirstDayOfWeek uint8  // 0=Sunday, 1=Monday
+    FirstDayOfWeek time.Weekday // first column of a calendar
     Use24H         bool
 }
 ```
@@ -158,6 +151,10 @@ Pattern tokens: `YYYY` (4-digit year), `MM` / `M` (month, zero-padded or not),
 `DD` / `D` (day), `HH`, `mm`, `ss`. `MMMM` / `MMM` substitute the locale's full
 or short month names. `InputDate` and `DatePicker` parse and mask per these same
 tokens.
+
+`DatePicker` and the calendar of `InputDate` start the week on the locale's
+`FirstDayOfWeek`. To fix it for one calendar, set its own field:
+`FirstDayOfWeek: gui.Some(time.Sunday)`.
 
 ---
 
@@ -209,7 +206,7 @@ gui.LocaleRegister(gui.Locale{
         ShortDate:      "DD/MM/YYYY",
         LongDate:       "D MMMM YYYY",
         MonthYear:      "MMMM YYYY",
-        FirstDayOfWeek: 1, // Monday
+        FirstDayOfWeek: time.Monday,
         Use24H:         false,
     },
     Currency: gui.CurrencyFormat{
