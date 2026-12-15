@@ -227,8 +227,8 @@ Palette keyboard navigation:
 | Enter   | Execute highlighted command and dismiss |
 | Escape  | Dismiss palette                         |
 
-Typing in the input field filters items by fuzzy match. The highlight resets to
-the first item on each keystroke.
+Typing in the input field filters items by fuzzy match and ignores case. The
+highlight resets to the first item on each keystroke.
 
 ### Key code reference
 

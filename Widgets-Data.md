@@ -344,7 +344,8 @@ func mainView(w *gui.Window) gui.View {
 ```
 
 `InMemoryDataSource` applies `Query.Filters`, `Query.Sorts`, and
-`Query.QuickFilter` automatically. Mutations (create, update, delete) modify the
+`Query.QuickFilter` automatically. Filters ignore case, for every alphabet: `äp`
+finds `Äpfel`, but `ap` does not. Mutations (create, update, delete) modify the
 in-memory slice. Set `LatencyMs` > 0 to simulate async latency for development;
 set it to 0 in production.
 
@@ -505,7 +506,7 @@ src := &datagrid.GridOrmDataSource{
 | `QuickFilter`     | `bool`     | Include this column in quick-filter (full-text) searches.                         |
 | `Filterable`      | `bool`     | Allow per-column filter UI.                                                       |
 | `Sortable`        | `bool`     | Allow sorting on this column.                                                     |
-| `CaseInsensitive` | `bool`     | Wrap comparisons in `LOWER()`.                                                    |
+| `CaseInsensitive` | `bool`     | Wrap comparisons in `LOWER()`. SQLite's own `lower` changes only A–Z.             |
 
 Callback signatures:
 
