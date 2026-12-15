@@ -11,7 +11,6 @@ locale** drives the whole framework. Widgets use it automatically.
 ```go
 type Locale struct {
     ID            string         // e.g. "en-US", "de-DE"
-    Translations  map[string]string
 
     // Calendar names (0 = Jan/Sun .. 11 = Dec, 6 = Sat)
     MonthsShort   [12]string
@@ -35,36 +34,44 @@ type Locale struct {
 }
 ```
 
-The zero-value `Locale{}` uses en-US defaults (period decimal, comma grouping,
-M/D/YYYY dates, USD currency).
+A `Locale` is a plain value: changing your copy changes nothing else. A label,
+month or weekday name, date pattern or number setting you leave out is English
+once the locale is set or registered. The ID and the currency stay as you give
+them: with no `Currency`, an amount shows as a whole number with no symbol.
 
 ---
 
 ## The active locale
 
-The framework reads a process-global active locale for all locale-sensitive
-widgets:
+An app has one active locale. Every window uses it, and a change redraws them
+all:
 
 ```go
-// Set globally (before creating windows).
-gui.SetLocale(lc)
+// Set it, at startup or later, from any goroutine.
+gui.SetLocale(gui.LocaleDeDE)
 
-// Read it back.
-lc := gui.CurrentLocale()       // == gui.ActiveLocale
+// Set it by ID, e.g. from a locale picker. An unknown ID is an error.
+err := gui.SetLocaleID("de-DE")
 
-// Per-window override, e.g. from a locale picker.
-if lc, ok := gui.LocaleGet("de-DE"); ok {
-    w.SetLocale(lc)
-}
-w.SetLocaleID("de-DE")          // same, by ID — errors on unknown IDs
+// Read it back. This is cheap: a view can call it every frame.
+lc := gui.CurrentLocale()
 
 // Auto-detect from the OS / $LANG at startup.
 gui.LocaleAutoDetect()
 ```
 
-Translation lookups go through `gui.LocaleT(key)` (returns the key itself when
-untranslated). Formatted strings for common UI patterns use `LocaleRowsFmt`,
-`LocalePageFmt`, and `LocaleMatchesFmt`.
+`gui.LocaleT(key)` looks up one of the app's own texts in the active locale, and
+returns the key itself when there is none. The texts come from the
+`translations` block of a JSON locale, or from code:
+
+```go
+de := gui.LocaleDeDE.WithTranslations(map[string]string{"Cart": "Warenkorb"})
+gui.SetLocale(de)
+label := de.T("Cart") // "Warenkorb"; T works on any locale
+```
+
+`WithTranslations` adds the texts to those the locale has. Formatted strings for
+common UI patterns use `LocaleRowsFmt`, `LocalePageFmt`, and `LocaleMatchesFmt`.
 
 ### Direction for one part of the window
 
@@ -86,19 +93,33 @@ gui.Row(gui.ContainerCfg{TextDir: gui.TextDirRTL, Content: arabicPanel})
 
 ```go
 type NumberFormat struct {
-    GroupSizes []int // default [3]
-    DecimalSep rune  // default '.'
-    GroupSep   rune  // default ','
-    MinusSign  rune  // default '-'
-    PlusSign   rune  // default '+'
+    GroupSizes [2]int // default {3}
+    DecimalSep rune   // default '.'
+    GroupSep   rune   // default ','
+    MinusSign  rune   // default '-'
+    PlusSign   rune   // default '+'
 }
 ```
 
-`NumericInput` applies the active locale automatically: decimal and group
-separators come from `ActiveLocale.Number`, and its `NumericCurrency` /
-`NumericPercent` modes use `ActiveLocale.Currency`. A locale value can be
-converted to the numeric configuration with `lc.ToNumericLocale()` for custom
-inputs.
+`GroupSizes` holds the number of digits in the rightmost group and in every
+group left of it. `{3}` gives 12,345,678, and `{3, 2}` gives 1,23,45,678.
+
+`NumericInput` does not read the active locale. It uses `.` and `,` unless you
+set its `Locale` field:
+
+```go
+n := gui.CurrentLocale().Number
+gui.NumericInput(gui.NumericInputCfg{
+    ID: "price",
+    Locale: gui.NumericLocaleCfg{
+        DecimalSep: n.DecimalSep,
+        GroupSep:   n.GroupSep,
+        GroupSizes: n.GroupSizes[:],
+        MinusSign:  n.MinusSign,
+        PlusSign:   n.PlusSign,
+    },
+})
+```
 
 ---
 
@@ -143,7 +164,8 @@ type CurrencyFormat struct {
 }
 ```
 
-Used by `NumericInput` in `NumericCurrency` mode for the active locale.
+Used by `gui.LocaleFormatCurrency(v)`. `NumericInput` in `NumericCurrency` mode
+does not use it: the symbol there comes from the field's own `CurrencyCfg`.
 
 ---
 
@@ -188,10 +210,8 @@ gui.LocaleRegister(gui.Locale{
         Decimals: 2,
     },
     TextDir: gui.TextDirLTR,
-    // MonthsFull / MonthsShort / Weekdays* arrays and the
-    // Str* UI strings are inherited from en-US only if copied —
-    // a custom locale should copy gui.LocaleEnUS and override
-    // the fields it needs instead of starting from zero.
+    // Labels, month and weekday names, and number settings left
+    // out here are the English ones.
 })
 
 lc, ok := gui.LocaleGet("en-GB")
