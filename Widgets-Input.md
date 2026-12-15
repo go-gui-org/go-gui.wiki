@@ -61,8 +61,8 @@ gui.Button(gui.ButtonCfg{
 
 ## Input (text field)
 
-`gui.Input(gui.InputCfg{...})` is the single-line text field. It handles plain
-text, masked input, and multiline editing.
+`gui.Input(gui.InputCfg{...})` is the text field. It handles plain text, masked
+input, and multiline editing.
 
 ```go
 gui.Input(gui.InputCfg{
@@ -79,16 +79,27 @@ gui.Input(gui.InputCfg{
 
 Key fields:
 
-| Field           | Description                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `Text`          | Current string value                                                                           |
-| `Placeholder`   | Hint text shown when empty                                                                     |
-| `IsPassword`    | Masks characters                                                                               |
-| `SpellCheck`    | Enables OS spell checking                                                                      |
-| `Mode`          | `InputSingleLine` (default) or `InputMultiline`; multiline grows vertically                    |
-| `Keyboard`      | Soft-keyboard layout on touch platforms (`KeyboardNumber`, `KeyboardEmail`, …, `KeyboardNone`) |
-| `OnTextChanged` | Called on every keystroke                                                                      |
-| `OnTextCommit`  | Called on Enter or focus loss: `func(text string, reason InputCommitReason, ctx EventCtx)`     |
+| Field           | Description                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| `Text`          | Current string value                                                                                     |
+| `Placeholder`   | Hint text shown when empty                                                                               |
+| `IsPassword`    | Masks characters                                                                                         |
+| `SpellCheck`    | Enables OS spell checking                                                                                |
+| `Mode`          | `InputSingleLine` (default) or `InputMultiline`; multiline grows vertically                              |
+| `Keyboard`      | Soft-keyboard layout on touch platforms (`KeyboardNumber`, `KeyboardEmail`, …, `KeyboardNone`)           |
+| `OnTextChanged` | Called on every keystroke                                                                                |
+| `OnTextCommit`  | Called on Enter (single-line) or focus loss: `func(text string, reason InputCommitReason, ctx EventCtx)` |
+| `OnEnter`       | Called on Enter in a single-line field, after `OnTextCommit` (order below)                               |
+| `Label`         | Built-in label above the field; also fills `A11YLabel`                                                   |
+| `MaxLength`     | Rune budget; 0 means 1,048,576. An edit past it is refused whole                                         |
+| `ReadOnly`      | Blocks edits; focus, selection and copy still work. Not the same as `Disabled`                           |
+
+**Enter order** — Enter in a single-line field runs `PostCommitNormalize`, then
+`OnTextCommit` with `InputCommitEnter`, then `OnEnter`, then submits the `Form`
+around the field. If `OnEnter` calls `ctx.Consume()`, the form is not submitted.
+In `InputMultiline` mode Enter puts in a newline and does not commit. On focus
+loss, `OnTextCommit` gets `InputCommitBlur` and then `OnBlur` fires. Both run
+after the frame, so `ctx.Layout` is nil in them.
 
 **Masking modes** — `MaskPreset` selects a built-in mask (`MaskPhoneUS`,
 `MaskCreditCard16`, `MaskCreditCardAmex`, `MaskExpiryMMYY`, `MaskCVC`).

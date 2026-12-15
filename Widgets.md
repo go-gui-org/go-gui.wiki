@@ -1,14 +1,17 @@
 # Widgets
 
-Go-gui ships 50+ built-in widgets organized into seven categories. Every widget
-factory returns `*Layout`, which satisfies the `View` interface. Widgets compose
-freely — a button can contain an icon, a row, or a whole sub-layout.
+Go-Gui ships 50+ built-in widgets organized into seven categories. Every widget
+factory returns a `View`. Widgets compose freely — a button can contain an icon,
+a row, or a whole sub-layout.
 
-All numeric config fields use `Opt[T]`: a zero value inherits the theme default.
-Pass `gui.SomeF(v)` to override selectively; build padding with `gui.PadAll`,
-`gui.PadVH`, `gui.NewPadding`, or `gui.PaddingNone`. Spacing, radius, and border
-widths use theme-following roles (`gui.SpacingMedium`, `gui.RadiusMedium`,
-`gui.BorderThin`) — see [Theming](Theming). For more on this pattern see
+Most config fields inherit the theme default when left at their zero value.
+`Padding`, `Color`, `Sizing`, `Spacing`, `Radius` and `Border` carry their own
+"set" mark, so build them with their constructors or roles (`gui.PadAll`,
+`gui.RGB`, `gui.FillFit`, `gui.SpacingMedium`, `gui.RadiusMedium`,
+`gui.BorderThin`), never with a struct literal. `Opt[T]` is only for a primitive
+whose zero is a real choice: pass `gui.SomeF(v)` there. The
+[Common Types](https://github.com/go-gui-org/go-gui/blob/main/docs/common-types.md)
+page explains each of these types; see also [Theming](Theming) and
 [Architecture](Architecture).
 
 Thin wrappers cover the common cases: `gui.SimpleWindow` for window setup,

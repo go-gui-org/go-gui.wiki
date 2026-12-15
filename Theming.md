@@ -154,7 +154,9 @@ Two rules worth knowing:
 - **`Colors` is the only spelling.** The flat per-state `Cfg` fields
   (`ColorHover`, `ColorFocus`, `ColorBorder`, …) were deleted across twelve
   widgets in v0.78 — set `Colors.Hover`, `Colors.BorderFocus`, etc. directly.
-  `Color` stays as shorthand for `Colors.Base`.
+  `Color` stays, but it sets only the resting fill: hover, press and focus come
+  from `Colors.Base` when set, else the theme. When both are set, `Color` wins
+  for the resting fill.
 - **Colors are plain `Color`, not `Opt[Color]`.** `Color` already tracks whether
   it was set, so `gui.ColorTransparent` is a real choice and `Color{}` means
   "unspecified".
