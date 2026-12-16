@@ -220,14 +220,14 @@ and sorts as the database stores the dates.
 Back a `DataGrid` with an asynchronous data source — paged server results, a
 database, or any custom backend.
 
-`DataGrid` accepts data through three mutually-exclusive fields on
-`DataGridCfg`. Priority: `DataSource` > `RowsData` > `Rows`.
+`DataGrid` takes its data from one of three fields on `DataGridCfg`. If more
+than one is set, `DataSource` wins over `RowsData`, and `RowsData` over `Rows`.
 
 | Tier | Field        | Type                  | When to use                                                                                         |
 | ---- | ------------ | --------------------- | --------------------------------------------------------------------------------------------------- |
 | 1    | `RowsData`   | `[]map[string]string` | Prototypes, tiny datasets. Columns auto-generated from first row's keys. Capped at 100,000 entries. |
 | 2    | `Rows`       | `[]GridRow`           | Explicit row IDs, full control over cell values. All rows held in memory.                           |
-| 3    | `DataSource` | `DataGridDataSource`  | Paged/remote data. Lazy loading, filtering, sorting, and CRUD all happen outside the grid.          |
+| 3    | `DataSource` | `DataGridDataSource`  | Paged/remote data. Loading, filtering, sorting and saving all happen in the source.          |
 
 The rest of this section covers tier 3.
 
@@ -246,16 +246,16 @@ type DataGridDataSource interface {
 Three methods:
 
 - **`Capabilities()`** — declares what the source supports (pagination style,
-  whether row counts are known, which CRUD operations are available). Called on
-  the main goroutine before every fetch.
+  whether row counts are known, which CRUD operations are available). The grid
+  calls it once for each grid `ID`, and again after each save.
 
 - **`FetchData()`** — called from a background goroutine. Receives the page
   request, query state (filters, sorts, quick-filter), and an abort signal.
   Returns a page of rows.
 
-- **`MutateData()`** — called from a background goroutine when the user creates,
-  updates, or deletes rows via the CRUD toolbar or inline editing. Receives the
-  mutation kind, affected rows, cell edits, and an abort signal.
+- **`MutateData()`** — called from a background goroutine when the user
+  saves rows they added, changed or deleted in a grid with `ShowCRUDToolbar`.
+  Receives the mutation kind, affected rows, cell edits, and an abort signal.
 
 Supporting types:
 
@@ -289,6 +289,8 @@ type GridDataResult struct {
 }
 ```
 
+The grid does not use `SupportsNumberedPages` and `SupportsBatchDelete` today.
+
 #### Quick start: InMemoryDataSource
 
 For prototypes and small-to-medium datasets, `InMemoryDataSource` provides
@@ -297,8 +299,11 @@ custom source.
 
 ```go
 import (
+    "fmt"
+    "strconv"
+
     "github.com/go-gui-org/go-gui/gui"
-    datagrid "github.com/go-gui-org/go-gui/gui/datagrid"
+    "github.com/go-gui-org/go-gui/gui/datagrid"
 )
 
 type App struct {
@@ -319,10 +324,7 @@ func makeApp() *App {
     }
 
     src := datagrid.NewInMemoryDataSource(rows)
-    src.DefaultLimit = 100     // rows per page (default 100)
-    src.SupportsCursor = true  // cursor-based pagination (default)
-    src.SupportsOffset = false // disable offset pagination
-    src.LatencyMs = 80         // simulate network latency (0 = real production use)
+    src.LatencyMs = 80 // wait before each answer, to try out a slow source
 
     return &App{Source: src}
 }
@@ -343,6 +345,10 @@ func mainView(w *gui.Window) gui.View {
 }
 ```
 
+`NewInMemoryDataSource` turns everything on: pages by cursor and by offset, and
+the row count. In an `&InMemoryDataSource{...}` of your own, `SupportsCursor`,
+`SupportsOffset` and `RowCountKnown` are off until you set them.
+
 `InMemoryDataSource` applies `Query.Filters`, `Query.Sorts`, and
 `Query.QuickFilter` automatically. Filters ignore case, for every alphabet: `äp`
 finds `Äpfel`, but `ap` does not. Mutations (create, update, delete) modify the
@@ -352,149 +358,145 @@ set it to 0 in production.
 #### Custom data source
 
 Implement `DataGridDataSource` directly when the data lives in a remote API,
-database, or any custom store.
+database, or any custom store. A source that pages by offset:
 
 ```go
-type RESTDataSource struct {
-    BaseURL string
+// ticketServer is the app's client for its server.
+type ticketServer interface {
+    // Tickets returns up to count tickets from position first on, and
+    // how many tickets match the query in all.
+    Tickets(first, count int, query datagrid.GridQueryState) (rows []datagrid.GridRow, total int, err error)
 }
 
-func (s *RESTDataSource) Capabilities() datagrid.GridDataCapabilities {
+type ticketSource struct{ Server ticketServer }
+
+func (s ticketSource) Capabilities() datagrid.GridDataCapabilities {
     return datagrid.GridDataCapabilities{
-        SupportsCursorPagination: true,
+        SupportsOffsetPagination: true,
         RowCountKnown:            true,
-        SupportsUpdate:           true,
     }
 }
 
-func (s *RESTDataSource) FetchData(
-    req datagrid.GridDataRequest,
-) (datagrid.GridDataResult, error) {
-    // 1. Poll the abort signal so the grid can cancel stale requests.
-    if req.Signal.IsAborted() {
-        return datagrid.GridDataResult{}, errors.New("aborted")
+func (s ticketSource) FetchData(req datagrid.GridDataRequest) (datagrid.GridDataResult, error) {
+    page, ok := req.Page.(datagrid.GridOffsetPageReq)
+    if !ok {
+        return datagrid.GridDataResult{}, errors.New("tickets: not a page by position")
     }
-
-    // 2. Build the API request from req.Query and req.Page.
-    cursor := ""
-    if cp, ok := req.Page.(datagrid.GridCursorPageReq); ok {
-        cursor = cp.Cursor
+    rows, total, err := s.Server.Tickets(page.StartIndex, page.EndIndex-page.StartIndex, req.Query)
+    if err != nil {
+        return datagrid.GridDataResult{}, err
     }
-    // ... HTTP call to s.BaseURL with cursor, filters, sorts ...
+    return datagrid.GridDataResult{Rows: rows, RowCount: total}, nil
+}
 
-    // 3. Return the page.
+func (s ticketSource) MutateData(datagrid.GridMutationRequest) (datagrid.GridMutationResult, error) {
+    return datagrid.GridMutationResult{}, errors.New("tickets: read only")
+}
+```
+
+A source that pages by cursor. A cursor is a mark your server gives out; the
+grid only sends it back:
+
+```go
+// messageServer is the app's client for its server.
+type messageServer interface {
+    // Messages returns up to count messages from a cursor on; "" is the
+    // first page. next and prev are the cursors of the pages around it,
+    // or "" at the end and at the start.
+    Messages(cursor string, count int, query datagrid.GridQueryState) (rows []datagrid.GridRow, next, prev string, err error)
+}
+
+type messageSource struct{ Server messageServer }
+
+func (s messageSource) Capabilities() datagrid.GridDataCapabilities {
+    return datagrid.GridDataCapabilities{SupportsCursorPagination: true}
+}
+
+func (s messageSource) FetchData(req datagrid.GridDataRequest) (datagrid.GridDataResult, error) {
+    page, ok := req.Page.(datagrid.GridCursorPageReq)
+    if !ok {
+        return datagrid.GridDataResult{}, errors.New("messages: not a page by cursor")
+    }
+    rows, next, prev, err := s.Server.Messages(page.Cursor, page.Limit, req.Query)
+    if err != nil {
+        return datagrid.GridDataResult{}, err
+    }
     return datagrid.GridDataResult{
-        Rows:          rows,
-        NextCursor:    resp.NextCursor,
-        RowCount:      resp.TotalCount,
-        ReceivedCount: len(rows),
-        HasMore:       resp.NextCursor != "",
+        Rows:       rows,
+        NextCursor: next,
+        PrevCursor: prev,
+        RowCount:   -1, // This server does not count its messages.
     }, nil
 }
 
-func (s *RESTDataSource) MutateData(
-    req datagrid.GridMutationRequest,
-) (datagrid.GridMutationResult, error) {
-    if req.Signal.IsAborted() {
-        return datagrid.GridMutationResult{}, errors.New("aborted")
-    }
-    switch req.Kind {
-    case datagrid.GridMutationUpdate:
-        // ... HTTP PATCH with req.Edits ...
-    case datagrid.GridMutationCreate:
-        // ... HTTP POST with req.Rows ...
-    case datagrid.GridMutationDelete:
-        // ... HTTP DELETE with req.RowIDs ...
-    }
-    return datagrid.GridMutationResult{RowCount: newTotal}, nil
+func (s messageSource) MutateData(datagrid.GridMutationRequest) (datagrid.GridMutationResult, error) {
+    return datagrid.GridMutationResult{}, errors.New("messages: read only")
 }
 ```
 
-Key rules for `FetchData`:
+What to watch for:
 
-- **Check `req.Signal.IsAborted()`** before expensive work and periodically
-  during long operations. The grid cancels stale requests when the user pages
-  quickly or changes filters.
-- **`req.Page` is a sealed interface.** Type-switch on `GridCursorPageReq` (has
-  `Cursor` and `Limit`) or `GridOffsetPageReq` (has `StartIndex` and
-  `EndIndex`). Fall back to a default first page when neither matches.
-- **`RowCount` = -1** when the total is unknown. The grid shows "?" in the
-  status bar.
-- **Return a proper `NextCursor`** for cursor pagination so the "next page"
-  button works.
+- **Support at least one of the two ways to page.**
+- **Set `RowCount` to -1** when you do not know the total. The page bar then
+  shows `?`. Left at 0, it says that there are no rows: the bar shows
+  `Rows 1-0/0`, and the next button stays off.
+- **By cursor, set `NextCursor` and `PrevCursor`.** Without them, the next or
+  the previous button stays off. `HasMore` is not enough.
+- **Return an error** when a page cannot be loaded.
+- **Check `req.Signal.IsAborted()`** during long work, and stop when it is true.
 
 #### GridOrmDataSource
 
-For SQL-backed grids, `GridOrmDataSource` wraps user-provided callback functions
-with column validation, query normalization, and abort handling.
+`GridOrmDataSource` stands between the grid and your SQL. It drops sorts and
+filters on columns that do not allow them, and `BuildSQL` turns the rest into SQL
+parts with `?` in place of the values. You run the query.
 
 ```go
-src := &datagrid.GridOrmDataSource{
-    Columns: []datagrid.GridOrmColumnSpec{
-        {
-            ID:              "name",
-            DBField:         "full_name",
-            QuickFilter:     true,
-            Filterable:      true,
-            Sortable:        true,
-            CaseInsensitive: true,
+// peopleDB runs the app's SQL.
+type peopleDB interface {
+    // People runs the query with these parts, and counts the rows that
+    // match parts.WhereSQL.
+    People(parts datagrid.GridOrmSQLBuilder) (rows []datagrid.GridRow, total int, err error)
+}
+
+func newPeopleSource(db peopleDB) (*datagrid.GridOrmDataSource, error) {
+    var src *datagrid.GridOrmDataSource
+    src, err := datagrid.NewGridOrmDataSource(datagrid.GridOrmDataSource{
+        Columns: []datagrid.GridOrmColumnSpec{
+            {ID: "name", DBField: "full_name", Sortable: true, Filterable: true, QuickFilter: true, CaseInsensitive: true},
+            {ID: "score", DBField: "score", Sortable: true},
         },
-        {
-            ID:      "score",
-            DBField: "score",
-            AllowedOps: []string{
-                "equals", "contains",
-            },
-            Sortable: true,
+        SupportsOffset: true,
+        RowCountKnown:  true,
+        FetchFn: func(spec datagrid.GridOrmQuerySpec, _ *gui.GridAbortSignal) (datagrid.GridOrmPage, error) {
+            parts, errParts := src.BuildSQL(spec)
+            if errParts != nil {
+                return datagrid.GridOrmPage{}, errParts
+            }
+            rows, total, errQuery := db.People(parts)
+            if errQuery != nil {
+                return datagrid.GridOrmPage{}, errQuery
+            }
+            return datagrid.GridOrmPage{
+                Rows:     rows,
+                RowCount: total,
+                // Pages by cursor need this: without it there is no
+                // next page.
+                HasMore: spec.Offset+len(rows) < total,
+            }, nil
         },
-    },
-    FetchFn: func(
-        spec datagrid.GridOrmQuerySpec,
-        signal *gg.GridAbortSignal,
-    ) (datagrid.GridOrmPage, error) {
-        if signal.IsAborted() {
-            return datagrid.GridOrmPage{}, errors.New("aborted")
-        }
-        // Build and execute SQL from spec:
-        //   spec.QuickFilter  → WHERE ... ILIKE
-        //   spec.Filters      → WHERE clauses
-        //   spec.Sorts        → ORDER BY
-        //   spec.Limit/Offset → LIMIT / OFFSET
-        //   spec.Cursor       → WHERE id > cursor
-        rows, err := db.Query(buildQuery(spec))
-        // ...
-        return datagrid.GridOrmPage{
-            Rows:     rows,
-            RowCount: total,
-        }, nil
-    },
-    CreateFn: func(
-        rows []datagrid.GridRow,
-        signal *gg.GridAbortSignal,
-    ) ([]datagrid.GridRow, error) {
-        // INSERT INTO ... RETURNING id
-        return inserted, nil
-    },
-    UpdateFn: func(
-        rows []datagrid.GridRow,
-        edits []datagrid.GridCellEdit,
-        signal *gg.GridAbortSignal,
-    ) ([]datagrid.GridRow, error) {
-        // UPDATE ... SET ... WHERE id = ?
-        return updated, nil
-    },
-    DeleteFn: func(
-        rowID string,
-        signal *gg.GridAbortSignal,
-    ) (string, error) {
-        // DELETE ... WHERE id = ?
-        return rowID, nil
-    },
-    DefaultLimit:   100,
-    RowCountKnown:  true,
-    SupportsOffset: true,
+    })
+    return src, err
 }
 ```
+
+`parts.WhereSQL` and `parts.OrderSQL` come without the words `where` and
+`order by`, and are empty when there is nothing to filter or sort. `LimitSQL` is
+`limit ?`, and `OffsetSQL` is `offset ?`. `parts.Params` holds the values in the
+order of their `?`, all as strings; the last two are the limit and the offset.
+
+To save changes, set `CreateFn`, `UpdateFn`, and `DeleteFn` or `DeleteManyFn`. A
+change the source has no function for cannot be saved.
 
 `GridOrmColumnSpec` fields:
 
@@ -503,9 +505,9 @@ src := &datagrid.GridOrmDataSource{
 | `ID`              | `string`   | Matches `GridColumnCfg.ID` in the grid config.                                    |
 | `DBField`         | `string`   | The database column name (used in SQL).                                           |
 | `AllowedOps`      | `[]string` | Subset of `contains`, `equals`, `starts_with`, `ends_with`. Defaults to all four. |
-| `QuickFilter`     | `bool`     | Include this column in quick-filter (full-text) searches.                         |
-| `Filterable`      | `bool`     | Allow per-column filter UI.                                                       |
-| `Sortable`        | `bool`     | Allow sorting on this column.                                                     |
+| `QuickFilter`     | `bool`     | `BuildSQL` searches this column for the quick filter.                             |
+| `Filterable`      | `bool`     | Filters on this column reach `FetchFn`. Others are dropped.                       |
+| `Sortable`        | `bool`     | Sorts on this column reach `FetchFn`. Others are dropped.                         |
 | `CaseInsensitive` | `bool`     | Wrap comparisons in `LOWER()`. SQLite's own `lower` changes only A–Z.             |
 
 Callback signatures:
@@ -539,33 +541,84 @@ type GridOrmDeleteManyFn func(
 
 #### Pagination
 
-Two pagination modes, selected by `DataGridCfg.PaginationKind`:
-
-**Cursor-based (`GridPaginationCursor`)**
-
-- `GridDataCapabilities.SupportsCursorPagination` must be `true`.
-- Each page returns a `NextCursor` and `PrevCursor` (opaque strings).
-- The grid sends `GridCursorPageReq{Cursor, Limit}`.
-- Best for large, append-only datasets. Cursors survive insertions/deletions
-  better than offsets.
+`DataGridCfg.PaginationKind` picks how the grid asks for a page, and `PageLimit`
+how many rows it has (default: `PageSize`, else 100).
 
 **Offset-based (`GridPaginationOffset`)**
 
-- `GridDataCapabilities.SupportsOffsetPagination` must be `true`.
 - The grid sends `GridOffsetPageReq{StartIndex, EndIndex}`.
-- `SupportsNumberedPages` enables numbered page buttons (1, 2, 3, …) in addition
-  to prev/next arrows.
-- Simpler to implement but can miss or duplicate rows if data changes between
+- The page bar has a Jump field that goes to a row. It needs `OnSelectionChange`
+  and a known row count.
+- Simple to implement, but can miss or repeat rows if data changes between
   pages.
 
-The grid validates `PaginationKind` against `Capabilities()` and falls back to
-what the source supports.
+**Cursor-based (`GridPaginationCursor`)**
+
+- The grid sends `GridCursorPageReq{Cursor, Limit}`.
+- Each page returns a `NextCursor` and a `PrevCursor`.
+- Good for data that grows while someone pages: a cursor that names a row neither
+  repeats nor skips one.
+
+`Capabilities()` says which of the two the source can do. If it cannot do the one
+you pick, the grid takes the other one. If you pick none, the grid takes offset
+when the source can.
+
+The app can set the page with `PageIndex` (by offset, and with `PageSize` set).
+The grid follows only a change of it. It does not call `OnPageChange` for a data
+source.
+
+#### Paging rows the app holds
+
+With `Rows`, the app keeps the page number, so its own buttons can change it too:
+
+```go
+const carsPerPage = 20
+
+// carsApp is the app's own state. Page is the page shown, from 0.
+type carsApp struct {
+    Cars []datagrid.GridRow
+    Page int
+}
+
+func carsPage(w *gui.Window) gui.View {
+    app := gui.State[carsApp](w)
+    lastPage := max(0, (len(app.Cars)-1)/carsPerPage)
+    return gui.Column(gui.ContainerCfg{
+        Sizing: gui.FillFill,
+        Content: []gui.View{
+            datagrid.New(w, datagrid.DataGridCfg{
+                ID:     "cars",
+                Sizing: gui.FillFill,
+                Columns: []datagrid.GridColumnCfg{
+                    {ID: "model", Title: "Model"},
+                },
+                Rows:      app.Cars,
+                PageSize:  carsPerPage,
+                PageIndex: app.Page,
+                OnPageChange: func(page int, ctx gui.EventCtx) {
+                    gui.State[carsApp](ctx.Window).Page = page
+                },
+            }),
+            // A control of the app's own changes the same field.
+            gui.Button(gui.ButtonCfg{
+                ID:       "last-page",
+                Disabled: app.Page >= lastPage,
+                Content:  []gui.View{gui.Text(gui.TextCfg{Text: "Last page"})},
+                OnClick: func(ctx gui.EventCtx) {
+                    gui.State[carsApp](ctx.Window).Page = lastPage
+                    ctx.Consume()
+                },
+            }),
+        },
+    })
+}
+```
 
 #### Abort signals and staleness
 
-The grid automatically cancels in-flight requests when the user changes pages,
-filters, or sorts before the previous request completes. Your data source must
-cooperate:
+The grid gives up a request when the user searches, filters, sorts or uses Jump
+before it is done. The page buttons are off while a page loads. Your data source
+should stop its work then:
 
 ```go
 func (s *MySource) FetchData(
@@ -601,9 +654,8 @@ fmt.Printf("requests=%d cancelled=%d stale=%d\n",
 
 #### Loading and error states
 
-**Loading indicator** — `DataGridCfg.Loading` is set automatically by the grid
-when a source request is in flight. The grid renders a spinner in the status
-bar. You can also read it to disable other UI:
+**Loading** — while a page loads, the page bar shows `Loading...`, and the rows
+of the page before stay. Read the state to change other parts of the UI:
 
 ```go
 stats := datagrid.GetSourceStats(w, "my-grid")
@@ -612,9 +664,10 @@ if stats.Loading {
 }
 ```
 
-**Error display** — return an `error` from `FetchData()` or `MutateData()`. The
-grid displays the error message in the status bar and keeps the last successful
-page visible. Read it back via `GetSourceStats()`:
+**Errors** — when `FetchData()` returns an `error`, the page bar shows `Error` and
+a `Retry` button, and the rows of the page before stay. The grid does not show
+the error's own text, which may name tables or servers. Read it with
+`GetSourceStats()`. An error from `MutateData()` goes to `OnCRUDError`.
 
 ```go
 stats := datagrid.GetSourceStats(w, "my-grid")
@@ -623,32 +676,31 @@ if stats.LoadError() != "" {
 }
 ```
 
-**Row count** — when `RowCountKnown` is `true`, the grid shows "Page 3 of 42
-(4,200 rows)". When `false`, it shows "Page 3 (200 rows)" with a "?" placeholder
-for the total.
+**Row count** — the page bar shows the rows of the page and the total:
+`Rows 101-150/4,200`, or `Rows 101-150/?` when the total is not known. With
+cursors that are not positions, it shows how many rows the page has:
+`Rows 50/4,200`.
 
-#### Source rebuilds
+The ID for `GetSourceStats()` is the effective ID of the grid: `my-grid`, or
+`detail:my-grid` in a container with the ID `detail`.
 
-When toggling pagination mode or switching data sets, create a new source and
-assign it to `DataGridCfg.DataSource`. The grid detects the change and issues a
-fresh fetch:
+#### Showing other data
 
-```go
-app.Source = &datagrid.InMemoryDataSource{
-    Rows:           app.AllRows,
-    DefaultLimit:   220,
-    SupportsCursor: !app.UseOffset,
-}
-```
+Make a source once and keep it in the app's state. The grid remembers its rows by
+its own `ID` and does not notice a new `DataSource`: it keeps the old rows until
+the next page loads. To show other data, give the grid another `ID` together with
+the other source.
 
-The old source's in-flight requests are aborted automatically.
+To change the pagination mode, change only `PaginationKind`, with a source that
+supports both.
 
 #### Reference example
 
 Full working example:
-[`examples/data_grid_data_source/main.go`](https://github.com/go-gui-org/go-gui/tree/master/examples/data_grid_data_source)
+[`examples/data_grid_data_source/main.go`](https://github.com/go-gui-org/go-gui/tree/main/examples/data_grid_data_source)
 — 50,000 rows, cursor/offset pagination toggle, simulated latency, editable
-columns, inline CRUD.
+columns, inline CRUD. The showcase page Data Grid Paging lets you try out each
+part of the page bar.
 
 #### Checklist
 
@@ -656,12 +708,11 @@ columns, inline CRUD.
 - [ ] `FetchData()` checks `req.Signal.IsAborted()` before and during work.
 - [ ] `RowCount` is -1 when the total is genuinely unknown.
 - [ ] Cursors are stable opaque strings that survive data changes.
-- [ ] `NextCursor` is empty on the last page.
+- [ ] `NextCursor` is empty on the last page, and `PrevCursor` on the first.
 - [ ] `MutateData()` handles all three mutation kinds (`GridMutationCreate`,
       `GridMutationUpdate`, `GridMutationDelete`).
 - [ ] Mutation callbacks validate column IDs against the grid config.
-- [ ] Source rebuilds create a new `DataGridDataSource` instance — don't mutate
-      the old one.
+- [ ] A grid that shows other data gets another `ID`.
 - [ ] `OnCRUDError` callback is wired for user-visible error feedback.
 - [ ] `GetSourceStats()` is called only from the main goroutine (it reads from
       `StateMap` without a lock).
