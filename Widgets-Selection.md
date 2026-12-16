@@ -171,9 +171,13 @@ disabled segments. It is as high as an `Input`, so the two share a row.
 ## Select
 
 `gui.Select(gui.SelectCfg{...})` is a dropdown that supports single and
-multi-selection. It has built-in typeahead filtering. `OnKeyDown` gets the keys
-the select does not use: Space and Enter open the list and pick from it, and the
-first Escape closes an open list.
+multi-selection. It has type-ahead: typed letters move the highlight to the next
+option whose label starts with them, and a pause of one second starts a new
+search. On a closed select, a matching letter opens the list. Type-ahead does
+not filter the list and does not select anything; Enter or a click picks the
+option. To filter the list as the user types, use a [Combobox](#combobox).
+`OnKeyDown` gets the keys the select does not use: Space and Enter open the list
+and pick from it, and the first Escape closes an open list.
 
 ```go
 // Single select
@@ -224,12 +228,14 @@ carry the value). `Items` wins when both are set.
 ## Combobox
 
 `gui.Combobox(gui.ComboboxCfg{...})` combines a text input with a dropdown list.
-The user can type to filter options or enter a value not in the list.
+The user types to filter the options, and picks one of them. `OnSelect` gets the
+`Value` of the picked option; a typed value that is not in the list is not
+accepted.
 
 ```go
 gui.Combobox(gui.ComboboxCfg{
     ID:    "city",
-    Text:  app.City,
+    Value: app.City,
     Items: []string{"New York", "London", "Tokyo", "Sydney"},
     OnSelect: func(value string, ctx gui.EventCtx) {
         gui.State[App](ctx.Window).City = value
