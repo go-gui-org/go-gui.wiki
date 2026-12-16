@@ -144,6 +144,16 @@ wired.
 ¹ macOS: `NSMenu`/`NSMenuItem` via C bridge. Native menubar is an AppKit-only
 concept.
 
+The menus that go-gui adds (the app menu, Edit and Window) have the texts of the
+app's locale and follow `gui.SetLocale`. The app's own menus keep the texts it
+gave them: after a change of locale, call `App.SetNativeMenubar` again with the
+new ones.
+
+macOS names Undo and Redo and adds entries of its own, such as Start Dictation.
+go-gui does not translate those. macOS shows them in the user's language if the
+app's `Info.plist` lists that language under `CFBundleLocalizations`, and in
+English if the app lists none. It picks the language when the app starts.
+
 ## System Tray
 
 | Feature              | macOS (Metal) | Linux (GL) | Windows (GL) | Web (WASM) | Android | iOS |

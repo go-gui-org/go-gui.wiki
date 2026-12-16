@@ -393,6 +393,10 @@ w.NativeConfirmDialog(gui.NativeConfirmDialogCfg{
 `DialogDiscard` for "don't save", `DialogOK` for "save", and `DialogCancel` for
 "cancel".
 
+The buttons have the texts of the app's locale on macOS and Linux. Windows
+writes them in its own language, and so do a web browser and the one button of a
+kdialog message.
+
 **Alert levels:** `AlertInfo`, `AlertWarning`, `AlertCritical`.
 
 ---
