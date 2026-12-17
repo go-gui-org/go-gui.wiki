@@ -201,7 +201,7 @@ small set of seed values:
 
 ```go
 cfg := gui.ThemeDark.Cfg             // start from a known baseline
-cfg.ColorSelect = gui.Color{...} // accent colour
+cfg.ColorSelect = gui.Hex("#7C5CFF") // accent colour
 cfg.SizeBorder  = 1.5
 cfg.RadiusMedium = 6
 myTheme := gui.ThemeMaker(cfg)
@@ -221,6 +221,21 @@ radius and item spacing); colors stay with `WithColors`. An unknown patch type
 panics. Sibling packages store their own style values with `gui.WithExt` /
 `gui.Ext`, and custom themes register by name with `gui.ThemeRegister` so
 `ThemePicker` lists them.
+
+Read resolved colors from the built `Theme` (`theme.ColorSeparator`), not
+from `Theme.Cfg`: the Cfg holds only what the theme stated, and `ThemeMaker`
+fills the derived slots in. Unset `ColorBorderFocus` resolves to
+`ColorSelect`, and unset `ColorSeparator` resolves to `ColorBorder` (or
+transparent when neither is set). The other surface fields —
+`ColorBackground`, `ColorPanel`, `ColorInterior` (the inset fill),
+`ColorHover`, `ColorFocus`, `ColorActive` (the pressed/active fill) — have
+no fallback: a theme that does not state them leaves them unset. The
+status colors `ColorSuccess`, `ColorWarning` and `ColorError` are tuned as
+fills, near 3:1; status text uses the derived `TextStyleSuccess`,
+`TextStyleWarning` and `TextStyleError` roles, moved to readable contrast.
+`ThemeCfg.Name` is a display name only: names are not unique, so never key
+behaviour on it. The full token map is `docs/theme-tokens.md` in the
+go-gui repo.
 
 ---
 
