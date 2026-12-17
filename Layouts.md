@@ -157,6 +157,20 @@ For procedural drawing within a fixed area, see `DrawCanvas` in
 
 ---
 
+## Floating containers
+
+`ContainerCfg.Float: true` takes the container out of flow — siblings lay
+out as if it were absent — and positions it over the tree. `FloatAnchor`
+is the point on the anchor it ties to (the nearest non-float ancestor, or
+the window for a top-level float such as a dialog); `FloatTieOff` is which
+point of the float itself sits on that anchor point (both zero:
+top-left). `FloatOffsetX`/`FloatOffsetY` shift the tied position, and
+`FloatAutoFlip` mirrors the float to the opposite side when it would cross
+the window edge. Among floats, `FloatZIndex` stacks them: higher draws on
+top, equal values keep declaration order.
+
+---
+
 ## ExpandPanel
 
 `gui.ExpandPanel(gui.ExpandPanelCfg{...})` is a collapsible accordion section.

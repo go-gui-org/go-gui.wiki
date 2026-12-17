@@ -179,19 +179,19 @@ The callbacks a shape can receive:
 
 | Callback        | Trigger                                                                |
 | --------------- | ---------------------------------------------------------------------- |
-| `OnClick`       | Mouse button released inside the shape (left-only unless `OnAnyClick`) |
-| `OnAnyClick`    | Click with any mouse button                                            |
+| `OnClick`       | Left mouse button pressed on the shape                                 |
+| `OnAnyClick`    | Press of any mouse button (replaces `OnClick` when both are set)       |
 | `OnMouseDown`   | Mouse button pressed over the shape                                    |
 | `OnChar`        | Printable character while the shape is focused                         |
 | `OnMouseUp`     | Mouse button released                                                  |
 | `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate)                           |
-| `OnFileDrop`    | File dropped onto the window                                           |
+| `OnFileDrop`    | Files dropped onto the shape; path in `ctx.Event.FilePath`             |
 | `OnKeyDown`     | Key pressed while the shape is focused                                 |
 | `OnKeyUp`       | Key released while the shape is focused                                |
 | `OnMouseMove`   | Cursor moved over the shape                                            |
 | `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape (no `Scrollable` needed) |
 | `OnScroll`      | The shape scrolled — `ctx.Event` is nil (needs `Scrollable`)           |
-| `OnHover`       | Cursor entered or left the shape                                       |
+| `OnHover`       | Cursor entered the shape                                               |
 | `OnMouseLeave`  | Cursor left the shape                                                  |
 | `OnIMECommit`   | IME commit — carries the text                                          |
 | `AmendLayout`   | After layout arrangement — `ctx.Event` is nil                          |
