@@ -216,6 +216,41 @@ app. To match what the cells show, take `loc := gui.CurrentLocale()` and format
 a date with `loc.FormatDate(t, loc.Date.ShortDate)`. The ORM data source filters
 and sorts as the database stores the dates.
 
+### Key `DataGridCfg` fields
+
+`Selection`, `Query`, `PageIndex`, `ColumnOrder` and the hidden/expanded ID
+sets are controlled state: the grid reads them and reports changes through
+`OnSelectionChange`, `OnQueryChange`, `OnPageChange`,
+`OnColumnOrderChange`, `OnHiddenColumnsChange` and
+`OnDetailExpandedChange`. Store the reported value and pass it back, or the
+next frame resets it.
+
+Paging splits by data kind. A `Rows` grid pages with `PageSize` (0 shows all
+rows). A `DataSource` grid fetches `PageLimit` rows at a time (0 falls back
+to `PageSize`, then 100), pages by `PaginationKind` (none, cursor, offset),
+starts at `Cursor` for cursor paging, and takes its total from the source's
+row count when it reports one, else from `RowCount`. `Loading` and
+`LoadError` drive the loading and error bands; a source grid sets both from
+its fetch state.
+
+Column capabilities are opt-in bools: `Sortable`, `Filterable`, `Editable`,
+`Resizable` and `Reorderable` are off until set. `Filterable` also needs
+`OnQueryChange`, and `Reorderable` also needs `OnColumnOrderChange`, else
+the control renders disabled. Unset `Width` takes 120, `MinWidth` 60 and
+`MaxWidth` 600, except that a `Flex` column with no `MaxWidth` grows without
+limit. `FrozenTopRowIDs` holds rows in a frozen band above the scrolling
+body.
+
+CRUD callbacks: `OnRowsChange` runs only after a toolbar save commits and
+receives the full updated rows; a failed save runs `OnCRUDError` with the
+message instead, and a cancelled save runs neither. `OnCellEdit` runs on a
+committed cell edit (Enter or blur), never on an Escape-cancelled one.
+`OnRowActivate` runs on Enter over the active row. `OnCopyRows` returns
+`(text, true)` to copy its text, or `(_, false)` to copy the selected rows
+as tab-separated values. `AllowCreate` and `AllowDelete` (both default
+true) gate the toolbar's Add and delete buttons, which also need
+`ShowCRUDToolbar`.
+
 ### Async data sources
 
 Back a `DataGrid` with an asynchronous data source — paged server results, a
