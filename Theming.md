@@ -237,6 +237,16 @@ fills, near 3:1; status text uses the derived `TextStyleSuccess`,
 behaviour on it. The full token map is `docs/theme-tokens.md` in the
 go-gui repo.
 
+Sizing tokens work the same way: built-in themes seed every rung, so state
+only the rung you move. The padding ladder (`Padding`, `PaddingSmall` to
+`PaddingLarge`) sizes the inside of things and the spacing ladder
+(`SpacingTight` to `SpacingLarge`) the gap between them; `SizeBorder` is a
+plain pixel width where zero legitimately means no border. The text size
+ladder is the exception: an unset rung derives from `TextStyleDef.Size`,
+so setting the body size alone completes it. `TitlebarDark` asks the
+native platform for a dark (or, when false, light) titlebar appearance;
+platforms without titlebar styling ignore it.
+
 ---
 
 ## System appearance and transitions
