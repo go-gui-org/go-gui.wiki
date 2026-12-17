@@ -139,14 +139,14 @@ gui.NumericInput(gui.NumericInputCfg{
 
 Key fields:
 
-| Field           | Description                                                  |
-| --------------- | ------------------------------------------------------------ |
-| `Mode`          | `NumericNumber`, `NumericCurrency`, `NumericPercent`         |
-| `Decimals`      | Number of decimal places                                     |
-| `Min` / `Max`   | Optional bounds (`gui.Some(v)` to set)                       |
-| `Number`        | Fixed number format; unset follows the locale                |
-| `OnTextChanged` | Called on every keystroke (raw text)                         |
-| `OnValueCommit` | Called on Enter or blur; receives parsed `Opt[float64]`      |
+| Field           | Description                                             |
+| --------------- | ------------------------------------------------------- |
+| `Mode`          | `NumericNumber`, `NumericCurrency`, `NumericPercent`    |
+| `Decimals`      | Number of decimal places                                |
+| `Min` / `Max`   | Optional bounds (`gui.Some(v)` to set)                  |
+| `Number`        | Fixed number format; unset follows the locale           |
+| `OnTextChanged` | Called on every keystroke (raw text)                    |
+| `OnValueCommit` | Called on Enter or blur; receives parsed `Opt[float64]` |
 
 Two callbacks serve different purposes: `OnTextChanged` keeps the display text
 in sync while the user is typing. `OnValueCommit` fires only when the user
@@ -197,10 +197,14 @@ The `OnChange` callback fires continuously while dragging. The mouse wheel moves
 the value by one `Step` per event, like an arrow key.
 
 **Thumb styling** — `ColorThumbBorder`, `SizeBorderThumb` and `RadiusThumb` set
-the thumb's border color, border width and corner radius. Each falls back to
-the slider's own values when unset, so the default thumb stays a full circle
+the thumb's border color, border width and corner radius. Each falls back to the
+slider's own values when unset, so the default thumb stays a full circle
 carrying the track's border. Keyboard focus draws the focus ring around the
 thumb, not around the whole control.
+
+**Thumb travel** — The thumb stays inside the slider. Its center travels the
+track less half a thumb at each end. A press maps to a value over the same span,
+so a press on the center of the thumb gives the value that the thumb shows.
 
 **Custom looks** — `SliderCfg.Look` draws the slider from app-built parts
 (`SliderParts{Track, Fill, Handle}`) given hover/press/focus state and the value
