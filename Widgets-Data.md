@@ -828,27 +828,62 @@ content.
 While async validators run, the submit waits for them; an edit makes it start
 over. Then the form calls `OnSubmit`, unless an error blocks it. Enter in a
 single-line Input inside the form does the same. An async validator runs again
-only when its field's value changes. `gui.FormRequestReset(w, formID)` puts
-every field back to its initial value. `OnReset` must copy
+only when its field's value changes. An accepted submit plays the theme's
+Success cue, a rejected one its Error cue. `gui.FormRequestReset(w, formID)`
+puts every field back to its initial value. `OnReset` must copy
 `FormResetEvent.Values` into the app's state, because go-gui cannot change it.
 Both callbacks run after the frame, so they may call window functions such as
 `SetView`.
 
-`FormCfg` key fields:
+**Field lifetime.** A field that a frame does not register is dropped, with its
+touched state and issues. The form reads `InitialValue` only when the field is
+first registered, so a later change of it has no effect.
 
-| Field                | Purpose                                                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `ID`                 | Required. Names the form for `FormRegisterFieldByID`, `FormRequestSubmit` and `FormRequestReset`           |
-| `Content`            | The form's fields and buttons                                                                              |
-| `OnSubmit`           | Called after a submit that is not blocked                                                                  |
-| `OnReset`            | Called after reset; copies the initial values into the app's state                                         |
-| `ErrorSlot`          | Builds the issues of one field; called once per field with issues                                          |
-| `SummarySlot`        | Builds a summary of the form; called every frame                                                           |
-| `PendingSlot`        | Builds the line for fields whose async validators run; called every frame                                  |
-| `ValidateOn`         | `FormValidateOnChange`, `FormValidateOnBlur`, `FormValidateOnBlurSubmit` (default), `FormValidateOnSubmit` |
-| `AllowInvalidSubmit` | Submit even with errors                                                                                    |
-| `AllowPendingSubmit` | Submit without waiting for async validators                                                                |
-| `NoSubmitOnEnter`    | Enter in a field does not submit                                                                           |
+**Disabled and hidden forms.** A `Disabled` form validates nothing and ignores a
+submit or reset. An `Invisible` form takes no space and builds no widgets; its
+fields keep their state, and a submit or reset requested meanwhile runs when the
+form shows again.
+
+**Focus.** The form's widgets resolve under `form:<form ID>`. Read the effective
+ID for `SetFocus` with `w.ResolveID`. A leaf that another form uses too resolves
+to both IDs, so give the widget a leaf of its own and link it to the field with
+`WidgetID`.
+
+`FormCfg` fields:
+
+| Field                                                               | Purpose                                                                                                    |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `ID`                                                                | Required. Names the form for `FormRegisterFieldByID`, `FormRequestSubmit` and `FormRequestReset`           |
+| `Content`                                                           | The form's fields and buttons                                                                              |
+| `OnSubmit`                                                          | Called after a submit that is not blocked                                                                  |
+| `OnReset`                                                           | Called after reset; copies the initial values into the app's state                                         |
+| `ErrorSlot`                                                         | Builds the issues of one field; called once per field with issues                                          |
+| `SummarySlot`                                                       | Builds a summary of the form; called every frame                                                           |
+| `PendingSlot`                                                       | Builds the line for fields whose async validators run; called every frame                                  |
+| `ValidateOn`                                                        | `FormValidateOnChange`, `FormValidateOnBlur`, `FormValidateOnBlurSubmit` (default), `FormValidateOnSubmit` |
+| `AllowInvalidSubmit`                                                | Submit even with errors                                                                                    |
+| `AllowPendingSubmit`                                                | Submit without waiting for async validators                                                                |
+| `NoSubmitOnEnter`                                                   | Enter in a field does not submit                                                                           |
+| `Disabled`                                                          | Disables every widget in the form; submit and reset are ignored                                            |
+| `Invisible`                                                         | Hides the form and its content; takes no space                                                             |
+| `Sound`, `SoundDisabled`                                            | Cue for an accepted submit (zero takes the theme's); silence both submit cues                              |
+| `Sizing`                                                            | Axis sizing; unset is `FillFit`                                                                            |
+| `Width`, `Height`, `MinWidth`, `MaxWidth`, `MinHeight`, `MaxHeight` | Size and limits                                                                                            |
+| `Padding`, `Spacing`, `SizeBorder`, `Radius`                        | Unset takes the theme's container style                                                                    |
+| `Color`, `ColorBorder`                                              | Background and border color; unset draws none                                                              |
+
+`FormFieldAdapterCfg` fields:
+
+| Field                | Purpose                                                           |
+| -------------------- | ----------------------------------------------------------------- |
+| `FieldID`            | Required. Names the field in states, snapshots and events         |
+| `WidgetID`           | ID of the widget that edits the field; empty means `FieldID`      |
+| `Value`              | Current value, from the app's state                               |
+| `InitialValue`       | Value that dirty is measured against and reset goes back to       |
+| `HasInitialValue`    | Set it to use `InitialValue`; otherwise the first `Value` is used |
+| `SyncValidators`     | Quick checks, on the UI thread                                    |
+| `AsyncValidators`    | Slow checks, on their own goroutine                               |
+| `ValidateOnOverride` | Mode of this field; unset takes the form's mode                   |
 
 `FormOnFieldEvent`, which apps called from each widget's callbacks, is
 deprecated: the form detects edits and blur itself.
