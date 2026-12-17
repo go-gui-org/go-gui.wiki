@@ -636,7 +636,8 @@ pages.
 What the source cannot save, the user cannot change: without `SupportsCreate`,
 Add and the Insert key are off. Without `SupportsDelete`, Delete only drops new
 rows that are not saved yet. Without `SupportsUpdate`, only the cells of new rows
-can be edited. A row without an `ID` can be neither changed nor deleted.
+can be edited. A row without an `ID` can be neither changed nor deleted. Do not
+use IDs that begin with `__draft_` or `__src_`: the grid makes such IDs itself.
 
 When the user presses Save, the grid calls `MutateData` once, with everything.
 **Save all of it, or save nothing and return an error.** With a database, use one
