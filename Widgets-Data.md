@@ -567,7 +567,7 @@ func (p *peopleByCursor) fetch(spec datagrid.GridOrmCursorSpec, _ *gui.GridAbort
     }
     firstID := spec.Cursor // our marker, for example "640"
     if firstID == "" {
-        firstID = "0" // the first page
+        firstID = "0" // the first page: our IDs start at 1
     }
 
     // The page, and one row more: that is where the next page starts.
@@ -633,10 +633,10 @@ between: the grid keeps the changes by the `ID` of the row. Save sends the chang
 of all pages, Cancel drops them all, and Delete takes the selected rows of all
 pages.
 
-What the source cannot save, the user cannot change: without `SupportsCreate` and
-`SupportsDelete`, the buttons and keys are off, and without `SupportsUpdate`, only
-the cells of new rows can be edited. A row without an `ID` can be neither changed
-nor deleted.
+What the source cannot save, the user cannot change: without `SupportsCreate`,
+Add and the Insert key are off. Without `SupportsDelete`, Delete only drops new
+rows that are not saved yet. Without `SupportsUpdate`, only the cells of new rows
+can be edited. A row without an `ID` can be neither changed nor deleted.
 
 When the user presses Save, the grid calls `MutateData` once, with everything.
 **Save all of it, or save nothing and return an error.** With a database, use one
@@ -729,7 +729,8 @@ how many rows it has (default: `PageSize`, else 100).
 you pick, the grid takes the other one. If you pick none, the grid takes offset
 when the source can.
 
-The app can set the page with `PageIndex` (by offset, and with `PageSize` set).
+The app can set the page with `PageIndex` (by offset, and only with `PageSize` set,
+also when `PageLimit` gives the rows per page).
 The grid follows only a change of it. It does not call `OnPageChange` for a data
 source.
 
