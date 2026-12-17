@@ -42,6 +42,13 @@ button or losing focus cancels it, and the fill drains back in about 150 ms.
 Holding Space on a focused button works the same way; Enter does nothing. A
 screen reader's press fires `OnClick` at once. See `examples/hold_button`.
 
+**OnHover** — runs in each layout pass while the pointer is over the button,
+so a move inside the button runs it again. It runs only on an enabled button
+that has `OnClick` (or is `Loading`); a button without `OnClick` is a styled
+label and never calls it. There is no leave callback. Its `MouseX`/`MouseY` are
+window coordinates. `Invisible` drops the button from the layout: it takes no
+space. `BlurRadius` is a backdrop blur behind the fill, not the shadow's blur.
+
 **Icon** — `Icon` (an `IconCfg`) draws an icon before the label. By default it
 takes the label's size and color; `IconCfg.Size` and `IconCfg.Color` override
 them. The icon is hidden from assistive technology. With no `Label` and no
