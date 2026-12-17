@@ -363,7 +363,19 @@ gui.InputDate(gui.InputDateCfg{
 Constraints (`AllowedWeekdays`, `AllowedMonths`, `AllowedYears`, `AllowedDates`,
 `MinDate`, `MaxDate`, `DateDisabled`) and `DayStyle` carry through to the
 embedded DatePicker. Typed text that names a disabled day is refused, as a
-malformed date is.
+malformed date is. When a constraint list is non-empty, a day must match
+every stated list.
+
+The value is controlled: `Dates` wins over the single `Date` (used while
+`Dates` is empty), and `OnSelect` reports every pick and typed commit for
+the app to store and pass back. Changing `Date` or `Dates` replaces the
+field text, and clearing them clears the field. With `SelectMultiple` and
+several dates selected, the field shows a localized count ("3 dates
+selected") instead of date text. `ReadOnly` keeps the field focusable and
+selectable but blocks typing and never opens the calendar; `Disabled`
+removes interaction entirely. `NoMinWidthFloor` drops the theme's field
+minimum width for fields that must fit a narrow box, such as grid cell
+editors.
 
 Keyboard: the field is one tab stop. Down or Alt+Down in the text field opens
 the calendar on the field's date (today when empty) and moves focus to its days.
