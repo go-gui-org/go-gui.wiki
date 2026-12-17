@@ -119,6 +119,18 @@ gui.Wrap(gui.ContainerCfg{
 ```
 
 Useful for tag clouds, icon grids, and responsive button groups.
+`gui.Wrap` is `Row` plus `ContainerCfg.Wrap: true`; the flag works on any
+left-to-right container.
+
+## Overflow containers
+
+`ContainerCfg.Overflow: true` on a left-to-right container hides the
+children that do not fit behind its last child, which acts as the trigger
+(the tab-strip pattern). It is skipped on a `Scrollable` container, and the
+container takes a generated ID when `ID` is empty, to key the hidden count.
+`Wrap` and `Overflow` are contradictory strategies for the same condition:
+setting both wastes the overflow — wrap wins, `Overflow` is ignored, and a
+debug note says so (#380).
 
 ---
 
