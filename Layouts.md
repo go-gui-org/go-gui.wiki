@@ -206,8 +206,9 @@ the header's trailing edge, for example with `gui.IconMinus` and `gui.IconPlus`.
 ## Splitter
 
 `gui.Splitter(gui.SplitterCfg{...})` divides space between two panes with a
-draggable handle. The split can be horizontal (top/bottom) or vertical
-(left/right).
+draggable handle. `SplitterHorizontal` puts the panes side by side (first on the
+left); `SplitterVertical` stacks them (first on top). `Ratio` is the first
+pane's share of the space beside the handle.
 
 ```go
 gui.Splitter(gui.SplitterCfg{
@@ -235,7 +236,19 @@ gui.Splitter(gui.SplitterCfg{
 ```
 
 The ratio and collapsed state live in your own state struct — go-gui does not
-own them. Home/End collapse the focused pane when `ShowCollapseButtons` is true.
+own them. `OnChange` runs on each pointer move of a drag, so pass the values
+back as `Ratio` and `Collapsed`, or the handle snaps back. It also runs for key
+presses and collapse button clicks, and its ctx has no Layout.
+
+`MinSize` and `MaxSize` (pixels, along the split axis) bound the ratio; a
+`MaxSize` of 0 is no limit. A pane collapses only if `Collapsible` is set, to
+`CollapsedSize` (0 is fully). `ShowCollapseButtons` adds a button on the handle
+for each collapsible pane.
+
+With `Focusable` and an `ID`, the arrows along the split axis move the handle by
+`DragStep` (Shift: `DragStepLarge`), Home/End collapse the first/second pane,
+and Enter or Space toggles the collapse. The Home/End/Enter keys need
+`Collapsible` on the pane; they work without `ShowCollapseButtons`.
 
 ---
 
