@@ -163,7 +163,8 @@ and ends the edit; a select keeps Enter for its list. Escape puts back the value
 the cell had when the edit started and ends the edit; an open list or calendar
 closes first. The edit also ends when the focus leaves the row's editors. Escape
 takes back only the cell it is pressed in: the CRUD Cancel button drops every
-unsaved change.
+unsaved change. With a `DataSource`, unsaved changes stay when the page changes
+and when a save fails, see [Saving changes](#saving-changes).
 
 ### Editors
 
@@ -253,9 +254,9 @@ Three methods:
   request, query state (filters, sorts, quick-filter), and an abort signal.
   Returns a page of rows.
 
-- **`MutateData()`** — called from a background goroutine when the user
-  saves rows they added, changed or deleted in a grid with `ShowCRUDToolbar`.
-  Receives the mutation kind, affected rows, cell edits, and an abort signal.
+- **`MutateData()`** — called from a background goroutine, once each time the
+  user presses Save in a grid with `ShowCRUDToolbar`. Receives everything the
+  user added, changed and deleted. See [Saving changes](#saving-changes).
 
 Supporting types:
 
@@ -286,6 +287,21 @@ type GridDataResult struct {
     RowCount      int               // -1 when unknown
     ReceivedCount int
     HasMore       bool
+}
+
+type GridMutationRequest struct {
+    Signal     *GridAbortSignal
+    Query      GridQueryState
+    GridID     string
+    NewRows    []GridRow      // rows the user added, with temporary IDs
+    Edits      []GridCellEdit // the changed cells
+    EditedRows []GridRow      // the rows of Edits as a whole
+    DeletedIDs []string
+    RequestID  uint64
+}
+
+type GridMutationResult struct {
+    Created []GridRow // NewRows in the same order, with their real IDs
 }
 ```
 
@@ -351,9 +367,10 @@ the row count. In an `&InMemoryDataSource{...}` of your own, `SupportsCursor`,
 
 `InMemoryDataSource` applies `Query.Filters`, `Query.Sorts`, and
 `Query.QuickFilter` automatically. Filters ignore case, for every alphabet: `äp`
-finds `Äpfel`, but `ap` does not. Mutations (create, update, delete) modify the
-in-memory slice. Set `LatencyMs` > 0 to simulate async latency for development;
-set it to 0 in production.
+finds `Äpfel`, but `ap` does not. A save changes the in-memory slice. Its cursors
+are positions: `i:50` starts at position 50. Any other cursor is an error. Set
+`LatencyMs` > 0 to simulate async latency for development; set it to 0 in
+production.
 
 #### Custom data source
 
@@ -438,8 +455,9 @@ What to watch for:
 
 - **Support at least one of the two ways to page.**
 - **Set `RowCount` to -1** when you do not know the total. The page bar then
-  shows `?`. Left at 0, it says that there are no rows: the bar shows
-  `Rows 1-0/0`, and the next button stays off.
+  shows `Rows 51-100/?` by offset, and only `Page 2` by cursor. Left at 0, it
+  says that there are no rows: by offset, the bar shows `Rows 1-0/0`, and the
+  next button stays off.
 - **By cursor, set `NextCursor` and `PrevCursor`.** Without them, the next or
   the previous button stays off. `HasMore` is not enough.
 - **Return an error** when a page cannot be loaded.
@@ -447,56 +465,153 @@ What to watch for:
 
 #### GridOrmDataSource
 
-`GridOrmDataSource` stands between the grid and your SQL. It drops sorts and
-filters on columns that do not allow them, and `BuildSQL` turns the rest into SQL
-parts with `?` in place of the values. You run the query.
+`GridOrmDataSource` stands between the grid and your SQL. `BuildSQL` turns the
+user's search, filters and sorting into SQL, with `?` in place of the values.
+Sorts and filters on columns that do not allow them are left out. You write the
+rest of the query and run it.
+
+You tell the source how your query finds a page by the function you set:
+
+| You set           | You receive          | You return                                 |
+| ----------------- | -------------------- | ------------------------------------------ |
+| `FetchByPosition` | `Offset` and `Limit` | The rows                                   |
+| `FetchByCursor`   | `Cursor` and `Limit` | The rows, and the next and previous cursor |
+
+The grid asks only in a way you have a function for. With both, `PaginationKind`
+picks one. With none, `NewGridOrmDataSource` returns an error.
+
+By position:
 
 ```go
 // peopleDB runs the app's SQL.
 type peopleDB interface {
-    // People runs the query with these parts, and counts the rows that
-    // match parts.WhereSQL.
-    People(parts datagrid.GridOrmSQLBuilder) (rows []datagrid.GridRow, total int, err error)
+    // Rows runs a query that selects id and full_name.
+    Rows(query string, args ...any) ([]datagrid.GridRow, error)
+    // Count runs a query that counts rows.
+    Count(query string, args ...any) (int, error)
 }
 
-func newPeopleSource(db peopleDB) (*datagrid.GridOrmDataSource, error) {
-    var src *datagrid.GridOrmDataSource
-    src, err := datagrid.NewGridOrmDataSource(datagrid.GridOrmDataSource{
+// peopleByPosition finds a page with LIMIT and OFFSET.
+type peopleByPosition struct {
+    db  peopleDB
+    src *datagrid.GridOrmDataSource
+}
+
+func newPeopleByPosition(db peopleDB) (*datagrid.GridOrmDataSource, error) {
+    p := &peopleByPosition{db: db}
+    var err error
+    p.src, err = datagrid.NewGridOrmDataSource(datagrid.GridOrmDataSource{
         Columns: []datagrid.GridOrmColumnSpec{
-            {ID: "name", DBField: "full_name", Sortable: true, Filterable: true, QuickFilter: true, CaseInsensitive: true},
-            {ID: "score", DBField: "score", Sortable: true},
+            {ID: "name", DBField: "full_name", Sortable: true, QuickFilter: true, CaseInsensitive: true},
         },
-        SupportsOffset: true,
-        RowCountKnown:  true,
-        FetchFn: func(spec datagrid.GridOrmQuerySpec, _ *gui.GridAbortSignal) (datagrid.GridOrmPage, error) {
-            parts, errParts := src.BuildSQL(spec)
-            if errParts != nil {
-                return datagrid.GridOrmPage{}, errParts
-            }
-            rows, total, errQuery := db.People(parts)
-            if errQuery != nil {
-                return datagrid.GridOrmPage{}, errQuery
-            }
-            return datagrid.GridOrmPage{
-                Rows:     rows,
-                RowCount: total,
-                // Pages by cursor need this: without it there is no
-                // next page.
-                HasMore: spec.Offset+len(rows) < total,
-            }, nil
-        },
+        RowCountKnown:   true,
+        FetchByPosition: p.fetch, // I find a page by its position.
     })
-    return src, err
+    return p.src, err
+}
+
+func (p *peopleByPosition) fetch(spec datagrid.GridOrmPositionSpec, _ *gui.GridAbortSignal) (datagrid.GridOrmPositionPage, error) {
+    parts, err := p.src.BuildSQL(spec.Query) // What does the user search and sort?
+    if err != nil {
+        return datagrid.GridOrmPositionPage{}, err
+    }
+    where, order := "", "id"
+    if parts.WhereSQL != "" {
+        where = " WHERE " + parts.WhereSQL
+    }
+    if parts.OrderSQL != "" {
+        order = parts.OrderSQL + ", id" // id keeps equal names in a fixed order
+    }
+
+    rows, err := p.db.Rows("SELECT id, full_name FROM people"+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",
+        append(parts.Params, spec.Limit, spec.Offset)...)
+    if err != nil {
+        return datagrid.GridOrmPositionPage{}, err
+    }
+    total, err := p.db.Count("SELECT count(*) FROM people"+where, parts.Params...)
+    return datagrid.GridOrmPositionPage{Rows: rows, RowCount: total}, err
 }
 ```
 
-`parts.WhereSQL` and `parts.OrderSQL` come without the words `where` and
-`order by`, and are empty when there is nothing to filter or sort. `LimitSQL` is
-`limit ?`, and `OffsetSQL` is `offset ?`. `parts.Params` holds the values in the
-order of their `?`, all as strings; the last two are the limit and the offset.
+By cursor. A cursor is a marker that only you make and only you read. Here it is
+the ID of the first row on the page:
 
-To save changes, set `CreateFn`, `UpdateFn`, and `DeleteFn` or `DeleteManyFn`. A
-change the source has no function for cannot be saved.
+```go
+// peopleByCursor finds a page by the ID of its first row.
+type peopleByCursor struct {
+    db  peopleDB // as above
+    src *datagrid.GridOrmDataSource
+}
+
+func newPeopleByCursor(db peopleDB) (*datagrid.GridOrmDataSource, error) {
+    p := &peopleByCursor{db: db}
+    var err error
+    p.src, err = datagrid.NewGridOrmDataSource(datagrid.GridOrmDataSource{
+        Columns: []datagrid.GridOrmColumnSpec{
+            // Not Sortable: the marker is an ID, so the order is by ID.
+            {ID: "name", DBField: "full_name", QuickFilter: true, CaseInsensitive: true},
+        },
+        FetchByCursor: p.fetch, // I find a page by my marker.
+    })
+    return p.src, err
+}
+
+func (p *peopleByCursor) fetch(spec datagrid.GridOrmCursorSpec, _ *gui.GridAbortSignal) (datagrid.GridOrmCursorPage, error) {
+    parts, err := p.src.BuildSQL(spec.Query) // What does the user search?
+    if err != nil {
+        return datagrid.GridOrmCursorPage{}, err
+    }
+    where := " WHERE "
+    if parts.WhereSQL != "" {
+        where += parts.WhereSQL + " AND "
+    }
+    firstID := spec.Cursor // our marker, for example "640"
+    if firstID == "" {
+        firstID = "0" // the first page
+    }
+
+    // The page, and one row more: that is where the next page starts.
+    rows, err := p.db.Rows("SELECT id, full_name FROM people"+where+"id >= ? ORDER BY id LIMIT ?",
+        append(parts.Params, firstID, spec.Limit+1)...)
+    if err != nil {
+        return datagrid.GridOrmCursorPage{}, err
+    }
+    // Walk back one page: the last row is where the page before starts.
+    before, err := p.db.Rows("SELECT id, full_name FROM people"+where+"id < ? ORDER BY id DESC LIMIT ?",
+        append(parts.Params, firstID, spec.Limit)...)
+    if err != nil {
+        return datagrid.GridOrmCursorPage{}, err
+    }
+
+    page := datagrid.GridOrmCursorPage{Rows: rows, RowCount: -1} // We do not count them.
+    if len(rows) > spec.Limit {
+        page.NextCursor = rows[spec.Limit].ID
+        page.Rows = rows[:spec.Limit]
+    }
+    if len(before) > 0 {
+        page.PrevCursor = before[len(before)-1].ID
+    }
+    return page, nil
+}
+```
+
+In this example, the user can search but not sort. The list is always in the
+order of the IDs, so the ID is enough as a cursor. A cursor needs the values the
+list is sorted by. If the user should also sort by name, put the name and the ID
+into it, and write `WHERE (full_name, id) >= (?, ?) ORDER BY full_name, id`.
+
+`parts.WhereSQL` and `parts.OrderSQL` come without the words `WHERE` and
+`ORDER BY`, and are empty when there is nothing to filter or sort. `parts.Params`
+holds the values for the `?` in `WhereSQL`. Put your own values behind them.
+
+The SQL is complete but simple. For a large table, create an index on the columns
+the user can sort by, together with the ID, and do not count all rows for each
+page.
+
+To save changes, set `Save` to a function like the `MutateData` in
+[Saving changes](#saving-changes), and say with `SupportsCreate`,
+`SupportsUpdate` and `SupportsDelete` what it can save. List every column of the
+grid in `Columns`, or the source refuses new rows.
 
 `GridOrmColumnSpec` fields:
 
@@ -506,38 +621,89 @@ change the source has no function for cannot be saved.
 | `DBField`         | `string`   | The database column name (used in SQL).                                           |
 | `AllowedOps`      | `[]string` | Subset of `contains`, `equals`, `starts_with`, `ends_with`. Defaults to all four. |
 | `QuickFilter`     | `bool`     | `BuildSQL` searches this column for the quick filter.                             |
-| `Filterable`      | `bool`     | Filters on this column reach `FetchFn`. Others are dropped.                       |
-| `Sortable`        | `bool`     | Sorts on this column reach `FetchFn`. Others are dropped.                         |
+| `Filterable`      | `bool`     | Filters on this column reach the query. Others are dropped.                       |
+| `Sortable`        | `bool`     | Sorts on this column reach the query. Others are dropped.                         |
 | `CaseInsensitive` | `bool`     | Wrap comparisons in `LOWER()`. SQLite's own `lower` changes only A–Z.             |
 
-Callback signatures:
+#### Saving changes
+
+With `ShowCRUDToolbar`, the user can add, change and delete rows. Nothing reaches
+the source before Save. The user can go to other pages, search and sort in
+between: the grid keeps the changes by the `ID` of the row. Save sends the changes
+of all pages, Cancel drops them all, and Delete takes the selected rows of all
+pages.
+
+What the source cannot save, the user cannot change: without `SupportsCreate` and
+`SupportsDelete`, the buttons and keys are off, and without `SupportsUpdate`, only
+the cells of new rows can be edited. A row without an `ID` can be neither changed
+nor deleted.
+
+When the user presses Save, the grid calls `MutateData` once, with everything.
+**Save all of it, or save nothing and return an error.** With a database, use one
+transaction:
 
 ```go
-type GridOrmFetchFn func(
-    spec GridOrmQuerySpec,
-    signal *GridAbortSignal,
-) (GridOrmPage, error)
+// customerTx is one database transaction.
+type customerTx interface {
+    // Insert adds a row and returns the ID the database gave it.
+    Insert(query string, args ...any) (int, error)
+    // Exec runs a query that changes or deletes rows.
+    Exec(query string, args ...any) error
+}
 
-type GridOrmCreateFn func(
-    rows []GridRow,
-    signal *GridAbortSignal,
-) ([]GridRow, error)
+// customerTable shows the customers. Its FetchData is left out here.
+type customerTable struct {
+    // InTx runs save in a transaction. If save returns an error, the
+    // database takes everything back.
+    InTx func(save func(tx customerTx) error) error
+}
 
-type GridOrmUpdateFn func(
-    rows []GridRow, edits []GridCellEdit,
-    signal *GridAbortSignal,
-) ([]GridRow, error)
+func (s customerTable) Capabilities() datagrid.GridDataCapabilities {
+    return datagrid.GridDataCapabilities{
+        SupportsCursorPagination: true,
+        SupportsCreate:           true, // I can save new rows.
+        SupportsUpdate:           true, // I can save changed rows.
+        SupportsDelete:           true, // I can delete rows.
+    }
+}
 
-type GridOrmDeleteFn func(
-    rowID string,
-    signal *GridAbortSignal,
-) (string, error)
-
-type GridOrmDeleteManyFn func(
-    rowIDs []string,
-    signal *GridAbortSignal,
-) ([]string, error)
+func (s customerTable) MutateData(req datagrid.GridMutationRequest) (datagrid.GridMutationResult, error) {
+    var result datagrid.GridMutationResult
+    err := s.InTx(func(tx customerTx) error {
+        for _, row := range req.NewRows {
+            id, err := tx.Insert("INSERT INTO customers (name) VALUES (?)", row.Cells["name"])
+            if err != nil {
+                return err
+            }
+            row.ID = strconv.Itoa(id) // replaces the grid's temporary ID
+            result.Created = append(result.Created, row)
+        }
+        for _, edit := range req.Edits {
+            if edit.ColID != "name" {
+                return fmt.Errorf("customers: cannot change %q", edit.ColID)
+            }
+            if err := tx.Exec("UPDATE customers SET name = ? WHERE id = ?", edit.Value, edit.RowID); err != nil {
+                return err
+            }
+        }
+        for _, id := range req.DeletedIDs {
+            if err := tx.Exec("DELETE FROM customers WHERE id = ?", id); err != nil {
+                return err
+            }
+        }
+        return nil
+    })
+    return result, err
+}
 ```
+
+Return the new rows in `Created`, in the same order and with their real IDs. A row
+missing there counts as saved, but the grid shows `Save failed`, because it does
+not know the row's ID. For changed and deleted rows, it is enough to return no
+error. After a save, the grid loads the page again.
+
+If you return an error, the grid shows `Save failed`, calls `OnCRUDError` with its
+text, and keeps all changes, so the user can correct them and press Save again.
 
 #### Pagination
 
@@ -676,10 +842,11 @@ if stats.LoadError() != "" {
 }
 ```
 
-**Row count** — the page bar shows the rows of the page and the total:
-`Rows 101-150/4,200`, or `Rows 101-150/?` when the total is not known. With
-cursors that are not positions, it shows how many rows the page has:
-`Rows 50/4,200`.
+**Row count** — by offset, the page bar shows the rows of the page and the total:
+`Rows 101-150/4,200`, or `Rows 101-150/?` when the total is not known. By cursor,
+it shows the page: `Page 3/84`, or `Page 3`. The grid counts the pages itself.
+When it is not sure of the page, for example after rows were deleted, it shows
+only the total until the user is back on the first page.
 
 The ID for `GetSourceStats()` is the effective ID of the grid: `my-grid`, or
 `detail:my-grid` in a container with the ID `detail`.
@@ -709,9 +876,11 @@ part of the page bar.
 - [ ] `RowCount` is -1 when the total is genuinely unknown.
 - [ ] Cursors are stable opaque strings that survive data changes.
 - [ ] `NextCursor` is empty on the last page, and `PrevCursor` on the first.
-- [ ] `MutateData()` handles all three mutation kinds (`GridMutationCreate`,
-      `GridMutationUpdate`, `GridMutationDelete`).
-- [ ] Mutation callbacks validate column IDs against the grid config.
+- [ ] `MutateData()` saves `NewRows`, `Edits` and `DeletedIDs` together, or
+      nothing.
+- [ ] `MutateData()` returns the new rows with their real IDs in `Created`.
+- [ ] `MutateData()` checks the column IDs in `Edits`.
+- [ ] Every row has an `ID` of its own.
 - [ ] A grid that shows other data gets another `ID`.
 - [ ] `OnCRUDError` callback is wired for user-visible error feedback.
 - [ ] `GetSourceStats()` is called only from the main goroutine (it reads from
