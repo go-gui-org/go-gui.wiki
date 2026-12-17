@@ -196,6 +196,12 @@ gui.Slider(gui.SliderCfg{
 The `OnChange` callback fires continuously while dragging. The mouse wheel moves
 the value by one `Step` per event, like an arrow key.
 
+**Thumb styling** — `ColorThumbBorder`, `SizeBorderThumb` and `RadiusThumb` set
+the thumb's border color, border width and corner radius. Each falls back to
+the slider's own values when unset, so the default thumb stays a full circle
+carrying the track's border. Keyboard focus draws the focus ring around the
+thumb, not around the whole control.
+
 **Custom looks** — `SliderCfg.Look` draws the slider from app-built parts
 (`SliderParts{Track, Fill, Handle}`) given hover/press/focus state and the value
 fraction. Drag, keys, wheel, and screen-reader value stay the stock slider's.
