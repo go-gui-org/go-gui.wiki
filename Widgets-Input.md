@@ -153,12 +153,18 @@ Key fields:
 | `Min` / `Max`   | Optional bounds (`gui.Some(v)` to set)                  |
 | `Number`        | Fixed number format; unset follows the locale           |
 | `OnTextChanged` | Called on every keystroke (raw text)                    |
-| `OnValueCommit` | Called on Enter or blur; receives parsed `Opt[float64]` |
+| `OnValueCommit` | Enter, blur or a step; clamped, rounded `Opt[float64]`  |
 
 Two callbacks serve different purposes: `OnTextChanged` keeps the display text
-in sync while the user is typing. `OnValueCommit` fires only when the user
-finalizes the value and gives you the parsed number. `Min > Max` panics — pass
-bounds in order (NaN counts as unset on its side).
+in sync while the user is typing. `OnValueCommit` fires when the user
+finalizes the value (Enter or blur) and on every step, and gives you the number
+clamped to `Min`/`Max` and rounded to `Decimals`, with its formatted text. Empty
+text commits an unset value; text that does not parse commits `Value`. A
+`ReadOnly` field never commits. `Min > Max` panics — pass bounds in order (NaN
+counts as unset on its side).
+
+In `NumericPercent` mode the value is a fraction: `Value` 0.25 shows as `25%`,
+and typing `25` commits 0.25.
 
 The field reads and writes numbers as the app's locale does: `1,234.50` in
 English, `1.234,50` in German. To put a stored number into the field, write it
@@ -167,9 +173,10 @@ when you show the field:
 changes, a field that has been shown converts its text, and the number stays.
 The currency symbol does not follow the locale.
 
-**Stepping** — `StepCfg.Step` enables Up/Down stepping by default
-(`KeyboardDisabled: true` opts out); the mouse wheel steps only when
-`MouseWheel: true` is set. Shift scales the step 10x, Alt 0.1x;
+**Stepping** — Up/Down stepping is on by default (`KeyboardDisabled: true`
+opts out); `StepCfg.Step` sets the size, and zero is 1. The mouse wheel steps
+only when `MouseWheel: true` is set, and `ShowButtons: true` adds step buttons.
+A step starts from `Value` when it is set, else from the text. Shift scales the step 10x, Alt 0.1x;
 `ShiftMultiplier`/`AltMultiplier` override each (zero takes the default):
 
 ```go
