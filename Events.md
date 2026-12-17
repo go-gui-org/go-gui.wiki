@@ -191,7 +191,7 @@ The callbacks a shape can receive:
 | `OnMouseMove`   | Cursor moved over the shape                                            |
 | `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape (no `Scrollable` needed) |
 | `OnScroll`      | The shape scrolled — `ctx.Event` is nil (needs `Scrollable`)           |
-| `OnHover`       | Cursor entered the shape                                               |
+| `OnHover`       | Each layout pass while the cursor is over the shape (window coords)    |
 | `OnMouseLeave`  | Cursor left the shape                                                  |
 | `OnIMECommit`   | IME commit — carries the text                                          |
 | `AmendLayout`   | After layout arrangement — `ctx.Event` is nil                          |

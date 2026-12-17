@@ -85,7 +85,8 @@ window — and nothing retries until the version moves.
 `Focusable: true` opts the canvas into focus and tab order (focus also
 needs a non-empty `ID`); a focusable canvas advertises a button role to
 assistive tech, a non-focusable one an image. Mouse coordinates in the
-event callbacks are shape-local. `OnMouseLeave` needs a non-empty `ID` to
+event callbacks are shape-local, except in `OnHover`, which gets window
+coordinates. `OnMouseLeave` needs a non-empty `ID` to
 be tracked, and `OnFileDrop` carries the dropped path in
 `ctx.Event.FilePath`.
 
