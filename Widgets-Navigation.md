@@ -105,6 +105,16 @@ gui.Menubar(w, gui.MenubarCfg{
 
 Items can be nested: set `Submenu` on a `MenuItemCfg` to create a submenu.
 
+Choosing an item runs its `Action`, then `MenubarCfg.Action` with the item's
+`ID`; neither gets a `Layout`. A click on an item with a `Submenu` opens it and
+calls the actions too, and the menu stays open; a leaf item closes it. Item IDs
+must be unique across the whole tree, or `Menubar` panics. There is no
+`Disabled` field on an item: an item bound to a `CommandID` is disabled while
+the command's `CanExecute` returns false. The bar is focusable: Left/Right move
+along it, Up/Down move in a submenu, Enter and Space choose, Escape closes.
+`Radius` is not read; use `RadiusBorder` for the bar and `RadiusSubmenu` for the
+panes.
+
 ---
 
 ## ContextMenu
