@@ -780,10 +780,13 @@ how many rows it has (default: `PageSize`, else 100).
 you pick, the grid takes the other one. If you pick none, the grid takes offset
 when the source can.
 
-The app can set the page with `PageIndex` (by offset, and only with `PageSize` set,
-also when `PageLimit` gives the rows per page).
-The grid follows only a change of it. It does not call `OnPageChange` for a data
-source.
+The grid tells the app each page it goes to: by offset `OnPageChange` gets the
+page (from 0), by cursor `OnCursorChange` gets the cursor (`""` is the first
+page). The app stores it and gives it back in `PageIndex` or `Cursor`. A value
+the app changes moves the grid; the value the grid told it does not. `PageIndex`
+counts in pages of `PageLimit`. A search, filter or sort goes to the first page
+and tells the app. Ctrl+Page Up/Down and Alt+Home/End page the grid too; by
+cursor, Alt+End does nothing.
 
 #### Paging rows the app holds
 
