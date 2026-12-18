@@ -194,6 +194,10 @@ gui.ExpandPanel(gui.ExpandPanelCfg{
 })
 ```
 
+The panel does not flip itself: `OnToggle` runs on a click on the header, or on
+Space or Enter with focus, and you change the state behind `Open`. Without
+`OnToggle` the header does nothing. `Sizing` defaults to `FillFit`.
+
 Stack multiple `ExpandPanel` widgets in a `Column` to build a full accordion. To
 keep one panel open at a time, hold the open panel's ID in app state, set each
 `Open` to `app.Open == id`, and set `app.Open` in `OnToggle`.
