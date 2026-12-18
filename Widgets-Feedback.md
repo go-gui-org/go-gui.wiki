@@ -27,6 +27,12 @@ gui.ProgressBar(gui.ProgressBarCfg{
 })
 ```
 
+`TextShow` adds a "NN%" readout after the bar (below it when `Vertical`); it is
+off by default and not drawn when `Indefinite`. `Text` is not drawn: it is the
+accessible label. `Percent` is clamped to 0–1 and jumps to a new value without
+animation. An `Indefinite` bar starts its animation when it first shows, so use
+another `ID` to switch between modes.
+
 ---
 
 ## Pulsar
