@@ -280,6 +280,7 @@ gui.Skeleton(gui.SkeletonCfg{
 })
 ```
 
-The shimmer animation uses the theme's `SkeletonStyle.Color` and
-`SkeletonStyle.ColorHighlight` by default. To override, set `Color` and
-`ColorHighlight` in the config.
+The shimmer uses the theme's skeleton colors by default. To override, set
+`Color` and `ColorHighlight` in the config. A skeleton has no content to fit, so
+give it a `Width` and `Height` or a Fill sizing. `Disabled` does not stop the
+shimmer.
