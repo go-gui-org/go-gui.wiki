@@ -59,7 +59,11 @@ to `MinTabWidth`). With `TabMenu`, Alt+Down opens the menu and Escape closes it.
 "new tab" button. They stay in place when the tabs scroll or overflow.
 
 `TabControl` was an earlier design and is not recommended. It is kept for
-compatibility. Use `TabBar` instead.
+compatibility. Use `TabBar` instead. If you meet it: `Selected` holds the tab ID
+and the control keeps no state, so set it in `OnSelect`. An empty or unknown
+`Selected`, or a disabled tab, shows the first enabled tab. Only the selected
+tab's `Content` is built. The keys (arrows, Home, End, Enter, Space) need
+`Focusable` and an `ID`.
 
 To allow drag-to-reorder:
 
