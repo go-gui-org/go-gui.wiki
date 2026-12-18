@@ -244,6 +244,8 @@ window is otherwise unused. `CurveType` selects one of 21 built-in curves:
 `ParamB`, and `ParamD` to customize the generating curve parameters; `Speed`,
 `Size`, `TrailLength`, `Particles`, and `Rotate` tune the animation. Parameters
 are sampled once on first render — use a different widget ID to change them.
+`Speed` sets the orbit time to 5/`Speed` seconds (default 1); `Size` (default
+48) is the side of a square spinner that `Width` and `Height` override.
 
 ---
 
