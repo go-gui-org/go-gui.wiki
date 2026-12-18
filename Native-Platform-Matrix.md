@@ -144,6 +144,11 @@ wired.
 ¹ macOS: `NSMenu`/`NSMenuItem` via C bridge. Native menubar is an AppKit-only
 concept.
 
+A click on an item runs the command whose ID equals the item's `ID`, if the
+command registry holds one, else calls `NativeMenubarCfg.OnAction`.
+`NativeMenuItemCfg.CommandID` is not read: give the item the command's ID as its
+`ID`.
+
 The menus that go-gui adds (the app menu, Edit and Window) have the texts of the
 app's locale and follow `gui.SetLocale`. The app's own menus keep the texts it
 gave them: after a change of locale, call `App.SetNativeMenubar` again with the
