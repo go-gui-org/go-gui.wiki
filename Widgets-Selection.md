@@ -16,7 +16,9 @@ out). List widgets always scroll — give them a bounded height, not a
 `gui.Checkbox(gui.CheckboxCfg{...})` draws a labelled checkbox. Before #1483 it
 was called `Toggle` / `ToggleCfg`; those names still compile as deprecated
 aliases for one release. `OnKeyDown` gets every key but Space, which toggles the
-checkbox.
+checkbox. The checkbox does not flip itself: `OnClick` runs on a left click and
+on Space, and the app changes the state that feeds `Selected`. Without `OnClick`
+it ignores input.
 
 ```go
 gui.Checkbox(gui.CheckboxCfg{
