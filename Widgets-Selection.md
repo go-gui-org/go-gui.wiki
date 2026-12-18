@@ -50,6 +50,11 @@ gui.Switch(gui.SwitchCfg{
 })
 ```
 
+The switch does not flip itself: `OnClick` runs on a left click and on Space,
+and you change the state behind `Selected`. Without `OnClick` it ignores input.
+The track keeps one fill; on and off show in the thumb's place and color
+(`ColorSelect`, `ColorUnselect`).
+
 ---
 
 ## ToggleButton
