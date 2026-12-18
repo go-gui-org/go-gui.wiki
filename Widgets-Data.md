@@ -248,7 +248,8 @@ Three methods:
 
 - **`Capabilities()`** — declares what the source supports (pagination style,
   whether row counts are known, which CRUD operations are available). The grid
-  calls it once for each grid `ID`, and again after each save.
+  calls it when it first appears, after each save, and when it gets another
+  source.
 
 - **`FetchData()`** — called from a background goroutine. Receives the page
   request, query state (filters, sorts, quick-filter), and an abort signal.
@@ -264,12 +265,10 @@ Supporting types:
 type GridDataCapabilities struct {
     SupportsCursorPagination bool
     SupportsOffsetPagination bool
-    SupportsNumberedPages    bool
     RowCountKnown            bool
     SupportsCreate           bool
     SupportsUpdate           bool
     SupportsDelete           bool
-    SupportsBatchDelete      bool
 }
 
 type GridDataRequest struct {
@@ -305,7 +304,8 @@ type GridMutationResult struct {
 }
 ```
 
-The grid does not use `SupportsNumberedPages` and `SupportsBatchDelete` today.
+Pages by position are called offset in these names: `SupportsOffsetPagination`,
+`GridOffsetPageReq`, `GridPaginationOffset`.
 
 #### Quick start: InMemoryDataSource
 
@@ -363,7 +363,8 @@ func mainView(w *gui.Window) gui.View {
 
 `NewInMemoryDataSource` turns everything on: pages by cursor and by offset, and
 the row count. In an `&InMemoryDataSource{...}` of your own, `SupportsCursor`,
-`SupportsOffset` and `RowCountKnown` are off until you set them.
+`SupportsOffset` and `RowCountKnown` are off until you set them. Without one of
+the first two, the grid shows `Error`.
 
 `InMemoryDataSource` applies `Query.Filters`, `Query.Sorts`, and
 `Query.QuickFilter` automatically. Filters ignore case, for every alphabet: `äp`
@@ -453,7 +454,13 @@ func (s messageSource) MutateData(datagrid.GridMutationRequest) (datagrid.GridMu
 
 What to watch for:
 
-- **Support at least one of the two ways to page.**
+- **Support at least one of the two ways to page.** A source that supports
+  neither gets no request: the grid shows `Error`, and `LoadError()` names the
+  two fields.
+- **A source without pages** sets `SupportsOffsetPagination` and returns all its
+  rows for each request, with `RowCount`. The grid shows them on one page, with
+  ▶ greyed out. Without `RowCount`, the bar shows `?` as the total. If all rows fit in memory, `NewInMemoryDataSource` is simpler:
+  it pages, searches and sorts them for you.
 - **Set `RowCount` to -1** when you do not know the total. The page bar then
   shows `Rows 51-100/?` by offset, and only `Page 2` by cursor. Left at 0, it
   says that there are no rows: by offset, the bar shows `Rows 1-0/0`, and the
@@ -823,7 +830,8 @@ fmt.Printf("requests=%d cancelled=%d stale=%d\n",
 #### Loading and error states
 
 **Loading** — while a page loads, the page bar shows `Loading...`, and the rows
-of the page before stay. Read the state to change other parts of the UI:
+of the page before stay, with their numbers. Read the state to change other
+parts of the UI:
 
 ```go
 stats := datagrid.GetSourceStats(w, "my-grid")
@@ -833,8 +841,9 @@ if stats.Loading {
 ```
 
 **Errors** — when `FetchData()` returns an `error`, the page bar shows `Error` and
-a `Retry` button, and the rows of the page before stay. The grid does not show
-the error's own text, which may name tables or servers. Read it with
+a `Retry` button, and the rows of the page before stay, with their numbers. ◀
+and ▶ count from them, and `Retry` loads the page that failed. The grid does not
+show the error's own text, which may name tables or servers. Read it with
 `GetSourceStats()`. An error from `MutateData()` goes to `OnCRUDError`.
 
 ```go
@@ -855,10 +864,12 @@ The ID for `GetSourceStats()` is the effective ID of the grid: `my-grid`, or
 
 #### Showing other data
 
-Make a source once and keep it in the app's state. The grid remembers its rows by
-its own `ID` and does not notice a new `DataSource`: it keeps the old rows until
-the next page loads. To show other data, give the grid another `ID` together with
-the other source.
+Make a source once and keep it in the app's state. To show other data, give the
+grid another `DataSource`. The grid starts over: it asks the new source what it
+can do and loads its first page. The old rows go at once, and so do unsaved
+changes and the selection. The grid compares the new source with the old one.
+Keep a source as a pointer: Go cannot compare a struct that holds a function or a
+map, and the grid then does not notice the change.
 
 To change the pagination mode, change only `PaginationKind`, with a source that
 supports both.
@@ -883,7 +894,7 @@ part of the page bar.
 - [ ] `MutateData()` returns the new rows with their real IDs in `Created`.
 - [ ] `MutateData()` checks the column IDs in `Edits`.
 - [ ] Every row has an `ID` of its own.
-- [ ] A grid that shows other data gets another `ID`.
+- [ ] The source is a pointer, so the grid notices when it changes.
 - [ ] `OnCRUDError` callback is wired for user-visible error feedback.
 - [ ] `GetSourceStats()` is called only from the main goroutine (it reads from
       `StateMap` without a lock).
