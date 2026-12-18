@@ -8,8 +8,9 @@ move between sections, and how to invoke commands.
 ## Breadcrumb
 
 `gui.Breadcrumb(gui.BreadcrumbCfg{...})` renders a navigational trail of
-clickable segments. The last item is typically the current location and rendered
-non-clickably.
+clickable segments. `Selected` marks the current crumb (the last enabled one
+when unset or unknown); it has its own text style, but every enabled crumb,
+the selected one too, calls `OnSelect` when clicked.
 
 ```go
 gui.Breadcrumb(gui.BreadcrumbCfg{
@@ -25,6 +26,11 @@ gui.Breadcrumb(gui.BreadcrumbCfg{
     },
 })
 ```
+
+The control keeps no state: set `Selected` in `OnSelect`. Crumbs after the
+selected one stay in the trail. With `Focusable` and an `ID`, Left, Right, Home
+and End move to a crumb and Enter and Space call `OnSelect` again. An item's
+`Content` shows in a panel under the trail while it is selected.
 
 ---
 
