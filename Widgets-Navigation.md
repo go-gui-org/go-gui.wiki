@@ -153,6 +153,13 @@ Menu items take `Action func(*gui.MenuItemCfg, gui.EventCtx)` for standalone
 behavior, or `CommandID` to bind to the window's command registry (inheriting
 label, shortcut hint, and enable/disable state).
 
+A right press on the content opens the menu at the pointer; any other press
+closes it. `OnAnyClick` runs first on a press of any button, and if it consumes
+the event the menu does not open. `ContextMenuCfg.Action` runs with the chosen
+item's ID, after the item's own `Action`. `Padding`, `Width`, `Height`, `Sizing`,
+`HAlign` and `VAlign` shape the wrapper around `Content`, not the menu. Item IDs
+must be unique across the tree.
+
 ---
 
 ## SidePanel
