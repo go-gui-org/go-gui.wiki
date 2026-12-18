@@ -208,7 +208,10 @@ gui.Slider(gui.SliderCfg{
 ```
 
 The `OnChange` callback fires continuously while dragging. The mouse wheel moves
-the value by one `Step` per event, like an arrow key.
+the value by one `Step` per event, like an arrow key. The slider keeps no value:
+set `Value` from `OnChange`, or the thumb snaps back. With `Min` and `Max` both
+0 the range is 0 to 100. `Step` (default 1) applies to keys and the wheel only;
+a drag gives any value, or whole numbers with `RoundValue`.
 
 **Thumb styling** — `ColorThumbBorder`, `SizeBorderThumb` and `RadiusThumb` set
 the thumb's border color, border width and corner radius. Each falls back to the
