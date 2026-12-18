@@ -164,8 +164,11 @@ gui.WithTooltip(w, gui.WithTooltipCfg{
 })
 ```
 
-Tooltips inherit the current theme's tooltip style. Position defaults to above
-the wrapped widget and adjusts automatically at screen edges.
+Tooltips inherit the current theme's tooltip style. The card hangs below the
+wrapped widget, centred, and flips to the other side at a screen edge. `Anchor`
+and `TieOff` change that. `Delay` is how long the pointer rests before it shows.
+`ID` defaults to `Text`, so give each tooltip an `ID` when two share one text in
+a scope. A dialog or dropdown over the widget keeps its tooltip shut.
 
 ---
 
