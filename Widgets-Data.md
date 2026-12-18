@@ -721,8 +721,8 @@ how many rows it has (default: `PageSize`, else 100).
 **Offset-based (`GridPaginationOffset`)**
 
 - The grid sends `GridOffsetPageReq{StartIndex, EndIndex}`.
-- The page bar has a Jump field that goes to a row. It needs `OnSelectionChange`
-  and a known row count.
+- The page bar has a Jump field that goes to a row when the user presses Enter.
+  It needs `OnSelectionChange` and a known row count.
 - Simple to implement, but can miss or repeat rows if data changes between
   pages.
 
