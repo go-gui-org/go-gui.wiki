@@ -905,6 +905,14 @@ it shows the page: `Page 3/84`, or `Page 3`. The grid counts the pages itself.
 When it is not sure of the page, for example after rows were deleted, it shows
 only the total until the user is back on the first page.
 
+**Your own page bar** — `ShowPager: new(false)` hides the page bar, with `Rows`
+or a `DataSource`. The grid still pages: the keys work, and it goes where
+`PageIndex` or `Cursor` says. Show the state from `GetSourceStats()`, and call
+`datagrid.RetrySource(w, "my-grid")` when the user asks to load a failed page
+again; without an error it does nothing. By cursor, `stats.NextCursor` and
+`stats.PrevCursor` are the cursors of the pages next to the one shown, `""` for
+none: set `Cursor` to one to go there.
+
 The ID for `GetSourceStats()` is the effective ID of the grid: `my-grid`, or
 `detail:my-grid` in a container with the ID `detail`.
 
