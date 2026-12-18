@@ -188,7 +188,9 @@ gui.ThinkingOrb(gui.ThinkingOrbCfg{
 `gui.ThinkingOrbLabel` pairs an orb with a shimmering status line that reads as
 one accessibility element. Ink is monochrome and follows the theme. `Speed`,
 `Paused`, and `Design` apply live. Paused, Reduce Motion, and headless captures
-pin a still frame. See the showcase Thinking Orb page for all nine designs in
+pin a still frame. `Speed` of 0, a negative value or NaN is 1. `Width` and `Height`
+replace the side length (64 or 20) and clip the drawing, they do not scale it.
+`OnClick` runs on a click; the orb takes no focus. See the showcase Thinking Orb page for all nine designs in
 both sizes.
 
 ---
