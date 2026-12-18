@@ -37,9 +37,10 @@ another `ID` to switch between modes.
 
 ## Pulsar
 
-`gui.Pulsar(gui.PulsarCfg{...}, w)` alternates between two icon glyphs with a
-fade animation — a lightweight way to indicate ongoing activity without a full
-progress bar.
+`gui.Pulsar(gui.PulsarCfg{...}, w)` swaps between two texts, such as icon
+glyphs, on the blink clock of the input cursor. The swap is at once, with no
+fade. All pulsars in a window blink together. It is a lightweight way to show
+ongoing activity without a full progress bar.
 
 ```go
 gui.Row(gui.ContainerCfg{
