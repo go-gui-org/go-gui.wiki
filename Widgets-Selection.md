@@ -284,3 +284,8 @@ gui.Listbox(gui.ListboxCfg{
 A bounded height (`Height`/`MaxHeight`, or a resolving `Fill` sizing) is the
 whole scrolling requirement — no opt-in flag. See
 [Focus and Scrolling](Focus-and-Scrolling) for details.
+
+The list keeps no selection: `OnSelect` runs with the new list of IDs on a click
+and on Enter or Space, and you pass it back as `SelectedIDs`. With `Multiple` a
+click toggles the row. Without `OnSelect`, rows ignore clicks and keys. `Value`
+is for the app; the list does not read it.
