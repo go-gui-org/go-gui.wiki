@@ -35,10 +35,18 @@ cells with `HeadCell: true`. When `RawData` is set, `Data` is ignored.
 `gui.TableCfgFromCSV(string)` parses CSV text into one, and `gui.TH(value)` /
 `gui.TD(value)` build a header or data cell for hand-written rows.
 
-Column widths are measured from the content. `ColumnWidthDefault` and
-`ColumnWidthMin` bound them. The table has no column sort; use DataGrid for
+Column widths are measured from each cell's `Value` and `RichText`, not from
+`Content`, so set `Value` on a `Content` cell. `ColumnWidthMin` is the narrowest
+a column goes. The table has no column sort; use DataGrid for
 sorting. `TableCfg.SizeBorder` is a plain `float32` applied as-is (`0` = no
 borders), unlike other widgets where it is a `gui.Border`.
+
+`Selected` holds the selected indices of `Data` (the header row is 0). The app
+owns it: `OnSelect` reports a new map and the row index, on a row click and on
+Enter or Space for a `Focusable` table, and you pass it back as `Selected`.
+Without `MultiSelect` a click selects that row alone; with it a click toggles
+the row. A click on a selected row clears it. `SizeBorder` has no theme default,
+so `BorderStyle` draws nothing until `SizeBorder` is above 0.
 
 A table takes the width its `Sizing` gives it; the default is `FillFit`, the
 width of its parent. When the columns are wider, the table scrolls sideways on
