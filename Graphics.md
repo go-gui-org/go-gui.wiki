@@ -72,22 +72,21 @@ gui.DrawCanvas(gui.DrawCanvasCfg{
 The `DrawContext` also exposes `dc.Width` and `dc.Height` — the canvas
 dimensions after padding — so drawing code does not need to hard-code sizes.
 
-An empty `ID` skips the cache: `OnDraw` runs on every render pass and
-`Version` has no effect. `Version` is stamped during view generation, so on
-a render-only refresh (`InvalidateRender`, `AnimationRefreshRenderOnly`),
-which never re-runs the view function, a between-frames bump does not reach
-the cache. `VersionFn` is read by the render pass instead: it runs under
-the window lock, so keep it cheap (an atomic load), and `OnDraw` must read
-the same live state it does. `AlwaysRedraw` re-runs `OnDraw` every pass.
-A panic in `OnDraw` drops the canvas for that pass — one warning per
-window — and nothing retries until the version moves.
+An empty `ID` skips the cache: `OnDraw` runs on every render pass and `Version`
+has no effect. `Version` is stamped during view generation, so on a render-only
+refresh (`InvalidateRender`, `AnimationRefreshRenderOnly`), which never re-runs
+the view function, a between-frames bump does not reach the cache. `VersionFn`
+is read by the render pass instead: it runs under the window lock, so keep it
+cheap (an atomic load), and `OnDraw` must read the same live state it does.
+`AlwaysRedraw` re-runs `OnDraw` every pass. A panic in `OnDraw` drops the canvas
+for that pass — one warning per window — and nothing retries until the version
+moves.
 
-`Focusable: true` opts the canvas into focus and tab order (focus also
-needs a non-empty `ID`); a focusable canvas advertises a button role to
-assistive tech, a non-focusable one an image. Mouse coordinates in the
-event callbacks are shape-local, except in `OnHover`, which gets window
-coordinates. `OnMouseLeave` needs a non-empty `ID` to
-be tracked, and `OnFileDrop` carries the dropped path in
+`Focusable: true` opts the canvas into focus and tab order (focus also needs a
+non-empty `ID`); a focusable canvas advertises a button role to assistive tech,
+a non-focusable one an image. Mouse coordinates in the event callbacks,
+`OnHover` and `OnMouseLeave` included, are shape-local. `OnMouseLeave` needs a
+non-empty `ID` to be tracked, and `OnFileDrop` carries the dropped path in
 `ctx.Event.FilePath`.
 
 ---

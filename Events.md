@@ -177,25 +177,25 @@ last:
 
 The callbacks a shape can receive:
 
-| Callback        | Trigger                                                                |
-| --------------- | ---------------------------------------------------------------------- |
-| `OnClick`       | Left mouse button pressed on the shape                                 |
-| `OnAnyClick`    | Press of any mouse button (replaces `OnClick` when both are set)       |
-| `OnMouseDown`   | Mouse button pressed over the shape                                    |
-| `OnChar`        | Printable character while the shape is focused                         |
-| `OnMouseUp`     | Mouse button released                                                  |
-| `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate)                           |
-| `OnFileDrop`    | Files dropped onto the shape; path in `ctx.Event.FilePath`             |
-| `OnKeyDown`     | Key pressed while the shape is focused                                 |
-| `OnKeyUp`       | Key released while the shape is focused                                |
-| `OnMouseMove`   | Cursor moved over the shape                                            |
-| `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape (no `Scrollable` needed) |
-| `OnScroll`      | The shape scrolled — `ctx.Event` is nil (needs `Scrollable`)           |
-| `OnHover`       | Each layout pass while the cursor is over the shape (window coords)    |
-| `OnMouseLeave`  | Cursor left the shape                                                  |
-| `OnIMECommit`   | IME commit — carries the text                                          |
-| `AmendLayout`   | After layout arrangement — `ctx.Event` is nil                          |
-| `OnDraw`        | Custom drawing — takes `*gui.DrawContext`                              |
+| Callback        | Trigger                                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| `OnClick`       | Left mouse button pressed on the shape                                   |
+| `OnAnyClick`    | Press of any mouse button (replaces `OnClick` when both are set)         |
+| `OnMouseDown`   | Mouse button pressed over the shape                                      |
+| `OnChar`        | Printable character while the shape is focused                           |
+| `OnMouseUp`     | Mouse button released                                                    |
+| `OnGesture`     | Recognized gesture (tap, pan, pinch, rotate)                             |
+| `OnFileDrop`    | Files dropped onto the shape; path in `ctx.Event.FilePath`               |
+| `OnKeyDown`     | Key pressed while the shape is focused                                   |
+| `OnKeyUp`       | Key released while the shape is focused                                  |
+| `OnMouseMove`   | Cursor moved over the shape                                              |
+| `OnMouseScroll` | Mouse wheel or trackpad scroll over the shape (no `Scrollable` needed)   |
+| `OnScroll`      | The shape scrolled — `ctx.Event` is nil (needs `Scrollable`)             |
+| `OnHover`       | Each layout pass while the cursor is over the shape (shape-local coords) |
+| `OnMouseLeave`  | Cursor left the shape                                                    |
+| `OnIMECommit`   | IME commit — carries the text                                            |
+| `AmendLayout`   | After layout arrangement — `ctx.Event` is nil                            |
+| `OnDraw`        | Custom drawing — takes `*gui.DrawContext`                                |
 
 Custom looks read live state without a named view type:
 `gui.Interactive(id, func(gui.InteractionState) gui.View)` passes `Hovered`,
