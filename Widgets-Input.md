@@ -322,6 +322,11 @@ gui.DatePickerRoller(gui.DatePickerRollerCfg{
 })
 ```
 
+The roller keeps no date: `OnChange` reports the new one and you pass it back as
+`SelectedDate`. Its context has no `Layout` and a nil `Event`. With `Focusable`
+and an `ID`, Up and Down change the day, Shift the year and Alt the month. A
+click on a row moves the drum by that many rows.
+
 ---
 
 ## ColorPicker
