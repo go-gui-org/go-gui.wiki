@@ -235,7 +235,10 @@ own input surface: it fires on a press of any mouse button (read
 
 `gui.Rectangle(gui.RectangleCfg{...})` draws a solid or outlined decorative
 shape. Supports gradients, box shadows, and custom shaders. Useful for color
-swatches, separator bars, and background panels.
+swatches, separator bars, and background panels. `Width` and `Height` also set
+the minimum size, so a `Fill` sizing never shrinks it below them; `MinWidth`,
+`MinHeight` and `MaxHeight` are not read. `SizeBorder` and `Radius` are plain
+pixel values: 0 is no border and sharp corners.
 
 ```go
 // Filled rectangle
