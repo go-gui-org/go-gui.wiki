@@ -982,6 +982,18 @@ gui.Tree(gui.TreeCfg{
 })
 ```
 
+`OnSelect` runs with the node ID on a click and on Enter or Space; a click on a
+row with children also toggles it, and the arrow keys only move focus. The tree
+keeps the focused row and the open nodes in the window, so every node starts
+closed and there is no selected-node field. A node ID must be unique in the
+tree; an empty `ID` takes `Text`.
+
+A `Lazy` node with no `Nodes` calls `OnLazyLoad(treeID, nodeID, w)` when it
+opens and shows a "Loading" row. Set its `Nodes` on a later frame and call
+`w.InvalidateLayout()`. With `Reorderable` and `OnReorder`, a row can be dragged
+(or moved with Alt+arrow) among its siblings. `OnReorder` gets the moved ID and
+the ID it now goes before (`""` for the end); the app changes `Nodes`.
+
 `DisclosureOpen` and `DisclosureClosed` (`gui.IconCfg`) replace the expand
 arrows, and `DisclosureHidden` drops the arrow column:
 
