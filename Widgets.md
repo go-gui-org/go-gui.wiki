@@ -114,6 +114,7 @@ Structural navigation controls.
 | Breadcrumb     | `Breadcrumb(BreadcrumbCfg)`         | Navigational breadcrumb trail |
 | Menubar        | `Menubar(w, MenubarCfg)`            | Application menu bar          |
 | ContextMenu    | `ContextMenu(w, ContextMenuCfg)`    | Right-click context menu      |
+| Popover        | `Popover(w, PopoverCfg)`            | Floating panel by a trigger   |
 | SidePanel      | `SidePanel(SidePanelCfg)`           | Animated slide-out panel      |
 | CommandPalette | `CommandPalette(CommandPaletteCfg)` | Fuzzy-search command palette  |
 
