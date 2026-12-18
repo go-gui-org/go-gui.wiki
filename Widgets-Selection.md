@@ -102,7 +102,10 @@ gui.RadioButtonGroupColumn(gui.RadioButtonGroupCfg{
 
 `Items` is the shorthand where each string becomes both label and value; use
 `Options []gui.RadioOption` (`gui.NewRadioOption(label, value)`) when they
-differ. A lone `gui.Radio` is not grouped by any `GroupID` — grouping only comes
+differ. The group keeps no selection: `OnSelect` runs with the clicked option's
+value, also when it is already selected, and you set `Value` from it.
+`Disabled` stops every option; use `ToggleGroupColumn` to disable one. A lone
+`gui.Radio` is not grouped by any `GroupID` — grouping only comes
 from the group widgets.
 
 ---
