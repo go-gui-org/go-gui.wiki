@@ -278,7 +278,10 @@ gui.Row(gui.ContainerCfg{
 })
 ```
 
-Flip `app.NavOpen` in any `OnClick` to animate open/close.
+Flip `app.NavOpen` in any `OnClick` to animate open/close. The panel starts in
+the state of `Open`, with no animation on the first frame. `Width` (default 250)
+is the open width. The slide is a 300 ms tween by default. To use the spring
+instead, set `TweenEasing` and leave `TweenDuration` at zero.
 
 For a panel on the right, put it last in the `Row` and set
 `Side: gui.PanelSideEnd`. Its content then stays at the outer edge while it
