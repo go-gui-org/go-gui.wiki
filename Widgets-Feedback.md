@@ -126,6 +126,13 @@ For fully custom content pass `DialogType: gui.DialogCustom` with
 `Body`. (`CustomContent` was removed in v0.81 — it built views once and never
 saw later state changes.)
 
+The dialog closes before its callback runs. `OnOkYes` is the OK of a message
+dialog and the Yes of a confirm dialog; `OnCancelNo` is No, a prompt's Cancel,
+and Escape for every type unless `EscapeDisabled` is set. A prompt's `OnReply`
+gets the text, and its OK is disabled while the text is empty. A confirm dialog
+starts on No; `DefaultButton: gui.DialogButtonYes` starts on Yes. A second
+`w.Dialog` replaces the first.
+
 Select, Combobox, menus, and drags work inside a dialog, and the Inspector stays
 usable while a dialog is open.
 
