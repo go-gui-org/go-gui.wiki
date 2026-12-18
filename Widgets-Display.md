@@ -154,6 +154,11 @@ Note the method is on `*gui.Window` (`w.Markdown`) rather than a package-level
 function. This gives the widget access to the theme and text measurement
 services.
 
+With `Focusable` and an `ID`, a click focuses the document and the user can
+select text across blocks; it stays out of the Tab order. Math and mermaid need
+`gui.SetMarkdownExternalAPIsEnabled(true)` (off by default) and a cfg without
+`DisableExternalAPIs`. Otherwise the block shows as code.
+
 **Custom block rendering** — `MarkdownCfg.RenderBlock(w, el)` overrides
 rendering per block: return a `View` and `true` to replace the block (or nil to
 drop it), `false` to keep the default. The hook runs every frame over cached
