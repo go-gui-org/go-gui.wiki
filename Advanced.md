@@ -196,6 +196,10 @@ gui.Command{
 }
 ```
 
+`OnAction` runs with the chosen item's ID, then the palette closes, then
+`OnDismiss` runs. Escape and a backdrop click run `OnDismiss` only. Disabled
+items are listed but cannot be chosen.
+
 Handle palette selection:
 
 ```go
