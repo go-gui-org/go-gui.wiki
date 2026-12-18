@@ -245,6 +245,13 @@ gui.DatePicker(gui.DatePickerCfg{
 })
 ```
 
+The picker keeps no selection: `OnSelect` runs on a click, and on Enter or Space
+for the focused day, with the new list of days. Pass it back as `Dates`. Copy
+the slice before you keep it, as it can share memory with `Dates`. The calendar
+first shows the month of `Dates[0]`, else the current month. With focus, Left
+and Right move the focused day by one, Up and Down by a week, and Home and End
+to the ends of the month.
+
 `DatePicker` is self-sized: `Height` is deliberately not pinned. A cell's height
 comes from the theme font, and the month grid keeps a stable height across
 months internally. `HideTodayIndicator` opts out of the today ring;
