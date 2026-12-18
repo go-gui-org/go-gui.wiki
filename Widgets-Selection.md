@@ -223,6 +223,11 @@ one element. `Items` is the shorthand where each string is both label and value;
 `Options` carries `Label`/`Value` pairs (`Selected`, `Value`, and `OnSelect` all
 carry the value). `Items` wins when both are set.
 
+The select keeps no selection: `OnSelect` runs with the new list of values when
+an option is picked, and you pass it back as `Selected`. A single select closes
+the list; with `SelectMultiple` a pick toggles the option and the list stays
+open. Without `OnSelect` a pick does nothing.
+
 ---
 
 ## Combobox
