@@ -9,8 +9,8 @@ move between sections, and how to invoke commands.
 
 `gui.Breadcrumb(gui.BreadcrumbCfg{...})` renders a navigational trail of
 clickable segments. `Selected` marks the current crumb (the last enabled one
-when unset or unknown); it has its own text style, but every enabled crumb,
-the selected one too, calls `OnSelect` when clicked.
+when unset or unknown); it has its own text style, but every enabled crumb, the
+selected one too, calls `OnSelect` when clicked.
 
 ```go
 gui.Breadcrumb(gui.BreadcrumbCfg{
@@ -115,6 +115,12 @@ gui.Menubar(w, gui.MenubarCfg{
 
 Items can be nested: set `Submenu` on a `MenuItemCfg` to create a submenu.
 
+Check and radio items: `gui.MenuItemCheck(id, text, checked)` and
+`gui.MenuItemRadio(id, text, checked)`. A menu that holds one gives every item a
+gutter, and a checked item shows a check mark or a dot. The app owns `Checked`:
+flip it in the item's `Action` and build the items from that state. A pick
+closes the menu. The native macOS menubar does not show the mark yet.
+
 Choosing an item runs its `Action`, then `MenubarCfg.Action` with the item's
 `ID`; neither gets a `Layout`. A click on an item with a `Submenu` opens it and
 calls the actions too, and the menu stays open; a leaf item closes it. Item IDs
@@ -156,9 +162,9 @@ label, shortcut hint, and enable/disable state).
 A right press on the content opens the menu at the pointer; any other press
 closes it. `OnAnyClick` runs first on a press of any button, and if it consumes
 the event the menu does not open. `ContextMenuCfg.Action` runs with the chosen
-item's ID, after the item's own `Action`. `Padding`, `Width`, `Height`, `Sizing`,
-`HAlign` and `VAlign` shape the wrapper around `Content`, not the menu. Item IDs
-must be unique across the tree.
+item's ID, after the item's own `Action`. `Padding`, `Width`, `Height`,
+`Sizing`, `HAlign` and `VAlign` shape the wrapper around `Content`, not the
+menu. Item IDs must be unique across the tree.
 
 ---
 
