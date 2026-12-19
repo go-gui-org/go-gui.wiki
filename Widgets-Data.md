@@ -507,7 +507,7 @@ What to watch for:
 - **Set `RowCount` to -1** when you do not know the total. The page bar then
   shows `Rows 51-100/?` by offset, and only `Page 2` by cursor. By offset,
   ▶ then goes by `HasMore` alone: set it to true while a next page exists. Left at 0, it
-  says that there are no rows: by offset, the bar shows `Rows 1-0/0`, and the
+  says that there are no rows: by offset, the bar shows `Rows 1-50/0`, and the
   next button stays off.
 - **By cursor, set `NextCursor` and `PrevCursor`.** Without them, the next or
   the previous button stays off. `HasMore` is not enough.
