@@ -127,6 +127,7 @@ w.Dialog(gui.DialogCfg{
 | `DialogConfirm` | Yes / No            |
 | `DialogPrompt`  | OK / Cancel + input |
 | `DialogCustom`  | `CustomView` body   |
+| `DialogAlert`   | Icon + OK           |
 
 For fully custom content pass `DialogType: gui.DialogCustom` with
 `CustomView: func(w *gui.Window) gui.View { return myBody(w) }` instead of
@@ -139,6 +140,15 @@ and Escape for every type unless `EscapeDisabled` is set. A prompt's `OnReply`
 gets the text, and its OK is disabled while the text is empty. A confirm dialog
 starts on No; `DefaultButton: gui.DialogButtonYes` starts on Yes. A second
 `w.Dialog` replaces the first.
+
+`DialogCfg.CurtainColor` dims the window behind a dialog. It is unset by
+default, so a dialog paints no curtain. The curtain only paints: clicks outside
+the dialog stay blocked either way.
+
+`w.Alert(gui.AlertCfg{Title, Body, Level, CurtainColor, OnDismiss})` shows a
+`DialogAlert`: a severity icon (`AlertInfo`, `AlertWarning` or `AlertCritical`,
+the levels the native message dialog uses) beside the title, the body, one OK
+button and the theme curtain. Escape and OK both call `OnDismiss`.
 
 Select, Combobox, menus, and drags work inside a dialog, and the Inspector stays
 usable while a dialog is open.
@@ -192,10 +202,10 @@ gui.ThinkingOrb(gui.ThinkingOrbCfg{
 `gui.ThinkingOrbLabel` pairs an orb with a shimmering status line that reads as
 one accessibility element. Ink is monochrome and follows the theme. `Speed`,
 `Paused`, and `Design` apply live. Paused, Reduce Motion, and headless captures
-pin a still frame. `Speed` of 0, a negative value or NaN is 1. `Width` and `Height`
-replace the side length (64 or 20) and clip the drawing, they do not scale it.
-`OnClick` runs on a click; the orb takes no focus. See the showcase Thinking Orb page for all nine designs in
-both sizes.
+pin a still frame. `Speed` of 0, a negative value or NaN is 1. `Width` and
+`Height` replace the side length (64 or 20) and clip the drawing, they do not
+scale it. `OnClick` runs on a click; the orb takes no focus. See the showcase
+Thinking Orb page for all nine designs in both sizes.
 
 ---
 
@@ -256,8 +266,8 @@ window is otherwise unused. `CurveType` selects one of 21 built-in curves:
 `ParamB`, and `ParamD` to customize the generating curve parameters; `Speed`,
 `Size`, `TrailLength`, `Particles`, and `Rotate` tune the animation. Parameters
 are sampled once on first render — use a different widget ID to change them.
-`Speed` sets the orbit time to 5/`Speed` seconds (default 1); `Size` (default
-48) is the side of a square spinner that `Width` and `Height` override.
+`Speed` sets the orbit time to 5/`Speed` seconds (default 1); `Size`
+(default 48) is the side of a square spinner that `Width` and `Height` override.
 
 ---
 
