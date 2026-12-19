@@ -891,7 +891,10 @@ if stats.Loading {
 a `Retry` button, and the rows of the page before stay, with their numbers. ◀
 and ▶ count from them, and `Retry` loads the page that failed. The grid does not
 show the error's own text, which may name tables or servers. Read it with
-`GetSourceStats()`. An error from `MutateData()` goes to `OnCRUDError`.
+`GetSourceStats()`, or get it in `OnLoadError(text, ctx)`, which runs once for
+each fetch that fails: also when a retry fails with the same text, and not for a
+fetch that a newer one replaced. An error from `MutateData()` goes to
+`OnCRUDError`.
 
 ```go
 stats := datagrid.GetSourceStats(w, "my-grid")
