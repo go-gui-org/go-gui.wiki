@@ -108,10 +108,9 @@ gui.RadioButtonGroupColumn(gui.RadioButtonGroupCfg{
 `Items` is the shorthand where each string becomes both label and value; use
 `Options []gui.RadioOption` (`gui.NewRadioOption(label, value)`) when they
 differ. The group keeps no selection: `OnSelect` runs with the clicked option's
-value, also when it is already selected, and you set `Value` from it.
-`Disabled` stops every option; use `ToggleGroupColumn` to disable one. A lone
-`gui.Radio` is not grouped by any `GroupID` — grouping only comes
-from the group widgets.
+value, also when it is already selected, and you set `Value` from it. `Disabled`
+stops every option; use `ToggleGroupColumn` to disable one. A lone `gui.Radio`
+is not grouped by any `GroupID` — grouping only comes from the group widgets.
 
 ---
 
@@ -304,3 +303,31 @@ The list keeps no selection: `OnSelect` runs with the new list of IDs on a click
 and on Enter or Space, and you pass it back as `SelectedIDs`. With `Multiple` a
 click toggles the row. Without `OnSelect`, rows ignore clicks and keys. `Value`
 is for the app; the list does not read it.
+
+### Custom rows
+
+`ItemView` builds the content of each selectable row, so a row can hold an icon,
+a title and a second line of text. The list still owns the fill, hover, focus
+ring, click, drag, keys and the accessibility label.
+
+```go
+gui.Listbox(gui.ListboxCfg{
+    ID:   "folders",
+    Data: app.Folders,
+    ItemView: func(opt gui.ListboxOption, st gui.ListboxRowState) gui.View {
+        return gui.Column(gui.ContainerCfg{
+            Sizing: gui.FillFit, Padding: gui.NoPadding, SizeBorder: gui.NoBorder,
+            Content: []gui.View{
+                gui.Text(gui.TextCfg{Text: opt.Name}),
+                gui.Text(gui.TextCfg{Text: opt.Value, TextStyle: gui.CurrentTheme().TextStyleSecondary}),
+            },
+        })
+    },
+})
+```
+
+Set no row height: the list measures each row it builds, so rows may differ in
+height. `ListboxRowState` gives `Selected`, `Focused` and `Index` (position in
+`Data`). Subheadings never call `ItemView`. Keep the content non-interactive; a
+child that consumes a click stops the row from selecting. `VirtualList` has no
+selection, so use this when you need it.
