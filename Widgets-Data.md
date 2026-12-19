@@ -251,7 +251,9 @@ body.
 
 CRUD callbacks: `OnRowsChange` runs only after a toolbar save commits and
 receives the full updated rows; a failed save runs `OnCRUDError` with the
-message instead, and a cancelled save runs neither. `OnCellEdit` runs on a
+message instead, and a cancelled save runs neither. A grid with `Rows` must
+store the rows it gets, or it goes back to the old ones.
+`datagrid.GetCRUDStats(w, id)` tells at any time what is not saved yet. `OnCellEdit` runs on a
 committed cell edit (Enter or blur), never on an Escape-cancelled one.
 `OnRowActivate` runs on Enter over the active row. `OnCopyRows` returns
 `(text, true)` to copy its text, or `(_, false)` to copy the selected rows
@@ -757,11 +759,12 @@ error. After a save, the grid loads the page again.
 If you return an error, the grid calls `OnCRUDError` with its text and keeps all
 changes, so the user can correct them and press Save again. Until the next
 change, the toolbar shows both, for example `Save failed | Draft 0 Dirty 1 Delete 0`.
-The grid cannot tell which rows were wrong, so name them in your text, and show
-it in the app, for example in a banner above the grid. Cancel throws the changes
-away without telling the app, so give the banner a way to close. The text is
-yours to shape: an app that wants to mark the refused rows can put their IDs in
-it as JSON and read them back.
+The grid cannot tell which rows were wrong, so name them in your text. To show
+it, for example in a banner above the grid, read
+`datagrid.GetCRUDStats(w, "my-grid").SaveError` while the view builds: the grid
+keeps the text until Cancel, the next change or a save, and the banner goes with
+it. The text is yours to shape: an app that wants to mark the refused rows can
+put their IDs in it as JSON and read them back.
 
 #### Pagination
 
@@ -930,6 +933,26 @@ total), `stats.Page` and `stats.PageCount` by cursor; 0 means not known.
 The ID for `GetSourceStats()` is the effective ID of the grid: `my-grid`, or
 `detail:my-grid` in a container with the ID `detail`.
 
+**State of the save** — `GetCRUDStats()` tells what the CRUD toolbar has not
+saved yet, for a grid with `Rows` or a `DataSource`:
+
+```go
+stats := datagrid.GetCRUDStats(w, "my-grid")
+stats.Saving    // a save runs
+stats.SaveError // why the last save failed, until Cancel, a change or a save
+stats.New       // added rows not saved yet
+stats.Changed   // existing rows with unsaved changes, new rows not counted
+stats.Deleted   // deleted rows not saved yet
+```
+
+Each unsaved row counts once, so `New`, `Changed` or `Deleted` above 0 means
+unsaved changes, for example to ask before the window closes. The toolbar
+counts a new row as dirty too: its Draft, Dirty and Delete are `New`,
+`New` + `Changed` and `Deleted`. Read it while the view builds, also above the grid:
+when the grid changes the state while it builds, it asks for one more frame.
+`OnCRUDError` and `OnRowsChange` tell the moment a save fails or works, for a
+log or a sound.
+
 #### Showing other data
 
 Make a source once and keep it in the app's state. To show other data, give the
@@ -963,9 +986,9 @@ part of the page bar.
 - [ ] `MutateData()` checks the column IDs in `Edits`.
 - [ ] Every row has an `ID` of its own.
 - [ ] The source is a pointer, so the grid notices when it changes.
-- [ ] `OnCRUDError` callback is wired for user-visible error feedback.
-- [ ] `GetSourceStats()` is called only from the main goroutine (it reads from
-      `StateMap` without a lock).
+- [ ] The app shows why a save failed, from `GetCRUDStats().SaveError`.
+- [ ] `GetSourceStats()` and `GetCRUDStats()` are called only from the main
+      goroutine (they read from `StateMap` without a lock).
 
 ---
 
