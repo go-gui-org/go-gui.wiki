@@ -917,7 +917,9 @@ and ◀ do: they go on from the rows shown, by position or by cursor, and the gr
 reports the new page to `OnPageChange` or `OnCursorChange`. `stats.CanNext` and
 `stats.CanPrev` say whether they would move now (false while a page loads).
 `datagrid.RetrySource(w, "my-grid")` loads a failed page again; without an
-error it does nothing.
+error it does nothing. To show where the user is, read the bar's numbers:
+`stats.FirstRow` and `stats.LastRow` by position (with `stats.RowCount` as the
+total), `stats.Page` and `stats.PageCount` by cursor; 0 means not known.
 
 The ID for `GetSourceStats()` is the effective ID of the grid: `my-grid`, or
 `detail:my-grid` in a container with the ID `detail`.
