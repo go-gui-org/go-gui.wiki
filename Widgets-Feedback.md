@@ -150,6 +150,20 @@ the dialog stay blocked either way.
 the levels the native message dialog uses) beside the title, the body, one OK
 button and the theme curtain. Escape and OK both call `OnDismiss`.
 
+`w.Drawer(gui.DrawerCfg{Edge, Size, Title, Content, CurtainColor, ClickOutsideDisabled, EscapeDisabled, OnDismiss})`
+shows a modal panel that fills one window edge (`DrawerStart`, `DrawerEnd`,
+`DrawerTop` or `DrawerBottom`) with the window dimmed behind it. It uses the
+dialog slot, so the one-dialog rule, Escape, the focus trap and focus return are
+the dialog's own. `Content` is called on every frame. `Size` is the width (left,
+right) or height (top, bottom), 360 when zero, and never above the window.
+Content taller than the panel scrolls inside it.
+
+The panel slides in from its edge over 200 ms while the curtain fades, and
+slides out again on Escape or a click on the dimmed window. It keeps its size
+while it moves, so the content does not reflow. `OnDismiss` runs when the close
+starts, with `DismissEscape` or `DismissOutside`. `w.DialogDismiss()` closes it
+at once. A window that asks for reduced motion gets no slide.
+
 Select, Combobox, menus, and drags work inside a dialog, and the Inspector stays
 usable while a dialog is open.
 

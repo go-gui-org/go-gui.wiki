@@ -172,7 +172,8 @@ menu. Item IDs must be unique across the tree.
 
 `gui.SidePanel(gui.SidePanelCfg{...})` is an animated slide-out panel — the
 equivalent of a navigation drawer. It is controlled by an `Open bool` field in
-your state.
+your state. The content is laid out once, at the open width, and the moving box
+only reveals it, so wrapped text does not re-wrap while the panel slides.
 
 ```go
 gui.Row(gui.ContainerCfg{
