@@ -756,6 +756,10 @@ error. After a save, the grid loads the page again.
 
 If you return an error, the grid shows `Save failed`, calls `OnCRUDError` with its
 text, and keeps all changes, so the user can correct them and press Save again.
+The grid cannot tell which rows were wrong, so name them in your text, and show
+it in the app, for example in a banner above the grid. The text is yours to
+shape: an app that wants to mark the refused rows can put their IDs in it as
+JSON and read them back.
 
 #### Pagination
 
