@@ -237,7 +237,7 @@ Paging splits by data kind. A `Rows` grid pages with `PageSize` (0 shows all
 rows). A `DataSource` grid fetches `PageLimit` rows at a time (0 falls back
 to `PageSize`, then 100), pages by `PaginationKind` (none, cursor, offset),
 starts at `Cursor` for cursor paging, and takes its total from the source's
-row count when it reports one, else from `RowCount`. `Loading` and
+row count alone (`RowCount` is for `Rows`). `Loading` and
 `LoadError` drive the loading and error bands; a source grid sets both from
 its fetch state.
 
@@ -505,7 +505,8 @@ What to watch for:
   ▶ greyed out. Without `RowCount`, the bar shows `?` as the total. If all rows fit in memory, `NewInMemoryDataSource` is simpler:
   it pages, searches and sorts them for you.
 - **Set `RowCount` to -1** when you do not know the total. The page bar then
-  shows `Rows 51-100/?` by offset, and only `Page 2` by cursor. Left at 0, it
+  shows `Rows 51-100/?` by offset, and only `Page 2` by cursor. By offset,
+  ▶ then goes by `HasMore` alone: set it to true while a next page exists. Left at 0, it
   says that there are no rows: by offset, the bar shows `Rows 1-0/0`, and the
   next button stays off.
 - **By cursor, set `NextCursor` and `PrevCursor`.** Without them, the next or
