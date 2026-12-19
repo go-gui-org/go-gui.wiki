@@ -907,13 +907,13 @@ only the total until the user is back on the first page.
 
 **Your own page bar** — `ShowPager: new(false)` hides the page bar, with `Rows`
 or a `DataSource`. The grid still pages: the keys work, and it goes where
-`PageIndex` or `Cursor` says. Show the state from `GetSourceStats()`, and call
-`datagrid.RetrySource(w, "my-grid")` when the user asks to load a failed page
-again; without an error it does nothing. By cursor, `stats.NextCursor` and
-`stats.PrevCursor` are the cursors of the pages next to the one shown, `""` for
-none: set `Cursor` to one to go there. After a page fails, `PageIndex` is the
-page asked for while the grid still shows the one before, so let your buttons
-wait for the retry; a move from there would skip a page.
+`PageIndex` or `Cursor` says. Your own buttons call
+`datagrid.SourceNextPage(w, "my-grid")` and `SourcePrevPage`, which do what ▶
+and ◀ do: they go on from the rows shown, by position or by cursor, and the grid
+reports the new page to `OnPageChange` or `OnCursorChange`. `stats.CanNext` and
+`stats.CanPrev` say whether they would move now (false while a page loads).
+`datagrid.RetrySource(w, "my-grid")` loads a failed page again; without an
+error it does nothing.
 
 The ID for `GetSourceStats()` is the effective ID of the grid: `my-grid`, or
 `detail:my-grid` in a container with the ID `detail`.
