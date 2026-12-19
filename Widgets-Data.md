@@ -754,8 +754,9 @@ missing there counts as saved, but the grid shows `Save failed`, because it does
 not know the row's ID. For changed and deleted rows, it is enough to return no
 error. After a save, the grid loads the page again.
 
-If you return an error, the grid shows `Save failed`, calls `OnCRUDError` with its
-text, and keeps all changes, so the user can correct them and press Save again.
+If you return an error, the grid calls `OnCRUDError` with its text and keeps all
+changes, so the user can correct them and press Save again. Until the next
+change, the toolbar shows both, for example `Save failed | Draft 0 Dirty 1 Delete 0`.
 The grid cannot tell which rows were wrong, so name them in your text, and show
 it in the app, for example in a banner above the grid. Cancel throws the changes
 away without telling the app, so give the banner a way to close. The text is
