@@ -122,6 +122,69 @@ Useful for tag clouds, icon grids, and responsive button groups.
 `gui.Wrap` is `Row` plus `ContainerCfg.Wrap: true`; the flag works on any
 left-to-right container.
 
+## Grid
+
+`gui.Grid` lays views in rows and columns that line up. A `Row` or `Column`
+sizes each child alone, so two rows line up only if their labels have the same
+width. A `Grid` sizes a whole column at once, which suits forms and dashboards.
+
+```go
+gui.Grid(gui.GridCfg{
+    ContainerCfg: gui.ContainerCfg{
+        Sizing:  gui.FillFit,
+        Spacing: gui.SpacingMedium,
+        Content: []gui.View{
+            gui.GridCell(gui.GridCellCfg{
+                ColSpan: 2,
+                Content: gui.Label("Contact", titleStyle),
+            }),
+            gui.Label("Name", labelStyle), nameInput,
+            gui.Label("City", labelStyle), cityInput,
+        },
+    },
+    Columns: []gui.GridTrack{gui.TrackFit(), gui.TrackFill()},
+})
+```
+
+Each column and row is a track:
+
+- `TrackFixed(px)` is a number of pixels.
+- `TrackFit()` is as large as its largest cell. It is the default.
+- `TrackFill()` takes a share of the space the other tracks leave. Fill tracks
+  equalize, as Fill children of a Row do.
+
+`GridTrack.MinSize` and `MaxSize` clamp a Fit or Fill track. `Rows` is optional:
+a row with no entry is Fit.
+
+Children flow row by row into the next free cell. `gui.GridCell` chooses a cell
+with `Row` and `Column` (`gui.Some(n)`, 0-based) or spans cells with `RowSpan`
+and `ColSpan`. It adds no layout node. A cell that spans tracks and needs more
+than they give adds the excess to its Fit tracks, equally.
+
+`Spacing` is the gap between columns, and between rows unless `RowSpacing` is
+set. A Fit grid is the sum of its tracks, so it works inside a Fit `Column`. A
+Fill or Fixed grid that is too small shrinks its Fill tracks, then its Fit
+tracks, down to the minimum size of their cells. Past that it overflows. In an
+RTL tree, column 0 is at the right. `Wrap` and `Overflow` do nothing on a grid;
+`gui.Debug` reports them, and a cell outside the grid or over another.
+
+### UniformGrid
+
+`gui.UniformGrid` gives every cell the size of the largest child, as WPF's
+`UniformGrid` does. Set `Columns`, `Rows`, or neither (the grid is square).
+`FirstColumn` leaves cells blank before the first child. Children fill it row by
+row. There are no spans and no `GridCell`. When both counts are set, children
+past the last cell are not shown.
+
+```go
+gui.UniformGrid(gui.UniformGridCfg{
+    ContainerCfg: gui.ContainerCfg{Sizing: gui.FitFit, Content: tiles},
+    Columns:      4,
+})
+```
+
+See `examples/grid/` and the Grid page of the showcase.
+
 ## Overflow containers
 
 `ContainerCfg.Overflow: true` on a left-to-right container hides the
