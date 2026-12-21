@@ -125,7 +125,8 @@ on macOS, GL on Linux (native Wayland first, X11 fallback), GL on Windows.
 Renderer selection on Linux is a runtime choice, not a build tag:
 
 - `GOGUI_RENDERER` unset: auto-pick (a software rasterizer gets the CPU
-  renderer).
+  renderer). On X11, a transparent window also gets the CPU renderer when GL has
+  no alpha visual and a compositing manager runs.
 - `GOGUI_RENDERER=soft`: CPU renderer, no EGL at all.
 - `GOGUI_RENDERER=gl`: pin OpenGL; an EGL failure is an error instead of falling
   back.

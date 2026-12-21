@@ -282,5 +282,6 @@ from `NSOpenPanel`, but the Go side does not consume it.
 `GOGUI_WAYLAND=1` forces Wayland). Renderer selection is a runtime choice, not a
 build tag: `GOGUI_RENDERER=soft` asks for the CPU renderer (no EGL),
 `GOGUI_RENDERER=gl` pins OpenGL, unset auto-picks (software rasterizer gets the
-CPU renderer). macOS always uses Metal, through purego with no cgo. darwin/amd64
+CPU renderer, and so does a transparent X11 window when GL has no alpha visual
+and a compositing manager runs). macOS always uses Metal, through purego with no cgo. darwin/amd64
 (Intel) stops at link (`macOS_requires_arm64__Intel_Macs_are_not_supported`).
