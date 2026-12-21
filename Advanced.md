@@ -818,10 +818,12 @@ their own precedence, and a resolved `SoundNone` reads there as "unset".
 ### Input methods (IME)
 
 IME composition is supported on all desktop backends. On X11 the backend speaks
-the IBus protocol over D-Bus (`gui/backend/ibus`), which also covers fcitx5 — no
-XIM, no build tags. When an IME is reachable, key events are forwarded to it and
-preedit/commit arrive as `EventIMEComposition` events. Otherwise keys pass
-straight through. The IME panel (candidate window) is drawn by the IME itself.
+D-Bus (`gui/backend/ibus`): the IBus protocol, which also covers fcitx 5, or the
+fcitx interface, which covers fcitx 4. No XIM, no build tags. If both IBus and
+fcitx 4 run, Go-Gui uses IBus. When an IME is reachable, key events are
+forwarded to it and preedit/commit arrive as `EventIMEComposition` events.
+Otherwise keys pass straight through. The IME panel (candidate window) is drawn
+by the IME itself.
 
 ### X11 PRIMARY selection
 
