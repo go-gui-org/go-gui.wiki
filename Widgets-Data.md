@@ -953,6 +953,25 @@ when the grid changes the state while it builds, it asks for one more frame.
 `OnCRUDError` and `OnRowsChange` tell the moment a save fails or works, for a
 log or a sound.
 
+#### Data that changes outside the grid
+
+The grid loads its page again after a save. It cannot see other changes: a
+rollback, SQL your app ran itself, or another program. Tell it with
+`ReloadSource()`, for example from a Refresh button:
+
+```go
+datagrid.ReloadSource(w, "my-grid")
+```
+
+The grid stays on its page. The selection and unsaved changes stay too: the grid
+finds their rows by `ID`, so give every row one. After a page that failed to
+load, it asks for that page, as `RetrySource()` does. While a save runs, the
+grid loads nothing, and the reload waits until the save has ended.
+
+Call it when the data has changed, not while the view builds, or the grid loads
+again on each frame. Another `DataSource` is not a way to reload: the grid then
+starts over and drops the unsaved changes.
+
 #### Showing other data
 
 Make a source once and keep it in the app's state. To show other data, give the
