@@ -158,6 +158,9 @@ macOS names Undo and Redo and adds entries of its own, such as Start Dictation.
 go-gui does not translate those. macOS shows them in the user's language if the
 app's `Info.plist` lists that language under `CFBundleLocalizations`, and in
 English if the app lists none. It picks the language when the app starts.
+`buildapp` writes that list from the `languages` key of `appinfo.toml`, or from
+`-languages`. `NativeMenubarCfg.SuppressSystemEditItems` removes AutoFill,
+Writing Tools and Dictation from the Edit menu in any language.
 
 ## System Tray
 
@@ -283,5 +286,6 @@ from `NSOpenPanel`, but the Go side does not consume it.
 build tag: `GOGUI_RENDERER=soft` asks for the CPU renderer (no EGL),
 `GOGUI_RENDERER=gl` pins OpenGL, unset auto-picks (software rasterizer gets the
 CPU renderer, and so does a transparent X11 window when GL has no alpha visual
-and a compositing manager runs). macOS always uses Metal, through purego with no cgo. darwin/amd64
-(Intel) stops at link (`macOS_requires_arm64__Intel_Macs_are_not_supported`).
+and a compositing manager runs). macOS always uses Metal, through purego with no
+cgo. darwin/amd64 (Intel) stops at link
+(`macOS_requires_arm64__Intel_Macs_are_not_supported`).

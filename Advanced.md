@@ -751,8 +751,10 @@ OS does, such as a minimized window or an app in the background, and
 `appinfo.toml` beside `main.go` instead of repeating buildapp flags per
 platform. The app embeds the same file and passes it as `WindowCfg.AppInfo`; the
 window takes its title, file-access ID, X11 `WM_CLASS`, and native menubar name
-from it (a value set in Go still wins). See `examples/app_manifest` and
-`docs/deployment.md` in the framework repo.
+from it (a value set in Go still wins). A translated app also sets
+`languages = "en;de"`, so that macOS shows its own menu entries, such as Undo,
+in the user's language. See `examples/app_manifest` and `docs/deployment.md` in
+the framework repo.
 
 **Settings store** — `gui.LoadSettings(w, &cfg)` / `gui.SaveSettings(w, cfg)`
 persist one JSON-encoded struct without choosing a file location. The key is the
