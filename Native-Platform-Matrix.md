@@ -24,6 +24,7 @@ stub/unavailable.
 | Dark titlebar  |      ✓²⁵      |    ✓²⁶     |     ✓²⁷      |     ✗      |    ✗    |  ✗  |
 | Bookmarks      |       ✗       |     ✗      |      ✗       |     ✗      |    ✗    |  ✗  |
 | Keep awake     |       ✓       |    ✓²²     |      ✓       |    ✓²³     |   ✓²⁴   |  ✓  |
+| Screen, frame  |       ✓       |    ✓²⁸     |      ✓       |     ✗      |    ✗    |  ✗  |
 
 ¹ Web save uses File System Access API (`showSaveFilePicker`); falls back to
 suggested filename.  
@@ -63,7 +64,9 @@ vibrancy backdrop); dialogs and the menu bar keep the system's.
 Per-process — the last call sets it for every window's frame. X11: no-op.  
 ²⁷ Windows 10 version 1809 or later: sets the window caption. A call before
 `Run` applies before the window shows; a call while shown animates from the old
-variant.
+variant.  
+²⁸ X11 only: `Window.Screen` and `Window.FrameInsets`. Wayland reports `ok`
+false.
 
 ## Dialogs
 
