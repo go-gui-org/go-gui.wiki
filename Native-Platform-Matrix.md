@@ -65,8 +65,9 @@ Per-process — the last call sets it for every window's frame. X11: no-op.
 ²⁷ Windows 10 version 1809 or later: sets the window caption. A call before
 `Run` applies before the window shows; a call while shown animates from the old
 variant.  
-²⁸ X11 only: `Window.Screen` and `Window.FrameInsets`. Wayland reports `ok`
-false.
+²⁸ X11 only: `Window.Screen`, `Window.Screens`, `Window.FrameInsets` and
+`EventScreensChanged`. Wayland reports `ok` false and a `nil` list, and sends no
+event.
 
 ## Dialogs
 

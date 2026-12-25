@@ -89,6 +89,7 @@ type Event struct {
 | `EventScrollBegan`       | Trackpad scroll phase began (zero-delta)                  |
 | `EventSoftKeyboard`      | Soft keyboard shown/hidden; height in `SoftKeyboardInset` |
 | `EventVisibilityChanged` | Window stopped being shown, or is shown again             |
+| `EventScreensChanged`    | The monitors or a work area changed                       |
 
 ---
 
@@ -276,6 +277,25 @@ What counts as occluded differs by platform; see the
 [Native Platform Matrix](Native-Platform-Matrix#window-visibility). An Android
 app's host must report the change itself; `examples/android_demo` shows how. See
 `examples/visibility/` for a runnable example.
+
+### When the monitors change
+
+`EventScreensChanged` tells the app that the result of `w.Screens()` changed: a
+monitor was added, removed, moved or rescaled, or a work area changed. A window
+that moves to another monitor sends nothing. The event carries no data:
+
+```go
+w.OnEvent = func(e *gui.Event, w *gui.Window) {
+    if e.Type == gui.EventScreensChanged {
+        for _, s := range w.Screens() {
+            log.Println(s.Bounds, s.WorkArea, s.Primary)
+        }
+    }
+}
+```
+
+Windows, macOS and X11 send it. On X11 under a bare window manager with several
+monitors, a new panel that changes no root window property sends nothing.
 
 ---
 
