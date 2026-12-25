@@ -372,6 +372,44 @@ w.NativeSaveDialog(gui.NativeSaveDialogCfg{
 `w.NativeFolderDialog(cfg)` opens a folder picker with the same `OnDone`
 pattern.
 
+**File type filters.** Leave `Filters` empty to show every file. In a filter:
+
+| You write                             | It shows                                   |
+| ------------------------------------- | ------------------------------------------ |
+| `"pdf"`, `".pdf"`, `"*.pdf"`, `"PDF"` | PDF files                                  |
+| `"*"`, `"*.*"`                        | Every file                                 |
+| No extensions in the filter           | Every file                                 |
+| `"gz"`                                | Every `.gz` file, `.tar.gz` files included |
+| `"tar.gz"`, `"p?f"`, `"a*b"`          | Error: no dialog opens                     |
+
+An extension can hold the letters a to z, digits, `_`, `-` and `+`. For anything
+else, no dialog opens and `OnDone` gets `DialogError` with the code
+`invalid_cfg`. `DefaultExtension` is one extension: a wildcard there is an
+error.
+
+Go-Gui has two file dialogs, and they use filters differently. The **system
+dialog** is the normal file window of Windows, macOS or Linux. The **in-window
+browser** is Go-Gui's own file list. It shows when there is no system dialog,
+for example on iOS and Android.
+
+| Your filters                | System dialog              | In-window browser                              |
+| --------------------------- | -------------------------- | ---------------------------------------------- |
+| "Go source" and "Web pages" | The files of both together | The user picks one. It starts on the first one |
+| "Go source" and "All files" | Every file                 | The user picks one. It starts on the first one |
+| One filter with only `""`   | That filter is ignored     | That filter shows every file                   |
+
+Use `"*"` for "All files", not `""`: `"*"` works in both.
+
+A `"pdf"` filter also shows `REPORT.PDF`, but not in the zenity dialog on Linux,
+which compares names exactly.
+
+When the user chooses a shortcut in the Windows system dialog, the app gets the
+path of the file it points to. In a save dialog, the app then overwrites that
+file, not the shortcut. The in-window browser gives the path of the `.lnk` file.
+
+The wildcards need a version after v0.102.0. Before, `"*"` was an error, and a
+Windows dialog with no `Filters` gave the path of the `.lnk` file.
+
 ### Message and confirm dialogs
 
 ```go
